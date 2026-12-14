@@ -66,6 +66,22 @@ def _sa(s):
     return unicodedata.normalize('NFKD', s or '').encode('ascii', 'ignore').decode().lower()
 
 
+def _sense_anunci():
+    """Noms que no han de sortir mai (TELEGRAM_SENSE_ANUNCI=Nom Cognom;Nom Cognom a ~/.cnn-telegram.env, fora del repositori)."""
+    return [set(re.findall(r'[a-z]+', _sa(x))) for x in _llegeix_env().get('TELEGRAM_SENSE_ANUNCI', '').split(';') if x.strip()]
+
+
+def amagat(nom, sense):
+    p = set(re.findall(r'[a-z]+', _sa(nom)))
+    return any(x and x <= p for x in sense)
+
+
+def peu(club):
+    """Línia de patrocinadors (config.json › club › patrocinadors)."""
+    l = club.get('patrocinadors') or []
+    return f"\n\n💛🖤 Amb el suport de: {' · '.join(l)}" if l else ''
+
+
 def es_club(nom, club):
     n = re.sub(r'[^a-z]', '', _sa(nom))
     return any(re.sub(r'[^a-z]', '', _sa(b)) in n for b in club.get('buscar', []))
@@ -138,6 +154,9 @@ def prova(e):
 
 
 # ---------- sessions ----------
+SENSE = []
+
+
 def sessions(res, club):
     """Agrupa les proves per dia i matí/tarda. Cada sessió: data, hora d'inici, proves i nedadors del club."""
     ss = {}
@@ -153,7 +172,7 @@ def sessions(res, club):
         nostres = [r for r in files if es_club(r.get('club', ''), club)]
         noms = [r['name'] for r in nostres if not e.get('relay')]
         noms += [m['name'] for r in nostres if e.get('relay') for m in r.get('members', [])]
-        s['nedadors'] += noms
+        s['nedadors'] += [n for n in noms if not amagat(n, SENSE)]
         s['proves'].append({'e': e, 'nostres': bool(nostres)})
     l = sorted(ss.values(), key=lambda s: s['clau'])
     for i, s in enumerate(l, 1):
@@ -172,6 +191,8 @@ def _medalles(s, club, curt, amb_final=()):
             for row in g.get('rows', []):
                 if not es_club(row.get('club', ''), club) or not row.get('place'):
                     continue
+                if not e.get('relay') and amagat(row.get('name', ''), SENSE):
+                    continue
                 cap += 1
                 if row['place'] <= 4:
                     icona = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[row['place']]
@@ -185,6 +206,7 @@ def missatges(comp, res, club, ara=None):
     """Llista de (clau, text, quan_toca) per a una competició. No envia res."""
     ara = ara or (dt.datetime.now(TZ) if TZ else dt.datetime.now())
     ara = ara.replace(tzinfo=None)
+    SENSE[:] = _sense_anunci()
     ss = sessions(res, club)
     tots = sorted({n for s in ss for n in s['nedadors']})
     curt = noms_curts(tots)
@@ -199,7 +221,7 @@ def missatges(comp, res, club, ara=None):
         noms = llista([curt[n] for n in s['nedadors']])
         txt = (f"🔴 EN DIRECTE · Comença {ses} del {nom}" + (f" ({lloc})" if lloc else '') + '.\n'
                f"Ànims a {noms}! 💪💛🖤\n"
-               f"👉 Segueix-ho en directe: {url}")
+               f"👉 Segueix-ho en directe: {url}" + peu(club))
         out.append(('inici-' + s['clau'], txt, inici - dt.timedelta(minutes=AVIS_ABANS),
                     inici + dt.timedelta(hours=2)))
         # resum: quan totes les proves amb nedadors del club tenen resultats
@@ -211,6 +233,7 @@ def missatges(comp, res, club, ara=None):
                 fi += f"\n\n🏁 Final de la competició. Totes les marques i el resum: {url}"
             else:
                 fi += f"\n👉 Resultats: {url}"
+            fi += peu(club)
             fi_ses = dt.datetime.fromisoformat(f"{s['data']}T{s['fi']}")
             out.append(('final-' + s['clau'], fi, fi_ses, fi_ses + dt.timedelta(hours=10)))
     return out
