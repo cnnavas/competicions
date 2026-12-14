@@ -98,7 +98,7 @@ def llegeix(comp, nom, url, estat, carpeta):
         return False
     if data is None:
         return False
-    kind = 'start' if re.search(r'start|sortida|salida', nom, re.I) else 'results'
+    kind = 'entry' if re.search(r'entry|inscri', nom, re.I) else 'start' if re.search(r'start|sortida|salida', nom, re.I) else 'results'
     meet, evs = parse(pdf_to_text(data), kind=kind, file=url)
     save(os.path.join(carpeta, 'parts', re.sub(r'[^\w.-]', '_', nom) + '.json'), {'meet': meet, 'events': evs})
     print('  ✓', nom, sum(len(g['rows']) for e in evs for g in e['groups']), 'files')
@@ -120,7 +120,7 @@ def passada(comp, estat, ronda):
         while buit < BUIT_SEGUIT and n < comp.get('proves', 200):
             n += 1
             algun = False
-            for nom in (f'ResultList_{n}', f'ResultList_{n}F', f'StartList_{n}', f'StartList_{n}F'):
+            for nom in (f'ResultList_{n}', f'ResultList_{n}F', f'StartList_{n}', f'StartList_{n}F', f'EntryList_{n}'):
                 st = estat.setdefault(nom, {})
                 if st.get('missing') and ronda % 3:      # el que no existeix es torna a mirar cada 3 rondes
                     continue
@@ -145,6 +145,8 @@ def ajunta(comp, club):
             info = {'date': e['date'], 'hour': e['hour'], 'groups': e['groups'], 'pdf': e['file']}
             if e['kind'] == 'start':
                 dest['start'] = info
+            elif e['kind'] == 'entry':
+                dest['entry'] = info
             else:
                 dest['results'] = dict(info, provisional=e['provisional'])
     ordre = sorted(events.values(), key=lambda e: (int(e['num']), e['final']))
@@ -153,7 +155,8 @@ def ajunta(comp, club):
         'meet': {'name': comp.get('nom') or meet.get('name', ''), 'place': comp.get('lloc') or meet.get('place', '')},
         'club': club,
         'finals': comp.get('finals'),      # p. ex. "A,B,C" (si no hi és, la pàgina ho dedueix de les finals publicades)
-        'carrers': comp.get('carrers'),    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
+        'carrers': comp.get('carrers'),
+        'medalles': comp.get('medalles'),  # "per_any": medalles per any de naixement a les finals    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
         'updated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'events': ordre,
     }
@@ -167,7 +170,8 @@ def index(cfg):
         llista.append({'id': c['id'], 'nom': c.get('nom') or (r or {}).get('meet', {}).get('name', c['id']),
                        'lloc': c.get('lloc') or (r or {}).get('meet', {}).get('place', ''),
                        'inici': c.get('inici', ''), 'activa': es_activa(c),
-                       'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', []))})
+                       'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', [])),
+                       'medalles': c.get('medalles')})
     llista.sort(key=lambda c: c['inici'], reverse=True)
     save(os.path.join(DADES, 'competicions.json'), {'club': cfg['club'], 'competicions': llista})
 

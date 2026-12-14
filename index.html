@@ -4,140 +4,132 @@
 <meta name="theme-color" content="#111111">
 <title>CN Navàs · Competicions</title>
 <meta property="og:title" content="CN Navàs · Resultats en directe">
-<meta property="og:description" content="Els nedadors del CN Navàs a la competició, en directe">
+<meta property="og:description" content="Horaris, sèries, carrers i resultats de la competició, en directe">
 <link rel="manifest" href="manifest.json">
 <style>
 /* Tot el disseny és aquí dins: zero fitxers extra, zero llibreries → la pàgina pinta al primer instant */
-:root{--k:#111;--y:#FFD400;--bg:#f4f4f2;--card:#fff;--ink:#222;--mut:#6b6b6b;--line:#e6e6e2;--me:#fff5bf;--ok:#1a7f37;--ko:#c0392b}
+:root{--k:#111;--y:#FFD400;--bg:#f2f2ef;--card:#fff;--ink:#1d1d1d;--mut:#6b6b6b;--line:#e4e4df;
+  --club:#fff4b8;--clubb:#e6c200;--sel:#cdeccd;--selb:#2f8f46;--ok:#1a7f37;--ko:#c0392b;--hd:#2a2a2a}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
-.in{max-width:760px;margin:0 auto}
-header{background:var(--k);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 14px;border-bottom:5px solid var(--y)}
-h1{margin:0;font-size:1.25rem;line-height:1.15;text-transform:uppercase;letter-spacing:.2px}
-.sub{color:#cfcfcf;font-size:.85rem;margin-top:4px}
-.upd{display:inline-flex;align-items:center;gap:6px;font-size:.8rem;color:var(--y);margin-top:8px}
-.upd i{width:8px;height:8px;border-radius:50%;background:var(--y);display:inline-block}
-.upd.old i{background:#888} .upd.live i{animation:pul 1.6s infinite}
-@keyframes pul{50%{opacity:.25}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-#comp{width:100%;margin-top:10px;font:600 .95rem system-ui,sans-serif;padding:9px 12px;border-radius:10px;border:2px solid var(--y);background:var(--k);color:#fff}
-input[type=search]{width:100%;margin-top:12px;font:inherit;padding:11px 14px;border:0;border-radius:10px}
-input[type=search]:focus{outline:3px solid var(--y)}
-.bar{position:sticky;top:0;z-index:2;background:#f4f4f2ee;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.bar nav{display:flex;gap:8px;padding:10px 12px 6px}
-.bar nav button{flex:1;font:700 .95rem system-ui,sans-serif;text-transform:uppercase;padding:10px;border-radius:50px;border:2px solid var(--k);background:#fff;color:var(--k);min-height:44px}
-.bar nav button.on{background:var(--k);color:var(--y)}
-#days{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 10px;scrollbar-width:none} #days::-webkit-scrollbar{display:none}
-#days button{flex:none;position:relative;font:600 .85rem system-ui,sans-serif;padding:7px 12px;border-radius:50px;border:1.5px solid #c9c9c4;background:#fff;color:var(--k);min-height:36px}
-#days button.on{background:var(--y);border-color:var(--y)}
-#days button b{margin-left:5px;font-size:.72rem;background:var(--k);color:var(--y);border-radius:10px;padding:1px 6px}
-main{padding:8px 12px 60px}
-.note{background:var(--me);border-left:4px solid var(--y);padding:10px 14px;border-radius:8px;font-size:.88rem;margin:10px 0}
-h2{font-size:.85rem;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:20px 4px 8px}
-.meds{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-weight:700;font-size:.95rem;margin:12px 4px}
-.meds i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px}
-.only{font:600 .85rem system-ui,sans-serif;padding:6px 12px;border-radius:50px;border:1.5px solid var(--k);background:#fff;margin-left:auto;min-height:36px}
-.only.on{background:var(--k);color:var(--y)}
-.card{background:var(--card);border-radius:12px;margin:10px 0;box-shadow:0 2px 10px #0000000f;overflow:hidden}
-.sw{padding:12px 14px 4px;border-top:5px solid var(--y)} .sw.fav{border-top-color:var(--k)}
-.sw .hd{display:flex;align-items:center;gap:6px}
-.sw h3{margin:0;font-size:1.1rem;flex:1;min-width:0} .sw h3 small{color:var(--mut);font-weight:400;font-size:.85rem}
-.ib{flex:none;width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer;padding:0}
-.ib svg{width:20px;height:20px} .ib.on{background:var(--y);border-color:var(--y)}
-.race{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
-.race:first-of-type{border-top:0}
-.race .ev{flex:1;min-width:0} .race .ev b{display:block} .race .ev small{display:block;color:var(--mut);font-size:.8rem}
-.race .ev .plan{color:var(--ink);font-weight:600}
-.race .t{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;font-size:1.1rem;white-space:nowrap}
-.race .t small{display:block;font-weight:600;font-size:.75rem}
-.pos{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--bg)}
-.pos.m1{background:#f6c94b}.pos.m2{background:#d5d8dc}.pos.m3{background:#e3a76f}
-.pos.next{background:var(--k);color:var(--y);font-size:.62rem;line-height:1;text-align:center}
-.cd{color:var(--ko)}
-.fx{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:6px;margin:2px 0 10px}
-.fx div{background:var(--bg);border-radius:8px;padding:6px 8px;font-weight:800;font-size:1.3rem;line-height:1.15;font-variant-numeric:tabular-nums}
-.fx b{display:block;font-size:.6rem;letter-spacing:.04em;color:var(--mut);text-transform:uppercase}
-.fx small{display:block;font-size:.7rem;font-weight:600;color:var(--mut)} .fx small.cd{color:var(--ko)}
-.fxh{display:flex;align-items:baseline;gap:6px;padding-top:10px;border-top:1px solid var(--line);font-weight:700}
-.fxh small{color:var(--mut);font-weight:400;font-size:.8rem;margin-left:auto;text-align:right}
-.st{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 4px}
-.seg{display:inline-flex;border:1.5px solid var(--k);border-radius:50px;overflow:hidden}
-.seg button{font:600 .85rem system-ui,sans-serif;padding:6px 12px;border:0;background:#fff;min-height:36px}
-.seg button.on{background:var(--k);color:var(--y)}
-.ret{font-size:.8rem;font-weight:700;padding:4px 10px;border-radius:50px;background:var(--ok);color:#fff}
-.ret.tard{background:var(--ko)}
-.ag{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
-.ag:first-child{border-top:0} .ag .h{font-weight:800;font-variant-numeric:tabular-nums}
-.ag .h small{display:block;font-weight:600;font-size:.7rem;color:var(--mut)}
-.ag .w small{display:block;color:var(--mut);font-size:.8rem} .ag .t{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.ag .t small{display:block;font-size:.72rem;font-weight:600}
-.prg{display:block;margin-top:4px;font-size:.82rem;line-height:1.45;color:var(--ink)} .race .ev .prg b{display:inline;font-variant-numeric:tabular-nums} .prg i{font-style:normal;color:var(--mut)}
-.ag.fet{background:#fafaf8} .ag.fet .h{color:var(--mut)}
-.tag.fp{background:var(--y);color:var(--k)} .tag.fp.q{background:#fff;color:var(--k);border:1.5px dashed var(--k)}
-.ib.bell.on{background:var(--k);color:var(--y);border-color:var(--k)}
-dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px #0005}
-dialog::backdrop{background:#0006}
+body{margin:0;font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.in{max-width:820px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+header{background:var(--k);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;border-bottom:5px solid var(--y)}
+.top{display:flex;align-items:flex-start;gap:10px}
+h1{margin:0;font-size:.98rem;line-height:1.2;text-transform:uppercase}
+.sub{color:#cfcfcf;font-size:.8rem;margin-top:3px}
+.upd{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--y);margin-top:4px}
+.upd i{width:7px;height:7px;border-radius:50%;background:var(--y)} .upd.old i{background:#888} .upd.live i{animation:pul 1.6s infinite}
+@keyframes pul{50%{opacity:.25}} @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+#comp{width:100%;margin-top:8px;font:600 .8rem system-ui,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid #555;background:var(--k);color:#fff}
+.cerca{position:relative;margin-top:12px}
+#q{width:100%;font:inherit;font-size:1.05rem;padding:13px 44px 13px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
+#q:focus{outline:3px solid var(--y)} #q.sel{background:var(--sel);font-weight:700}
+#qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;font-size:1.3rem;color:var(--mut)}
+#sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 10px 30px #0007;z-index:20;max-height:65vh;overflow:auto}
+#sug button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:9px 12px;min-height:52px}
+#sug button:first-child{border-top:0} #sug button.club{background:var(--club)}
+#sug b{display:block} #sug small{color:var(--mut);font-size:.8rem} #sug .sx{padding:14px;color:var(--mut)}
+#favs{display:flex;gap:6px;overflow-x:auto;margin-top:8px;scrollbar-width:none} #favs::-webkit-scrollbar{display:none}
+#favs button{flex:none;font:600 .8rem system-ui,sans-serif;padding:6px 11px;border-radius:50px;border:0;background:#333;color:#fff;min-height:34px}
+#favs button.on{background:var(--y);color:var(--k)}
+.bar{position:sticky;top:0;z-index:10;background:#f2f2efee;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+#tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px 8px;scrollbar-width:none} #tabs::-webkit-scrollbar{display:none}
+#tabs button{flex:none;position:relative;font:800 .8rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.03em;padding:8px 14px;border-radius:50px;border:2px solid var(--k);background:#fff;min-height:38px}
+#tabs button.on{background:var(--k);color:var(--y)}
+#tabs button b{position:absolute;top:-7px;right:-4px;font-size:.68rem;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:var(--y);color:var(--k);text-align:center;padding:0 4px;border:1.5px solid var(--k)}
+#tabs button.sb b{background:var(--selb);color:#fff;border-color:var(--selb)}
+#extra{padding:0 12px 8px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;font-size:.75rem;color:var(--mut)}
+#extra:empty{display:none}
+.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.nxt{font:800 .82rem system-ui,sans-serif;text-transform:uppercase;background:var(--selb);color:#fff;border:0;border-radius:50px;padding:7px 14px;min-height:34px}
+main{padding:6px 10px 40px}
+.ses{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 6px;font:800 .78rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--hd)}
+.ses span{color:var(--mut);font-weight:700}
+.ev{background:var(--card);border-radius:12px;margin:6px 0;box-shadow:0 1px 6px #0000000d;overflow:hidden;border:2px solid transparent}
+.ev.club{border-left:6px solid var(--clubb)} .ev.me{background:var(--sel);border-color:var(--selb)}
+.eh{display:grid;grid-template-columns:3.3em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 10px 10px 12px;width:100%;text-align:left;border:0;background:none}
+.eh .h{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
+.eh .nm{font-weight:600} .eh .nm small{display:block;font-weight:500;color:var(--mut);font-size:.8rem}
+.eh .r{display:flex;align-items:center;gap:6px;color:var(--mut);font-size:.78rem;white-space:nowrap}
+.eh .r .cn{background:var(--k);color:var(--y);font-weight:800;border-radius:20px;padding:2px 7px;font-size:.68rem}
+.eh .r .ar{font-size:1rem;color:var(--k);transition:transform .15s} .ev.open .eh .r .ar{transform:rotate(180deg)}
+.who{grid-column:2/4;font-size:.84rem;line-height:1.45}
+.who b{font-variant-numeric:tabular-nums} .who .w{display:block} .who .pp{color:var(--hd);font-weight:600}
+.tag{display:inline-block;font:800 .64rem system-ui,sans-serif;text-transform:uppercase;padding:2px 6px;border-radius:4px;background:var(--y);color:var(--k);margin-right:4px;vertical-align:1px;letter-spacing:.02em}
+.tag.f{background:var(--ko);color:#fff} .tag.l{background:#e9e9e4;color:var(--hd)} .tag.pv{background:#888;color:#fff} .tag.rl{background:var(--k);color:var(--y)}
+.tag.fp{background:var(--k);color:var(--y)} .tag.fp.q{background:#fff;color:var(--k);border:1.5px dashed var(--k)}
+.up{color:var(--ok);font-weight:700} .dn{color:var(--ko);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
+tr.g td{background:var(--hd);color:#fff;font:800 .72rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px}
+td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:middle}
+td.p{width:2.2em;text-align:center;font-weight:800;color:var(--hd)}
+td.e{width:30px;padding-right:0} td.t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+td.t small{display:block;font-weight:500;font-size:.72rem;color:var(--mut)} td.t small .up,td.t small .dn{font-weight:700}
+td.n small{display:block;color:var(--mut);font-size:.76rem}
+tr[data-sw]{cursor:pointer} tr.club td{background:var(--club)} tr.me td{background:var(--sel);font-weight:700} tr.me td.p{box-shadow:inset 4px 0 0 var(--selb)}
+td.m{width:28px;padding-left:0}
+.mm{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 .7rem system-ui,sans-serif;color:#3b2a00}
+.mm.m1{background:#f6c94b}.mm.m2{background:#d5d8dc;color:#333}.mm.m3{background:#e3a76f}
+.esc{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 .58rem system-ui,sans-serif;color:#fff;letter-spacing:-.02em;overflow:hidden;flex:none}
+.esc img{width:100%;height:100%;object-fit:contain;background:#fff}
+.mem{display:block;font-size:.76rem;color:var(--mut);font-weight:500} .mem b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.pdf{display:block;padding:10px 14px;font-size:.82rem;color:var(--k);border-top:1px solid var(--line);background:#fff}
+.fx{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:2px solid var(--selb)}
+.fx .t1{display:flex;justify-content:space-between;gap:8px;font-weight:800;margin-bottom:8px} .fx .t1 small{color:var(--mut);font-weight:600}
+.bx{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,1.3fr);gap:6px}
+.bx div{background:var(--bg);border-radius:8px;padding:7px 8px;font-weight:800;font-size:clamp(1.1rem,5.4vw,1.55rem);line-height:1.15;font-variant-numeric:tabular-nums;overflow:hidden}
+.bx div.ins{font-size:clamp(.95rem,4.4vw,1.3rem)}
+.bx b{display:block;font-size:.58rem;letter-spacing:.05em;color:var(--mut);text-transform:uppercase} .bx small{display:block;font-size:.7rem;font-weight:600;color:var(--mut)} .bx small.cd{color:var(--ko)}
+.pc{display:flex;gap:6px;margin-top:6px} .pc span{flex:1;background:var(--k);color:#fff;border-radius:8px;padding:6px 10px;font-size:.75rem} .pc b{display:block;color:var(--y);font-size:1.2rem}
+.card{background:#fff;border-radius:12px;padding:12px;margin:10px 0;box-shadow:0 1px 6px #0000000d}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stats div{background:var(--bg);border-radius:8px;padding:8px 4px;font-weight:800;font-size:1.3rem} .stats small{display:block;font-size:.65rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+.acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.acts button{flex:1;min-width:30%;font:700 .82rem system-ui,sans-serif;padding:10px 8px;border-radius:10px;border:1.5px solid var(--k);background:#fff;min-height:44px}
+.acts button.on{background:var(--y);border-color:var(--y)}
+.who-h{display:flex;gap:10px;align-items:center;margin-bottom:10px} .who-h b{font-size:1.15rem} .who-h small{display:block;color:var(--mut)}
+.lst button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 2px;min-height:48px}
+.lst button:first-child{border-top:0} .lst small{display:block;color:var(--mut);font-size:.78rem} .lst .k{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
+.ret{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:50px;background:var(--ok);color:#fff} .ret.tard{background:var(--ko)}
+.empty{text-align:center;color:var(--mut);padding:36px 10px}
+.note{background:#fff;border-left:4px solid var(--y);padding:10px 14px;border-radius:8px;font-size:.85rem;margin:10px 0}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;z-index:30}
+dialog{border:0;border-radius:14px;padding:18px;width:min(92vw,380px);box-shadow:0 10px 40px #0005} dialog::backdrop{background:#0006}
 dialog h3{margin:0 0 4px} dialog p{margin:0 0 12px;color:var(--mut);font-size:.88rem}
 dialog label{display:block;font-weight:700;margin:12px 0 4px} dialog select{width:100%;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1.5px solid #c9c9c4;background:#fff}
 dialog .btns{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
-dialog button{font:700 .95rem system-ui,sans-serif;padding:10px 16px;border-radius:10px;border:1.5px solid var(--k);background:#fff;min-height:44px}
-dialog button.pri{background:var(--k);color:var(--y)}
+dialog button{font:700 .95rem system-ui,sans-serif;padding:10px 16px;border-radius:10px;border:1.5px solid var(--k);background:#fff;min-height:44px} dialog button.pri{background:var(--k);color:var(--y)}
 #ring h3{color:var(--ko);font-size:1.4rem}
-.up{color:var(--ok)} .dn{color:var(--ko)}
-.tag{display:inline-block;font-size:.68rem;font-weight:700;text-transform:uppercase;padding:1px 6px;border-radius:4px;background:var(--k);color:var(--y);margin-left:4px;vertical-align:1px}
-.tag.pv{background:#999;color:#fff}
-.spl{margin:0 0 10px 50px;font-size:.85rem;font-variant-numeric:tabular-nums}
-.spl table td{padding:4px 6px} .spl .an{color:var(--mut);margin:6px 0 0}
-.bars{display:flex;align-items:flex-end;gap:3px;height:36px;margin:6px 0 0}
-.bars i{flex:1;background:var(--y);border-radius:3px 3px 0 0} .bars i.f{background:var(--ok)} .bars i.s{background:var(--ko)}
-details.card>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:13px 14px;cursor:pointer}
-details.card>summary::-webkit-details-marker{display:none}
-details.card>summary .n{font-weight:800;min-width:2.2em;color:var(--mut)}
-details.card>summary .nm{flex:1} details.card>summary .nm small{display:block;color:var(--mut);font-size:.8rem}
-details.card>summary .cnt{background:var(--y);color:var(--k);font-weight:800;font-size:.75rem;border-radius:20px;padding:2px 8px}
-table{width:100%;border-collapse:collapse;font-size:.9rem}
-td{padding:7px 10px;border-top:1px solid var(--line)} td.r{width:2.6em;text-align:center;font-weight:700}
-td.t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-td small{display:block;color:var(--mut);font-size:.78rem}
-tr.g td{background:var(--k);color:#fff;font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;padding:5px 10px}
-tr.me td{background:var(--me);font-weight:700}
-.pdf{display:block;padding:10px 14px;font-size:.85rem;color:var(--k);border-top:1px solid var(--line)}
-.empty{text-align:center;color:var(--mut);padding:40px 10px}
-#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;z-index:5}
-footer{color:var(--mut);font-size:.85rem;padding:10px 16px 40px}
-footer details{background:var(--card);border-radius:12px;padding:12px 14px}
-footer summary{font-weight:700;color:var(--ink);cursor:pointer}
-footer dl{margin:10px 0 0} footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
+.spl{padding:4px 10px 10px 46px;font-size:.82rem;font-variant-numeric:tabular-nums;background:#fff}
+.bars{display:flex;align-items:flex-end;gap:3px;height:32px;margin:4px 0} .bars i{flex:1;background:var(--y);border-radius:3px 3px 0 0} .bars i.f{background:var(--ok)} .bars i.s{background:var(--ko)}
+.spl table td{padding:3px 6px;border:0}
+footer{color:var(--mut);font-size:.85rem;padding:10px 14px 40px}
+footer details{background:#fff;border-radius:12px;padding:12px 14px} footer summary{font-weight:700;color:var(--ink);cursor:pointer}
+footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 </style></head><body>
 <header><div class="in">
-  <h1 id="title">CN Navàs · Competicions</h1>
-  <div class="sub" id="sub"></div>
-  <select id="comp" aria-label="Competició" hidden></select>
+  <h1 id="title">CN Navàs · Competicions</h1><div class="sub" id="sub"></div>
   <div class="upd old" id="upd"><i></i><span>Carregant…</span></div>
-  <input id="q" type="search" placeholder="Cerca un nedador/a o club…" autocomplete="off" enterkeyhint="search">
+  <select id="comp" aria-label="Competició" hidden></select>
+  <div class="cerca"><input id="q" type="search" placeholder="Busca un nedador o nedadora…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Busca un nedador">
+    <button id="qx" aria-label="Esborrar" hidden>✕</button><div id="sug" hidden></div></div>
+  <div id="favs" hidden></div>
 </div></header>
-<div class="bar"><div class="in">
-  <nav><button data-v="club" class="on">El nostre club</button><button data-v="proves">Totes les proves</button></nav>
-  <div id="days"></div>
-</div></div>
+<div class="bar"><div class="in"><div id="tabs"></div><div id="extra"></div></div></div>
 <main class="in" id="out"></main>
-<footer class="in">
-  <details><summary>Què vol dir…?</summary><dl>
-    <dt>Preliminar · Final A, B, C</dt><dd>A la preliminar neden tots; els millors temps passen a la final A, els següents a la B i així.</dd>
-    <dt>BX</dt><dd>Baixa: inscrit però no s’ha presentat.</dd>
-    <dt>DSQ</dt><dd>Desqualificat per una falta tècnica (sortida, viratge, estil…).</dd>
-    <dt>Inscripció · 25 m / 50 m</dt><dd>El temps amb què s’ha inscrit, i en quina piscina el va fer.</dd>
-    <dt>MMP</dt><dd>Millor marca personal: el millor temps que ha fet mai en aquella prova.</dd>
-    <dt>Mínima</dt><dd>El temps que cal fer per poder anar a un campionat.</dd>
-    <dt>PAP</dt><dd>L’activació que el nedador fa abans de la prova; surt 20 min abans de la seva sèrie.</dd>
-    <dt>Cambra de sortida</dt><dd>On es presenta el nedador abans de nedar; surt 10 min abans de la seva sèrie.</dd>
-    <dt>Hora amb «~»</dt><dd>Hora estimada: es calcula amb l’horari i es corregeix sola amb el retard real de la competició.</dd>
-  </dl></details>
-</footer>
+<footer class="in"><details><summary>Què vol dir…?</summary><dl>
+  <dt>Colors</dt><dd>En groc, els nedadors del teu club. En verd, el nedador que has buscat.</dd>
+  <dt>Hora amb «~»</dt><dd>Hora estimada de la sèrie: surt de l’horari i es corregeix sola amb el retard real.</dd>
+  <dt>PAP · Cambra de sortida</dt><dd>L’activació abans de nedar (20 min abans de la sèrie) i quan cal presentar-se a la cambra (10 min abans).</dd>
+  <dt>Final A?</dt><dd>Possible final segons la posició a la preliminar. Sense «?» quan ja surt a la llista oficial de la final.</dd>
+  <dt>BX · DSQ</dt><dd>Baixa (no s’ha presentat) · Desqualificat.</dd>
+  <dt>MMP</dt><dd>Millor marca personal.</dd>
+</dl></details></footer>
 <div id="toast" hidden></div>
 <dialog id="av"><form method="dialog">
   <h3>Els meus avisos</h3>
-  <p>Per als nedadors marcats amb l’estrella. Valen per al botó del calendari i per als avisos amb el visor obert. Es guarden en aquest mòbil.</p>
+  <p>Per als nedadors amb estrella. Valen per al calendari del mòbil i per als avisos amb el visor obert.</p>
   <label for="av-pap">Avís de PAP</label><select id="av-pap"></select>
   <label for="av-cam">Avís de cambra de sortida</label><select id="av-cam"></select>
   <label for="av-pro">Avís de la sèrie</label><select id="av-pro"></select>
@@ -151,64 +143,82 @@ footer dl{margin:10px 0 0} footer dt{font-weight:700;color:var(--ink);margin-top
    ============================================================================ */
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
                set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const H = decodeURIComponent(location.hash.slice(1)).split('/');      // #competicio/COGNOMS, Nom
-let I = store.get('cnn_idx') || window.DEMO_INDEX || null;               // llista de competicions
-let C = H[0] || store.get('cnn_comp') || null;                           // competició triada
-let D = (C && store.get('cnn_res_' + C)) || window.DEMO || null;          // dades de la competició
-let M = store.get('cnn_mmp') || window.DEMO_MARQUES || {};               // millors marques del club
-let FAV = store.get('cnn_fav') || [];                                    // «els meus» nedadors
-let view = 'club', q = '', day = null, only = store.get('cnn_only') || false, X = null, mode = store.get('cnn_mode') || 'nedador';
-const obert = new Set();                                                 // parcials desplegats
-// avisos triats pel nedador: minuts ABANS del PAP, de la cambra i de la sèrie (null = sense avís)
+const ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split('/'); return {c: h[0] || null, sw: h.slice(1).join('/') || ''}; };
+let I = store.get('cnn_idx') || null;                       // llista de competicions
+let C = ruta().c || store.get('cnn_comp') || null;          // competició triada
+let D = (C && store.get('cnn_res_' + C)) || null;            // dades de la competició
+let M = store.get('cnn_mmp') || {};                          // millors marques del club
+let ESC = store.get('cnn_escuts') || {};                     // escuts dels clubs (opcional)
+let FAV = store.get('cnn_fav') || [];
+let SEL = ruta().sw;                                         // nedador buscat
+let DAY = null;                                              // dia triat o 'resum'
+const OPEN = new Set(), SPL = new Set();
 let AV = store.get('cnn_avisos') || {pap:0, cam:0, pro:null};
 const sonat = new Set(store.get('cnn_sonat') || []);
-if(H[1] && !FAV.includes(H[1])){ FAV.push(H[1]); store.set('cnn_fav', FAV); }
-const focus = H[1] || null;
+let X = null, SW = {};
 
 async function carrega(){
   try{
-    // no-cache: el navegador pregunta «ha canviat?» i, si no, el servidor respon 304 sense enviar res
     const ri = await fetch('dades/competicions.json', {cache:'no-cache'});
     if(ri.ok){ I = await ri.json(); store.set('cnn_idx', I); pintaSelector(); }
-    if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions[0]).id;
+    if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions.filter(c => c.updated).sort((x, y) => y.updated.localeCompare(x.updated))[0] || I.competicions[0]).id;
     if(!C) return;
     const r = await fetch(`dades/${encodeURIComponent(C)}/resultats.json`, {cache:'no-cache'});
+    if(!r.ok && !D){ out.innerHTML = '<p class="empty">Encara no hi ha llistes publicades d’aquesta competició.</p>'; pintaSelector(); }
     if(r.ok){ const d = await r.json(); if(!D || d.id !== D.id || d.updated !== D.updated){ D = d; store.set('cnn_res_' + C, d); pinta(); } }
   }catch(e){ /* sense cobertura: seguim amb el que tenim */ }
   pintaHora();
 }
-async function carregaMarques(){
-  try{ const r = await fetch('dades/marques.json', {cache:'no-cache'}); if(r.ok){ M = await r.json(); store.set('cnn_mmp', M); pinta(); } }catch(e){}
+async function carregaExtres(){
+  try{ const r = await fetch('dades/marques.json', {cache:'no-cache'}); if(r.ok){ M = await r.json(); store.set('cnn_mmp', M); } }catch(e){}
+  try{ const r = await fetch('dades/escuts.json', {cache:'no-cache'}); if(r.ok){ ESC = await r.json(); store.set('cnn_escuts', ESC); pinta(); } }catch(e){}
 }
 
 /* ============================================================================
    2. Utilitats
    ============================================================================ */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const secs = t => { if(!t) return null; const p = t.split(':'); return p.length > 1 ? +p[0] * 60 + +p[1] : +p[0]; };
 const fmt = s => { if(s == null) return ''; const m = Math.floor(s / 60), r = (s - m * 60).toFixed(2).padStart(5, '0'); return m ? `${m}:${r}` : (+r).toFixed(2); };
 const fmtDiff = d => (d < 0 ? '−' : '+') + Math.abs(d).toFixed(2);
-const nom = n => { const [c, p] = n.split(','); return (p ? p.trim() + ' ' : '') + c.toLowerCase().replace(/(^|[\s-])\S/g, x => x.toUpperCase()); };
-const esClub = club => (D?.club?.buscar || []).some(b => club.toLowerCase().includes(b.toLowerCase()));
-const prova = e => `${e.legs ? e.legs + 'x' : ''}${e.distance ?? ''}m ${e.style} ${e.gender === 'Fem' ? 'F' : e.gender === 'Masc' ? 'M' : 'X'}`;
+const dif = (a, b) => { if(!a || !b) return ''; const d = secs(a) - secs(b); return `<span class="${d < 0 ? 'up' : 'dn'}">${fmtDiff(d)}</span>`; };
+const nom = n => { if(!String(n).includes(',')) return n; const [c, p] = n.split(','); return (p ? p.trim() + ' ' : '') + c.toLowerCase().replace(/(^|[\s-])\S/g, x => x.toUpperCase()); };
+const esClub = club => (D?.club?.buscar || []).some(b => norm(club).includes(norm(b)));
+const prova = e => `${e.legs ? e.legs + 'x' : ''}${e.distance ?? ''}m ${e.style}`;
+const sexe = e => e.gender === 'Fem' ? 'Fem.' : e.gender === 'Masc' ? 'Masc.' : 'Mixt';
 const hhmm = d => d ? d.toLocaleTimeString('ca', {hour:'2-digit', minute:'2-digit'}) : '';
-const DIES = ['Dg','Dl','Dt','Dc','Dj','Dv','Ds'];
-const diaCurt = s => { const [d, m, y] = s.split('/'); return `${DIES[new Date(+y, m - 1, +d).getDay()]} ${+d}/${+m}`; };
-const quan = x => !x?.date ? '' : `${diaCurt(x.date)}${x.hour ? ' · ' + x.hour : ''}`;
+const DIES = ['Diumenge','Dilluns','Dimarts','Dimecres','Dijous','Divendres','Dissabte'];
+const MESOS = ['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'];
+const dt = s => { const [d, m, y] = s.split('/'); return new Date(+y, m - 1, +d); };
+const diaNom = s => DIES[dt(s).getDay()];
+const diaLlarg = s => { const d = dt(s); return `${DIES[d.getDay()]} ${d.getDate()} ${/^[aeiouà]/.test(MESOS[d.getMonth()]) ? "d'" : 'de '}${MESOS[d.getMonth()]}`; };
 function data(date, hour){ if(!date) return null; const [d, m, y] = date.split('/'); const [h, mi] = (hour || '0:00').split(':'); return new Date(+y, m - 1, +d, +h, +mi); }
+const avuiS = () => new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.hidden = false; clearTimeout(el._t); el._t = setTimeout(() => el.hidden = true, 2600); }
 const PAP = () => D?.club?.pap_min ?? 20, CAMBRA = () => D?.club?.cambra_min ?? 10;
+const sl = g => (g.label.match(/(\d+)\s+de\s+(\d+)/) || g.label.match(/(\d+)/) || [])[1];
+const fl = g => (g.label.match(/Final\s+([A-D])/i) || [])[1];
+const ord = n => n === 1 ? '1r' : n === 2 ? '2n' : n === 3 ? '3r' : n === 4 ? '4t' : n + 'è';
+// escut del club: imatge si n'hi ha (dades/escuts.json), si no un cercle amb les inicials
+function escut(club){
+  const k = norm(club).replace(/[^a-z0-9]/g, '');
+  if(ESC[k]) return `<span class="esc"><img src="${esc(ESC[k])}" alt="" loading="lazy"></span>`;
+  const w = String(club || '').replace(/\b(C\.?\s?N\.?|C\.?\s?E\.?|C\.?\s?D\.?|U\.?\s?E\.?|A\.?\s?E\.?|Club|Natació|Natacio|Nataci[oó]n|Esportiu|Fed\.?)\b/gi, ' ').replace(/[^\p{L}\d ]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  const ini = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase();
+  let h = 0; for(const c of k) h = (h * 31 + c.charCodeAt(0)) % 360;
+  return `<span class="esc" style="background:${esClub(club) ? '#111' : `hsl(${h} 45% 40%)`};${esClub(club) ? 'color:#FFD400' : ''}">${esc(ini)}</span>`;
+}
+const MED = p => `<span class="mm m${p}">${p}</span>`;
 
 /* ============================================================================
-   3. Càlculs: hora estimada de cada sèrie, retard real, inscripcions i medalles
+   3. Càlculs: hora estimada de cada sèrie, retard, inscripcions, medalles i finals
    ============================================================================ */
-// minuts per sèrie si no es pot deduir de l'horari (aprox.)
 const PER_SERIE = {25: 1.2, 50: 1.5, 100: 2.4, 200: 3.9, 400: 6.8, 800: 12.5, 1500: 22};
 function calcula(){
-  X = {serie: new Map(), entry: new Map(), retard: {}, medal: new Set()};
+  X = {serie: new Map(), entry: new Map(), retard: {}, medal: new Map(), final: new Map(), mati: new Map()};
   if(!D) return;
   const evs = D.events;
-  // retard: hora real de la darrera prova amb resultats (la diu el PDF) menys la de la llista de sortida
   for(const e of evs){
     if(!e.start?.hour || !e.results?.hour || e.start.date !== e.results.date) continue;
     const t0 = data(e.start.date, e.start.hour), t1 = data(e.results.date, e.results.hour);
@@ -225,195 +235,207 @@ function calcula(){
     let per = seg ? (seg - t0) / 60000 / n : PER_SERIE[e.distance] || 3;
     per = Math.max(0.6, Math.min(25, per));
     const ret = X.retard[s.date], aplica = ret && !e.results && t0 >= ret.t0 ? ret.min : 0;
-    s.groups.forEach((g, i) => X.serie.set(g, new Date(t0.getTime() + (i * per + aplica) * 60000)));
+    s.groups.forEach((g, i) => X.serie.set(g, new Date(t0.getTime() + ((s.entry ? 0 : i * per) + aplica) * 60000)));
   }
-  // medalles: a les finals; si la competició no té finals, a la classificació de cada categoria
-  const ambFinals = evs.some(e => e.final);
-  // possible final: posició a la preliminar → final A, B, C… segons els carrers de cada final
-  X.final = new Map();
-  const lletres = (D.finals || [...new Set(evs.filter(e => e.final).flatMap(e => (e.results || e.start).groups.map(g => (g.label.match(/^Final\s+([A-D])/i) || [])[1]).filter(Boolean)))].sort().join(','))
+  // temps del matí (preliminar) per comparar a la final
+  for(const e of evs) if(!e.final && e.results) for(const g of e.results.groups) for(const r of g.rows) if(r.time) X.mati.set(`${e.num}|${r.name}`, r.time);
+  // possible final
+  const lletres = (D.finals || [...new Set(evs.filter(e => e.final).flatMap(e => (e.results || e.start).groups.map(g => fl(g)).filter(Boolean)))].sort().join(','))
     .split(',').map(x => x.trim()).filter(Boolean);
   const ls = evs.flatMap(e => e.start && !e.relay ? e.start.groups.flatMap(g => g.rows.map(r => r.lane)) : []).filter(Number.isFinite);
   const carrers = D.carrers || (ls.length ? Math.max(...ls) + (Math.min(...ls) === 0 ? 1 : 0) : 8);
-  if(lletres.length){
-    for(const e of evs){
-      if(e.final || !e.results || e.relay) continue;
-      const fin = evs.find(x => x.final && x.num === e.num), dins = new Map();
-      for(const g of (fin?.start?.groups || []).concat(fin?.results?.groups || [])) for(const r of g.rows) dins.set(r.name, (g.label.match(/^Final\s+([A-D])/i) || [])[1] || '');
-      for(const g of e.results.groups) for(const r of g.rows){
-        if(dins.has(r.name)){ X.final.set(r, {l: dins.get(r.name), ok: true}); continue; }
-        if(fin?.start || fin?.results || r.status || !r.place) continue;     // ja hi ha final oficial i no hi és
-        const l = lletres.at(Math.floor((r.place - 1) / carrers));
-        if(l) X.final.set(r, {l, ok: false});
-      }
+  if(lletres.length) for(const e of evs){
+    if(e.final || !e.results || e.relay) continue;
+    const fin = evs.find(x => x.final && x.num === e.num), dins = new Map();
+    for(const g of (fin?.start?.groups || []).concat(fin?.results?.groups || [])) for(const r of g.rows) dins.set(r.name, fl(g) || '');
+    for(const g of e.results.groups) for(const r of g.rows){
+      if(dins.has(r.name)){ X.final.set(r, {l: dins.get(r.name), ok: true}); continue; }
+      if(fin?.start || fin?.results || r.status || !r.place) continue;
+      const l = lletres.at(Math.floor((r.place - 1) / carrers));
+      if(l) X.final.set(r, {l, ok: false});
     }
   }
+  // medalles: a les finals (si n'hi ha), per any de naixement si la competició ho diu, si no per grup
+  const ambFinals = evs.some(e => e.final);
   for(const e of evs){
     if(!e.results || (ambFinals && !e.final)) continue;
-    for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 3) X.medal.add(r);
+    if((D.medalles || I?.competicions?.find(c => c.id === D.id)?.medalles) === 'per_any' && !e.relay){
+      const per = {};
+      for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.time) (per[r.year] ??= []).push(r);
+      for(const l of Object.values(per)) l.sort((a, b) => secs(a.time) - secs(b.time)).slice(0, 3).forEach((r, i) => X.medal.set(r, i + 1));
+    } else for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 3) X.medal.set(r, r.place);
   }
 }
 
 /* ============================================================================
-   4. «El nostre club»: una fitxa per nedador amb el seu horari i els seus resultats
+   4. Índex de nedadors (cercador, comptadors i fitxa)
    ============================================================================ */
-function items(){
-  const sw = {};
-  const add = (name, year, club, it) => (sw[name] ??= {name, year, club, items:[]}).items.push(it);
-  for(const e of D.events){
+function indexa(){
+  SW = {};
+  if(!D) return;
+  const add = (name, year, club, it) => (SW[name] ??= {name, year, club, items:[]}).items.push(it);
+  D.events.forEach((e, ix) => {
     for(const [kind, part] of [['results', e.results], ['start', e.start]]){
       if(!part) continue;
       for(const g of part.groups) for(const r of g.rows){
-        if(r.members){                                   // relleu: una línia a la fitxa de cada rellevista
-          if(!esClub(r.club)) continue;
-          r.members.forEach((m, i) => add(m.name, m.year, r.club, {kind, e, part, g, r, leg:{...m, n:i + 1}}));
-        } else if(esClub(r.club) || FAV.includes(r.name) || (q && (r.name + ' ' + r.club).toLowerCase().includes(q))) {
-          add(r.name, r.year, r.club, {kind, e, part, g, r});
-        }
+        if(r.members) r.members.forEach((m, i) => add(m.name, m.year, r.club, {kind, e, ix, part, g, r, leg:{...m, n:i + 1}}));
+        else if(!e.relay) add(r.name, r.year, r.club, {kind, e, ix, part, g, r});
       }
     }
+  });
+  for(const s of Object.values(SW)){
+    const fet = new Set(s.items.filter(i => i.kind === 'results').map(i => i.ix));
+    s.items = s.items.filter(i => i.kind === 'results' || !fet.has(i.ix));
+    for(const i of s.items){ i.when = i.kind === 'start' ? X.serie.get(i.g) || data(i.part.date, i.part.hour) : data(i.part.date, i.part.hour); i.date = i.part.date; }
+    s.items.sort((a, b) => (a.when || 0) - (b.when || 0) || a.ix - b.ix);
+    s.cnn = esClub(s.club);
+    s.key = norm(nom(s.name) + ' ' + s.name + ' ' + s.club);
   }
-  for(const s of Object.values(sw)){
-    // si ja hi ha resultat d'una prova, no cal la sortida
-    const fet = new Set(s.items.filter(i => i.kind === 'results').map(i => i.e.num + i.e.final));
-    s.items = s.items.filter(i => i.kind === 'results' || !fet.has(i.e.num + i.e.final));
-    for(const i of s.items){
-      i.when = i.kind === 'start' ? X.serie.get(i.g) || data(i.part.date, i.part.hour) : data(i.part.date, i.part.hour);
-      i.date = i.part.date;
-    }
-    s.items.sort((a, b) => (a.when || 0) - (b.when || 0) || (+a.e.num - +b.e.num));
+}
+const propera = s => s?.items.find(i => i.kind === 'start' && i.when && i.when > Date.now() - 15 * 60000);
+function cerca(t){
+  const w = norm(t).split(/\s+/).filter(Boolean);
+  if(!w.length) return [];
+  return Object.values(SW).filter(s => w.every(x => s.key.includes(x)))
+    .sort((a, b) => (b.cnn - a.cnn) || (FAV.includes(b.name) - FAV.includes(a.name)) || nom(a.name).localeCompare(nom(b.name)));
+}
+
+/* ============================================================================
+   5. La línia de temps del dia: sessions (matí/tarda) i proves per hora
+   ============================================================================ */
+const dies = () => [...new Set(D.events.map(e => (e.start || e.results).date).filter(Boolean))].sort((a, b) => dt(a) - dt(b));
+const horaEv = e => { const p = e.start || e.results; return X.serie.get(e.start?.groups[0]) || data(p.date, p.hour); };
+function vistaDia(d){
+  const evs = D.events.map((e, i) => ({e, i})).filter(({e}) => (e.start || e.results).date === d)
+    .sort((a, b) => (data((a.e.start || a.e.results).date, (a.e.start || a.e.results).hour) - data((b.e.start || b.e.results).date, (b.e.start || b.e.results).hour)) || a.i - b.i);
+  const s = SW[SEL], nx = propera(s);
+  let html = nx && nx.date === d ? fitxa(nx) : '';
+  const ret = X.retard[d];
+  if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ''}">${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
+  for(const [nomS, l] of [['Matí', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] < 14)], ['Tarda', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] >= 14)]]){
+    if(!l.length) continue;
+    const ini = horaEv(l[0].e), ult = l.at(-1).e, fi = ult.start ? new Date((X.serie.get(ult.start.groups.at(-1)) || horaEv(ult)).getTime() + (PER_SERIE[ult.distance] || 3) * 60000) : null;
+    html += `<div class="ses">${esc(diaLlarg(d))} · ${nomS}<span>${hhmm(ini)}${fi ? ' – ~' + hhmm(fi) : ''}</span></div>` + l.map(({e, i}) => filaProva(e, i)).join('');
   }
-  return sw;
+  return html || '<p class="empty">No hi ha proves aquest dia.</p>';
 }
-function vistaClub(){
-  const sw = items();
-  let list = Object.values(sw).filter(s => !q || (s.name + ' ' + s.club).toLowerCase().includes(q));
-  if(only && FAV.length) list = list.filter(s => FAV.includes(s.name));
-  list.sort((a, b) => (FAV.includes(b.name) - FAV.includes(a.name)) || a.name.localeCompare(b.name));
-  // medaller del club, estat del retard i commutador «Per nedador / Per hora»
-  const md = [0, 0, 0];
-  for(const r of X.medal) if(esClub(r.club)) md[r.place - 1]++;
-  const dRet = day || new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'}), ret = X.retard[dRet];
-  const cap = `<div class="st"><span class="seg"><button data-mode="nedador"${mode === 'nedador' ? ' class="on"' : ''}>Per nedador</button><button data-mode="hora"${mode === 'hora' ? ' class="on"' : ''}>Per hora</button></span>
-    ${ret ? `<span class="ret${ret.min >= 3 ? ' tard' : ''}">${Math.abs(ret.min) < 3 ? 'En hora' : ret.min > 0 ? `Retard +${Math.round(ret.min)} min` : `Avançada ${Math.round(-ret.min)} min`}</span>` : ''}
-    <button class="ib bell${AV.pap != null || AV.cam != null || AV.pro != null ? ' on' : ''}" id="avisos" aria-label="Els meus avisos">${IC.bell}</button>
-    ${FAV.length && mode === 'nedador' ? `<button class="only${only ? ' on' : ''}" id="only">${only ? 'Només els meus' : 'Tot el club'}</button>` : ''}</div>
-    ${md.some(Boolean) ? `<div class="meds"><span><i style="background:#f6c94b"></i>Or ${md[0]}</span><span><i style="background:#d5d8dc"></i>Plata ${md[1]}</span><span><i style="background:#e3a76f"></i>Bronze ${md[2]}</span></div>` : ''}`;
-  if(mode === 'hora') return cap + vistaAgenda(list);
-  const cards = list.map(s => {
-    const its = s.items.filter(i => !day || i.date === day);
-    if(!its.length) return '';
-    const fav = FAV.includes(s.name), prox = its.some(i => i.kind === 'start');
-    return `<div class="card sw${fav ? ' fav' : ''}" id="sw-${esc(s.name)}"><div class="hd"><h3>${esc(nom(s.name))} <small>${esc(s.year)} · ${esc(s.club)}</small></h3>
-      ${prox ? `<button class="ib" data-cal="${esc(s.name)}" aria-label="Afegir al calendari">${IC.cal}</button>` : ''}
-      <button class="ib" data-share="${esc(s.name)}" aria-label="Compartir l'enllaç">${IC.link}</button>
-      <button class="ib${fav ? ' on' : ''}" data-fav="${esc(s.name)}" aria-label="Els meus">${IC.star}</button></div>
-      ${its.map(i => i === propera(its) ? fitxa(i) : i.kind === 'results' ? filaResultat(s, i) : filaSortida(i)).join('')}</div>`;
-  }).join('');
-  return cap + (cards || `<p class="empty">${q ? 'Cap resultat per a «' + esc(q) + '»' : 'Encara no hi ha cap nedador del club a les llistes d’aquest dia.'}</p>`)
-    + (FAV.length ? '' : '<p class="note">Toca l’estrella d’un nedador per tenir-lo sempre a dalt, i la icona del calendari per posar les seves proves al mòbil amb avís de PAP i de cambra de sortida.</p>');
-}
-// la propera prova del nedador (la primera sortida que encara no ha passat), en gran com a dieres
-const propera = its => its.find(i => i.kind === 'start' && i.when && i.when > Date.now() - 15 * 60000);
-function fitxa({e, part, g, r, when}){
-  const falten = Math.round((when - Date.now()) / 60000);
-  const cd = falten > 0 && falten < 900 ? `<small class="cd">falten ${falten >= 60 ? Math.floor(falten / 60) + ' h ' : ''}${falten % 60} min</small>` : '<small>&nbsp;</small>';
-  const [n, de] = (g.label.match(/(\d+) de (\d+)/) || []).slice(1);
-  return `<div class="fxh">${esc(prova(e))}${e.final ? ' <span class="tag">Final</span>' : ''}<small>Prova ${esc(e.num)} · ${diaCurt(part.date)}</small></div>
-    <div class="fx"><div><b>Hora</b>~${hhmm(when)}${cd}</div><div><b>Sèrie</b>${n || esc(g.label)}<small>${de ? 'de ' + de : '&nbsp;'}</small></div>
-    <div><b>Carrer</b>${r.lane}<small>&nbsp;</small></div><div><b>Inscripció</b>${esc(r.time || 'NT')}<small>${r.pool ? 'piscina ' + esc(r.pool) : '&nbsp;'}</small></div></div>
-    <small class="plan" style="display:block;margin:-4px 0 10px;font-weight:600">PAP ${hhmm(new Date(when - PAP() * 60000))} · Cambra de sortida ${hhmm(new Date(when - CAMBRA() * 60000))}</small>`;
-}
-// «Per hora»: totes les proves del club en ordre d'hora (agenda del dia per a famílies i tècnics)
-function vistaAgenda(list){
-  const rows = [];
-  for(const s of list) for(const i of s.items) if(!day || i.date === day) rows.push({s, i});
-  rows.sort((a, b) => (a.i.when || 0) - (b.i.when || 0) || a.s.name.localeCompare(b.s.name));
-  if(!rows.length) return '<p class="empty">No hi ha proves del club aquest dia.</p>';
-  let cur = '', html = '';
-  for(const {s, i} of rows){
-    if(i.date !== cur){ if(cur) html += '</div>'; cur = i.date; html += `<h2>${esc(diaCurt(i.date))}</h2><div class="card">`; }
-    const fet = i.kind === 'results', r = i.r;
-    const res = i.leg ? `${esc(i.leg.leg)}<small>posta ${i.leg.n}</small>` : fet ? `${esc(r.time || r.status || '–')}<small>${r.status ? '' : r.place ? r.place + 'a posició' : ''}</small>` : `<small>sèrie ${esc((i.g.label.match(/\d+/) || [''])[0])} · c. ${r.lane}</small>`;
-    html += `<div class="ag${fet ? ' fet' : ''}"><div class="h">${fet ? '' : '~'}${hhmm(i.when)}${!fet && i.when ? `<small>PAP ${hhmm(new Date(i.when - PAP() * 60000))}</small>` : ''}</div>
-      <div class="w"><b>${esc(nom(s.name))}</b><small>${esc(prova(i.e))}${i.e.final ? ' · final' : ''}${i.leg ? ' · relleu' : ''}${fet && X.final.get(r) ? ` <span class="tag fp${X.final.get(r).ok ? '' : ' q'}">Final ${esc(X.final.get(r).l)}${X.final.get(r).ok ? '' : '?'}</span>` : ''}</small></div><div class="t">${res}</div></div>`;
+// qui del club (o el buscat) neda en aquesta prova
+function participants(e){
+  const part = e.results || e.start, me = [], club = [];
+  for(const g of part.groups) for(const r of g.rows){
+    const noms = r.members ? r.members.map(m => m.name) : [r.name];
+    if(SEL && noms.includes(SEL)) me.push({g, r, leg: r.members ? r.members.find(m => m.name === SEL) : null});
+    if(esClub(r.club)) club.push(...(r.members ? [r.name] : [r.name]));
   }
-  return html + '</div>';
+  return {me, club};
 }
-function filaSortida({e, part, g, r}){
-  const t = X.serie.get(g), ara = Date.now();
-  const falten = t ? Math.round((t - ara) / 60000) : null;
-  const cd = falten == null ? '' : falten > 0 && falten < 600 ? `<small class="cd">falten ${falten >= 60 ? Math.floor(falten / 60) + ' h ' : ''}${falten % 60} min</small>` : '';
-  const plan = t ? `<small class="plan">PAP ${hhmm(new Date(t - PAP() * 60000))} · Cambra ${hhmm(new Date(t - CAMBRA() * 60000))} · Sèrie ~${hhmm(t)}</small>` : '';
-  return `<div class="race"><div class="pos next">PRÒX.</div><div class="ev"><b>${esc(prova(e))}${e.final ? ' <span class="tag">Final</span>' : ''}</b>
-    <small>${quan(part)} · ${esc(g.label)} · carrer ${r.lane}</small>${plan}</div>
-    <div class="t">${t ? '~' + hhmm(t) : esc(part.hour || '')}${cd}<small>inscr. ${esc(r.time || 'NT')}${r.pool ? ' · ' + esc(r.pool) : ''}</small></div></div>`;
-}
-function filaResultat(s, {e, part, g, r, leg}){
-  if(leg) return `<div class="race"><div class="pos">${esc(r.status || r.place || '')}</div><div class="ev"><b>${esc(prova(e))} <span class="tag">Relleu</span></b>
-    <small>${esc(r.name)} · posta ${leg.n} · ${quan(part)}</small></div><div class="t">${esc(leg.leg)}<small>equip ${esc(r.time || '–')}</small></div></div>`;
-  const mmp = M[s.name]?.[`${e.distance} ${e.style}`], ins = X.entry.get(`${e.num}|${r.name}`)?.t;
-  const dM = mmp && r.time ? secs(r.time) - secs(mmp) : null, dI = ins && r.time ? secs(r.time) - secs(ins) : null;
-  // a les finals: inscripció → matí (preliminar) → tarda (final), amb les diferències
-  let prg = '';
-  if(e.final && r.time){
-    const pre = D.events.find(x => x.num === e.num && !x.final)?.results, rm = pre?.groups.flatMap(g => g.rows).find(x => x.name === r.name);
-    const dif = (a, b, t) => a && b ? `<span class="${secs(a) - secs(b) < 0 ? 'up' : 'dn'}">${fmtDiff(secs(a) - secs(b))}</span> <i>vs ${t}</i>` : '';
-    prg = `<span class="prg">${ins ? `Inscripció <b>${esc(ins)}</b><br>` : ''}${rm?.time ? `Matí <b>${esc(rm.time)}</b>${ins ? ` (${dif(rm.time, ins, 'inscr.')})` : ''}<br>` : ''}Tarda <b>${esc(r.time)}</b>${rm?.time || ins ? ` (${[dif(r.time, rm?.time, 'matí'), dif(r.time, ins, 'inscr.')].filter(Boolean).join(' · ')})` : ''}</span>`;
+function filaProva(e, i){
+  const part = e.results || e.start, res = !!e.results, {me, club} = participants(e);
+  const t = res ? data(part.date, e.start?.hour || part.hour) : horaEv(e);
+  const ng = part.groups.length, nn = part.groups.reduce((a, g) => a + g.rows.length, 0);
+  const est = !ng ? '' : e.final ? `${ng} final${ng > 1 ? 's' : ''}` : res ? `${nn} ${e.relay ? 'equips' : 'nedadors'}` : part.entry ? `${nn} inscrits` : `${ng} sèrie${ng > 1 ? 's' : ''}`;
+  const badges = `${e.final ? '<span class="tag f">Final</span>' : ''}${e.relay ? '<span class="tag rl">Relleu</span>' : ''}${res ? (part.provisional ? '<span class="tag pv">Provisional</span>' : '<span class="tag">Resultats</span>') : part.entry ? '<span class="tag l">Inscrits</span>' : '<span class="tag l">Sortida</span>'}`;
+  let who = '';
+  if(me.length){
+    who = '<div class="who">' + me.map(({g, r, leg}) => {
+      const ser = fl(g) ? 'Final ' + fl(g) : 'Sèrie ' + (sl(g) || '');
+      if(!res && part.entry){
+        const ts = X.serie.get(g);
+        return `<span class="w pp">Inscrit${g.label ? ' · ' + esc(g.label) : ''} · encara sense sèrie ni carrer</span><span class="w">Inscripció <b>${esc(r.time || 'NT')}</b>${ts ? ` · la prova comença ~${hhmm(ts)}` : ''}</span>`;
+      }
+      if(!res){
+        const ts = X.serie.get(g);
+        return `<span class="w pp">${esc(ser)} · carrer ${esc(r.lane ?? '–')}${ts ? ` · ~${hhmm(ts)}` : ''}</span><span class="w">PAP <b>${ts ? hhmm(new Date(ts - PAP() * 60000)) : '–'}</b> · Cambra <b>${ts ? hhmm(new Date(ts - CAMBRA() * 60000)) : '–'}</b> · Inscripció <b>${esc((leg ? '' : r.time) || (leg ? r.time : 'NT') || 'NT')}</b>${r.pool ? ' (' + esc(r.pool) + ')' : ''}</span>`;
+      }
+      if(leg) return `<span class="w pp">${esc(r.name)} · ${r.status ? esc(r.status) : ord(r.place)} · el seu tram <b>${esc(leg.leg || '–')}</b></span><span class="w">Temps de l'equip <b>${esc(r.time || '–')}</b></span>`;
+      const ins = X.entry.get(`${e.num}|${r.name}`)?.t, mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, pf = X.final.get(r);
+      return `<span class="w pp">${esc(g.label)}${r.lane != null ? ' · carrer ' + esc(r.lane) : ''} · ${r.status ? esc(r.status) : ord(r.place)}${pf ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}</span>
+        <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}</span>`;
+    }).join('') + '</div>';
+  } else if(club.length && !SEL){
+    who = `<div class="who"><span class="w">${[...new Set(club)].map(n => esc(nom(n).split(' ')[0])).join(', ')}</span></div>`;
   }
-  const med = X.medal.has(r) ? ` m${r.place}` : '';
-  const pf = X.final.get(r), ftag = pf ? `<span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : '';
-  const k = `${e.num}${e.final ? 'F' : ''}|${r.name}`, spl = (r.splits || []).length > 1;
-  return `<div class="race" data-k="${esc(k)}"><div class="pos${med}">${esc(r.status || r.place || '')}</div><div class="ev"><b>${esc(prova(e))}${e.final ? ' <span class="tag">Final</span>' : ''}${part.provisional ? '<span class="tag pv">Provisional</span>' : ''}${ftag}</b>
-    <small>${esc(g.label)} · ${quan(part)}${spl ? ' · parcials ' + (obert.has(k) ? '▴' : '▾') : ''}</small>${prg}</div>
-    <div class="t">${esc(r.time || '–')}${dM != null ? `<small class="${dM < 0 ? 'up' : 'dn'}">${dM < 0 ? 'MMP ' : ''}${fmtDiff(dM)}</small>` : ''}${dI != null && !prg ? `<small class="${dI < 0 ? 'up' : 'dn'}">${fmtDiff(dI)} vs inscr.</small>` : ''}</div></div>
-    ${spl && obert.has(k) ? parcials(e, r) : ''}`;
+  const med = me.length && !me[0].leg ? X.medal.get(me[0].r) : null;
+  return `<div class="ev${me.length ? ' me' : club.length ? ' club' : ''}${OPEN.has(i) ? ' open' : ''}" id="ev-${i}">
+    <button class="eh" data-ev="${i}"><span class="h">${res ? '' : '~'}${hhmm(t)}</span>
+      <span class="nm">${badges}<br>${sexe(e)} ${esc(prova(e))}<small>Prova ${esc(e.num)}${est ? ' · ' + esc(est) : ''}</small></span>
+      <span class="r">${med ? MED(med) : ''}${club.length ? `<span class="cn">${club.length} CNN</span>` : ''}<span class="ar">⌄</span></span>${who}</button>
+    ${OPEN.has(i) ? taula(e) : ''}</div>`;
 }
-// parcials: trams de 50 m (o el que doni el PDF), el més ràpid en verd i el més lent en vermell
+function taula(e){
+  const part = e.results || e.start, res = !!e.results;
+  return `<table>${part.groups.map(g => {
+    const t = !res && X.serie.get(g);
+    return `<tr class="g"><td colspan="5">${part.entry ? 'Inscrits · ' : ''}${esc(g.label || prova(e))}${t ? ' · ~' + hhmm(t) : ''}</td></tr>` + g.rows.map((r, j) => {
+      const noms = r.members ? r.members.map(m => m.name) : [r.name];
+      const cls = SEL && noms.includes(SEL) ? 'me' : esClub(r.club) ? 'club' : '';
+      const med = X.medal.get(r), pf = res && X.final.get(r);
+      const k = `${e.num}${e.final ? 'F' : ''}|${r.name}`, spl = res && (r.splits || []).length > 1;
+      let dr = '';
+      if(res && r.time && !r.members){
+        const mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, ins = X.entry.get(`${e.num}|${r.name}`)?.t;
+        dr = (mt ? `<small>${dif(r.time, mt)} vs matí</small>` : '') + (ins ? `<small>${dif(r.time, ins)} vs inscr.</small>` : '');
+      } else if(!res && r.pool) dr = `<small>${esc(r.pool)}</small>`;
+      const nmCell = r.members
+        ? `${esc(r.name)}${r.members.map(m => `<span class="mem">${SEL === m.name ? '<b>' : ''}${esc(nom(m.name))}${SEL === m.name ? '</b>' : ''}${m.leg ? ' · <b>' + esc(m.leg) + '</b>' : ''}</span>`).join('')}`
+        : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · ${esc(r.club)}${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
+      return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
+        <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
+    }).join('');
+  }).join('')}</table>${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
+}
 function parcials(e, r){
   let sp = [...r.splits].sort((a, b) => a.d - b.d).filter((x, i, a) => !i || x.d !== a[i - 1].d);
   if(e.distance > 50 && sp.some(x => x.d % 50 === 0)) sp = sp.filter(x => x.d % 50 === 0);
   const cum = sp.map(x => secs(x.t)), tr = cum.map((c, i) => c - (i ? cum[i - 1] : 0));
   const mn = Math.min(...tr), mx = Math.max(...tr), mig = Math.floor(sp.length / 2);
   const p1 = cum[mig - 1], p2 = cum.at(-1) - p1;
-  const an = sp.length >= 2 && mig >= 1 ? `1a meitat ${fmt(p1)} · 2a meitat ${fmt(p2)} (${fmtDiff(p2 - p1)})` : '';
   return `<div class="spl"><div class="bars">${tr.map(t => `<i class="${t === mn ? 'f' : t === mx ? 's' : ''}" style="height:${Math.round(40 + 60 * (t - mn * .9) / ((mx - mn * .9) || 1))}%"></i>`).join('')}</div>
     <table>${sp.map((x, i) => `<tr><td>${x.d} m</td><td class="t">${esc(x.t)}</td><td class="t ${tr[i] === mn ? 'up' : tr[i] === mx ? 'dn' : ''}">${fmt(tr[i])}</td></tr>`).join('')}</table>
-    ${an ? `<p class="an">${an}</p>` : ''}</div>`;
+    ${sp.length >= 2 && mig >= 1 ? `<div>1a meitat ${fmt(p1)} · 2a meitat ${fmt(p2)} (${fmtDiff(p2 - p1)})</div>` : ''}</div>`;
+}
+// la propera prova del nedador buscat, en gran
+function fitxa({e, ix, part, g, r, when, leg}){
+  const falten = Math.round((when - Date.now()) / 60000);
+  const cd = falten > 0 && falten < 900 ? `<small class="cd">falten ${falten >= 60 ? Math.floor(falten / 60) + ' h ' : ''}${falten % 60} min</small>` : '<small>&nbsp;</small>';
+  const de = (g.label.match(/\d+\s+de\s+(\d+)/) || [])[1];
+  return `<div class="fx" data-go="${ix}"><div class="t1"><span>Propera: ${esc(prova(e))}${e.final ? ' · final' : ''}${leg ? ' · relleu' : ''}</span><small>Prova ${esc(e.num)} · ${esc(diaNom(part.date))}</small></div>
+    <div class="bx"><div><b>Hora</b>~${hhmm(when)}${cd}</div><div><b>${fl(g) ? 'Final' : 'Sèrie'}</b>${esc(fl(g) || sl(g) || '–')}<small>${de ? 'de ' + de : '&nbsp;'}</small></div>
+    <div><b>Carrer</b>${esc(r.lane ?? '–')}<small>&nbsp;</small></div><div class="ins"><b>Inscripció</b>${esc(r.time || 'NT')}<small>${r.pool ? 'piscina ' + esc(r.pool) : '&nbsp;'}</small></div></div>
+    <div class="pc"><span>PAP <b>${hhmm(new Date(when - PAP() * 60000))}</b></span><span>Cambra de sortida <b>${hhmm(new Date(when - CAMBRA() * 60000))}</b></span></div>${part.entry ? '<div style="font-size:.75rem;color:var(--mut);margin-top:6px">Encara només hi ha la llista d’inscrits: l’hora és la de l’inici de la prova. Quan surti la llista de sortida, sortiran la sèrie, el carrer i l’hora de la sèrie.</div>' : ''}</div>`;
 }
 
 /* ============================================================================
-   5. «Totes les proves»: la taula es crea només quan s'obre la prova
+   6. Resum: del nedador buscat o del club
    ============================================================================ */
-function vistaProves(){
-  const l = D.events.map((e, i) => ({e, i})).filter(({e}) => !day || (e.results || e.start).date === day);
-  return l.map(({e, i}) => {
-    const part = e.results || e.start;
-    const n = part.groups.reduce((a, g) => a + g.rows.filter(r => esClub(r.club)).length, 0);
-    const t0 = e.start && X.serie.get(e.start.groups[0]);
-    return `<details class="card" data-i="${i}"><summary><span class="n">${esc(e.num)}${e.final ? 'F' : ''}</span>
-      <span class="nm">${esc(prova(e))} ${e.final ? '<span class="tag">Final</span>' : ''}<small>${e.results ? (e.results.provisional ? 'Resultats provisionals' : 'Resultats') : 'Llistat de sortida'} · ${quan(part)}${!e.results && t0 ? ' · ~' + hhmm(t0) : ''}</small></span>
-      ${n ? `<span class="cnt">${n} CNN</span>` : ''}</summary></details>`;
-  }).join('') || '<p class="empty">No hi ha proves aquest dia.</p>';
-}
-function difIns(e, r){
-  const ins = X.entry.get(`${e.num}|${r.name}`)?.t; if(!ins || !r.time) return '';
-  const d = secs(r.time) - secs(ins); return `<small class="${d < 0 ? 'up' : 'dn'}">${fmtDiff(d)} vs inscr.</small>`;
-}
-function taula(e){
-  const part = e.results || e.start, res = !!e.results;
-  return `<table>${part.groups.map(g => {
-    const t = !res && X.serie.get(g);
-    return `<tr class="g"><td colspan="3">${esc(g.label || prova(e))}${t ? ' · ~' + hhmm(t) : ''}</td></tr>` + g.rows.map(r =>
-    `<tr class="${esClub(r.club) || FAV.includes(r.name) ? 'me' : ''}"><td class="r">${res ? esc(r.status || r.place || '') : r.lane}</td>
-     <td>${esc(r.members ? r.name : nom(r.name))}${res && X.final.get(r) && (esClub(r.club) || FAV.includes(r.name)) ? ` <span class="tag fp${X.final.get(r).ok ? '' : ' q'}">Final ${esc(X.final.get(r).l)}${X.final.get(r).ok ? '' : '?'}</span>` : ''}<small>${r.members ? r.members.map(m => esc(nom(m.name)) + ' ' + esc(m.leg)).join(' · ') : esc(r.year) + ' · ' + esc(r.club)}</small></td><td class="t">${esc(r.time || '–')}${!res && r.pool ? `<small>${esc(r.pool)}</small>` : ''}${res ? difIns(e, r) : ''}</td></tr>`).join('');
-  }).join('')}</table><a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">PDF oficial</a>`;
+function vistaResum(){
+  const s = SW[SEL];
+  if(s){
+    const its = s.items, res = its.filter(i => i.kind === 'results');
+    const md = [0, 0, 0]; for(const i of res) if(!i.leg && X.medal.get(i.r)) md[X.medal.get(i.r) - 1]++;
+    const fav = FAV.includes(s.name);
+    return `<div class="card"><div class="who-h">${escut(s.club)}<div><b>${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></div></div>
+      <div class="stats"><div>${its.filter(i => !i.leg && !i.e.final).length}<small>Proves</small></div><div>${its.filter(i => i.e.final).length}<small>Finals</small></div><div>${its.filter(i => i.leg).length}<small>Relleus</small></div></div>
+      ${md.some(Boolean) ? `<div class="stats" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div></div>` : ''}
+      <div class="acts"><button data-fav="${esc(s.name)}" class="${fav ? 'on' : ''}">${fav ? '★ Seguint' : '☆ Seguir'}</button>
+        ${its.some(i => i.kind === 'start') ? `<button data-cal="${esc(s.name)}">Al calendari</button>` : ''}
+        <button data-share="${esc(s.name)}">Compartir</button><button id="avisos">Avisos</button></div></div>
+      <div class="card lst">${its.map(i => `<button data-go="${i.ix}"><span style="min-width:3.6em;font-weight:800">${i.kind === 'start' ? '~' : ''}${hhmm(i.when)}<small>${esc(diaNom(i.date).slice(0, 3))}</small></span>
+        <span><b>${esc(prova(i.e))}${i.e.final ? ' · final' : ''}${i.leg ? ' · relleu' : ''}</b><small>${i.kind === 'start' ? `${fl(i.g) ? 'Final ' + fl(i.g) : 'Sèrie ' + (sl(i.g) || '')} · carrer ${esc(i.r.lane ?? '–')}` : i.leg ? 'tram ' + esc(i.leg.leg || '–') : (i.r.status || ord(i.r.place))}</small></span>
+        <span class="k">${i.kind === 'results' ? esc(i.leg ? i.r.time : i.r.time || i.r.status || '–') : ''}${i.kind === 'results' && !i.leg && X.medal.get(i.r) ? ' ' + MED(X.medal.get(i.r)) : ''}</span></button>`).join('')}</div>`;
+  }
+  // resum del club
+  const club = Object.values(SW).filter(x => x.cnn).sort((a, b) => nom(a.name).localeCompare(nom(b.name)));
+  const md = [0, 0, 0]; for(const [r, p] of X.medal) if(esClub(r.club)) md[p - 1]++;
+  return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
+    <div class="stats"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div></div>
+    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>
+    <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${x.items.length} proves${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
 
 /* ============================================================================
-   6. Calendari del mòbil (.ics): cada prova amb avís de PAP i de cambra de sortida
+   7. Calendari del mòbil (.ics) i avisos
    ============================================================================ */
-// minuts abans de la sèrie de cada avís triat
 function alarmes(e){
   const l = [];
   if(AV.pap != null) l.push({min: PAP() + AV.pap, txt: `PAP${AV.pap ? ' en ' + AV.pap + ' min' : ' ara'} · ${prova(e)}`});
@@ -422,7 +444,7 @@ function alarmes(e){
   return l;
 }
 function ics(name){
-  const s = items()[name]; if(!s) return;
+  const s = SW[name]; if(!s) return;
   const p = n => String(n).padStart(2, '0'), f = d => `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}T${p(d.getHours())}${p(d.getMinutes())}00`;
   const txt = t => t.replace(/[\\,;]/g, m => '\\' + m);
   const ev = s.items.filter(i => i.kind === 'start' && i.when).map(i => [
@@ -441,102 +463,10 @@ function ics(name){
   document.body.append(a); a.click(); a.remove();
   toast('Obre el fitxer per afegir les proves al calendari');
 }
-
-/* ============================================================================
-   7. Pintar
-   ============================================================================ */
-const IC = {
-  star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
-  link:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>',
-  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></svg>',
-  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'};
-function pintaSelector(){
-  const sel = document.getElementById('comp'), l = I?.competicions || [];
-  sel.hidden = l.length < 2;
-  sel.innerHTML = l.map(c => `<option value="${esc(c.id)}"${c.id === C ? ' selected' : ''}>${c.activa ? '● ' : ''}${esc(c.nom)}</option>`).join('');
-}
-function pintaDies(){
-  const el = document.getElementById('days');
-  if(!D){ el.innerHTML = ''; return; }
-  const dates = [...new Set(D.events.map(e => (e.results || e.start).date).filter(Boolean))]
-    .sort((a, b) => data(a) - data(b));
-  if(dates.length < 2){ el.innerHTML = ''; day = null; return; }
-  const sw = items(), cnt = {};
-  for(const s of Object.values(sw)) if(esClub(s.club) || FAV.includes(s.name)) for(const i of s.items) cnt[i.date] = (cnt[i.date] || 0) + 1;
-  el.innerHTML = `<button data-d=""${!day ? ' class="on"' : ''}>Tots</button>` + dates.map(d =>
-    `<button data-d="${esc(d)}"${d === day ? ' class="on"' : ''}>${diaCurt(d)}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</button>`).join('');
-}
-function pinta(){
-  const out = document.getElementById('out');
-  if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
-  calcula();
-  if(day === null){                                       // primer cop: avui si hi ha proves, si no tots
-    const avui = new Date().toLocaleDateString('es-ES', {day:'2-digit', month:'2-digit', year:'numeric'});
-    day = D.events.some(e => (e.results || e.start).date === avui) ? avui : '';
-  }
-  document.getElementById('title').textContent = D.meet.name || 'Competició';
-  document.getElementById('sub').textContent = D.meet.place || '';
-  pintaDies();
-  out.innerHTML = (window.DEMO && D === window.DEMO ? '<div class="note">Dades d’exemple (noms inventats) per provar la pantalla.</div>' : '') +
-    (view === 'club' ? vistaClub() : vistaProves());
-  pintaHora();
-}
-function pintaHora(){
-  const el = document.getElementById('upd');
-  if(!D?.updated) return;
-  const min = Math.round((Date.now() - new Date(D.updated)) / 60000);
-  el.className = 'upd ' + (min < 15 ? 'live' : 'old');
-  el.lastChild.textContent = min < 1 ? 'Actualitzat ara mateix' : min < 60 ? `Actualitzat fa ${min} min` :
-    'Actualitzat el ' + new Date(D.updated).toLocaleString('ca', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'});
-}
-
-/* ============================================================================
-   8. Accions
-   ============================================================================ */
-document.getElementById('comp').onchange = ev => {
-  C = ev.target.value; store.set('cnn_comp', C); history.replaceState(null, '', '#' + C);
-  D = store.get('cnn_res_' + C); day = null; pinta(); carrega();
-};
-document.querySelector('.bar nav').onclick = ev => {
-  const b = ev.target.closest('button'); if(!b) return;
-  view = b.dataset.v; document.querySelectorAll('.bar nav button').forEach(x => x.classList.toggle('on', x === b)); pinta(); scrollTo(0, 0);
-};
-document.getElementById('days').onclick = ev => { const b = ev.target.closest('button'); if(!b) return; day = b.dataset.d; pinta(); };
-const out = document.getElementById('out');
-out.addEventListener('toggle', ev => {                    // la taula es crea només en obrir la prova
-  const d = ev.target; if(d.open && !d.querySelector('table')) d.insertAdjacentHTML('beforeend', taula(D.events[+d.dataset.i]));
-}, true);
-out.onclick = ev => {
-  const b = ev.target.closest('button, .race[data-k]'); if(!b) return;
-  if(b.id === 'only'){ only = !only; store.set('cnn_only', only); pinta(); return; }
-  if(b.id === 'avisos'){ obreAvisos(); return; }
-  if(b.dataset.mode){ mode = b.dataset.mode; store.set('cnn_mode', mode); pinta(); return; }
-  if(b.dataset.fav){ const n = b.dataset.fav; FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : [...FAV, n]; store.set('cnn_fav', FAV); pinta(); return; }
-  if(b.dataset.cal){ ics(b.dataset.cal); return; }
-  if(b.dataset.share){
-    const url = location.href.split('#')[0] + '#' + encodeURIComponent(C + '/' + b.dataset.share);
-    if(navigator.share) navigator.share({title: nom(b.dataset.share) + ' · ' + (D.meet.name || ''), url}).catch(() => {});
-    else navigator.clipboard?.writeText(url).then(() => toast('Enllaç copiat'), () => toast(url));
-    return;
-  }
-  if(b.dataset.k){ obert.has(b.dataset.k) ? obert.delete(b.dataset.k) : obert.add(b.dataset.k); pinta(); }
-};
-let tq; document.getElementById('q').oninput = ev => { clearTimeout(tq); tq = setTimeout(() => {
-  q = ev.target.value.trim().toLowerCase();
-  if(q && view !== 'club') document.querySelector('.bar nav button').click(); else pinta(); }, 150); };
-addEventListener('hashchange', () => {
-  const h = decodeURIComponent(location.hash.slice(1)).split('/');
-  if(h[1] && !FAV.includes(h[1])){ FAV.push(h[1]); store.set('cnn_fav', FAV); }
-  if(h[0] && h[0] !== C){ C = h[0]; D = store.get('cnn_res_' + C); day = null; carrega(); }
-  pinta();
-});
-
 function obreAvisos(){
-  const op = (sel, v, l) => { const el = document.getElementById(sel);
-    el.innerHTML = l.map(([val, t]) => `<option value="${val}"${String(v) === String(val) ? ' selected' : ''}>${t}</option>`).join(''); };
+  const op = (sel, v, l) => { document.getElementById(sel).innerHTML = l.map(([val, t]) => `<option value="${val}"${String(v) === String(val) ? ' selected' : ''}>${t}</option>`).join(''); };
   const abans = n => [['null', 'Sense avís'], ['0', `Just a l’hora (${n} min abans de la sèrie)`], ...[5, 10, 15, 20, 30].map(m => [m, `${m} min abans (${n + m} min abans de la sèrie)`])];
-  op('av-pap', AV.pap, abans(PAP()));
-  op('av-cam', AV.cam, abans(CAMBRA()));
+  op('av-pap', AV.pap, abans(PAP())); op('av-cam', AV.cam, abans(CAMBRA()));
   op('av-pro', AV.pro, [['null', 'Sense avís'], ...[5, 10, 15, 20, 30, 45, 60].map(m => [m, `${m} min abans`])]);
   const dlg = document.getElementById('av');
   dlg.onclose = () => {
@@ -544,15 +474,14 @@ function obreAvisos(){
     const v = id => { const x = document.getElementById(id).value; return x === 'null' ? null : +x; };
     AV = {pap: v('av-pap'), cam: v('av-cam'), pro: v('av-pro')}; store.set('cnn_avisos', AV);
     if('Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
-    toast('Avisos desats. Torna a tocar el calendari per posar-los al mòbil'); pinta();
+    toast('Avisos desats'); pinta();
   };
   dlg.showModal();
 }
-// amb el visor obert: avisa dels nedadors «meus» quan toca (també si l'hora es mou pel retard)
 function revisaAvisos(){
   if(!D || !FAV.length) return;
-  const sw = items(), ara = Date.now();
-  for(const n of FAV) for(const i of (sw[n]?.items || [])){
+  const ara = Date.now();
+  for(const n of FAV) for(const i of (SW[n]?.items || [])){
     if(i.kind !== 'start' || !i.when) continue;
     for(const a of alarmes(i.e)){
       const t = i.when - a.min * 60000, k = `${C}|${i.e.num}${i.e.final ? 'F' : ''}|${n}|${a.min}`;
@@ -568,12 +497,133 @@ function revisaAvisos(){
   }
 }
 
+/* ============================================================================
+   8. Pintar
+   ============================================================================ */
+const out = document.getElementById('out'), qi = document.getElementById('q'), sug = document.getElementById('sug'), qx = document.getElementById('qx');
+function pintaSelector(){
+  const sel = document.getElementById('comp'), l = I?.competicions || [];
+  sel.hidden = l.length < 2;
+  sel.innerHTML = l.map(c => `<option value="${esc(c.id)}"${c.id === C ? ' selected' : ''}>${c.activa ? '● ' : ''}${esc(c.nom)}</option>`).join('');
+}
+function pintaCerca(){
+  const s = SW[SEL];
+  if(document.activeElement !== qi){ qi.value = s ? nom(s.name) : ''; }
+  qi.classList.toggle('sel', !!s && document.activeElement !== qi);
+  qx.hidden = !qi.value;
+  const f = FAV.filter(n => SW[n]);
+  const fv = document.getElementById('favs'); fv.hidden = !f.length;
+  fv.innerHTML = f.map(n => `<button data-sw="${esc(n)}" class="${n === SEL ? 'on' : ''}">★ ${esc(nom(n))}</button>`).join('');
+}
+function pintaTabs(){
+  const ds = dies(), s = SW[SEL], cnt = {};
+  for(const x of Object.values(SW)) if(s ? x === s : x.cnn) for(const i of x.items) cnt[i.date] = (cnt[i.date] || 0) + 1;
+  const tot = s ? s.items.length : Object.values(SW).filter(x => x.cnn).length;
+  document.getElementById('tabs').innerHTML = ds.map(d => `<button data-d="${esc(d)}" class="${d === DAY ? 'on' : ''}${s ? ' sb' : ''}">${esc(diaNom(d))}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</button>`).join('')
+    + `<button data-d="resum" class="${DAY === 'resum' ? 'on' : ''}${s ? ' sb' : ''}">Resum${tot ? `<b>${tot}</b>` : ''}</button>`;
+  document.querySelector('#tabs .on')?.scrollIntoView({inline:'center', block:'nearest'});
+  const nx = propera(s);
+  document.getElementById('extra').innerHTML = (nx ? `<button class="nxt" data-go="${nx.ix}">~${hhmm(nx.when)} · ${esc(diaNom(nx.date).slice(0, 3))} · ${nx.part.entry ? '' : (fl(nx.g) ? 'Final ' + esc(fl(nx.g)) : 'Sèrie ' + esc(sl(nx.g) || '')) + ' · C' + esc(nx.r.lane ?? '') + ' · '}${esc(prova(nx.e))}</button>` : '')
+    + `${s ? `<span class="lg"><i style="background:var(--sel);border:1.5px solid var(--selb)"></i>${esc(nom(s.name))}</span>` : ''}<span class="lg"><i style="background:var(--club);border:1.5px solid var(--clubb)"></i>${esc(D.club?.nom || 'El club')}</span>`;
+}
+function triaDia(){
+  const ds = dies(), avui = avuiS(), nx = propera(SW[SEL]);
+  if(nx) return nx.date;
+  if(ds.includes(avui)) return avui;
+  if(SW[SEL]?.items.length) return SW[SEL].items.at(-1).date;
+  return dt(avuiS()) > dt(ds.at(-1) || avui) ? 'resum' : ds[0];
+}
+let darrer = '';
+function pinta(){
+  if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
+  for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
+  calcula(); indexa();
+  if(SEL && !SW[SEL]) SEL = '';
+  if(DAY === null || (DAY !== 'resum' && !dies().includes(DAY))) DAY = triaDia();
+  document.getElementById('title').textContent = D.meet.name || 'Competició';
+  const ds = dies();
+  document.getElementById('sub').textContent = [D.meet.place, ds.length ? (ds.length > 1 ? `del ${dt(ds[0]).getDate()} al ${diaLlarg(ds.at(-1)).replace(/^\S+ /, '')}` : diaLlarg(ds[0])) : ''].filter(Boolean).join(' · ');
+  pintaCerca(); pintaTabs();
+  out.innerHTML = DAY === 'resum' ? vistaResum() : vistaDia(DAY);
+  const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }
+  pintaHora();
+}
+function pintaHora(){
+  const el = document.getElementById('upd');
+  if(!D?.updated) return;
+  const min = Math.round((Date.now() - new Date(D.updated)) / 60000);
+  el.className = 'upd ' + (min < 15 ? 'live' : 'old');
+  el.lastChild.textContent = min < 1 ? 'Actualitzat ara mateix' : min < 60 ? `Actualitzat fa ${min} min` :
+    'Actualitzat el ' + new Date(D.updated).toLocaleString('ca', {day:'numeric', month:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+
+/* ============================================================================
+   9. Accions
+   ============================================================================ */
+function tria(n){
+  SEL = n || ''; sug.hidden = true; qi.blur();
+  history.replaceState(null, '', '#' + encodeURIComponent(C) + (SEL ? '/' + encodeURIComponent(SEL) : ''));
+  store.set('cnn_sel_' + C, SEL);
+  DAY = null; OPEN.clear(); pinta();
+}
+function anar(ix){                                   // obre una prova i la porta a la vista
+  const e = D.events[ix]; if(!e) return;
+  DAY = (e.start || e.results).date; OPEN.add(ix); pinta();
+  requestAnimationFrame(() => { const el = document.getElementById('ev-' + ix); if(el) scrollTo(0, el.getBoundingClientRect().top + scrollY - document.querySelector('.bar').offsetHeight - 8); });
+}
+let llista = [];
+function suggereix(){
+  const t = qi.value.trim();
+  qx.hidden = !t;
+  llista = t.length < 2 ? [] : cerca(t).slice(0, 15);
+  sug.hidden = !t;
+  sug.innerHTML = t.length < 2 ? '<div class="sx">Escriu almenys dues lletres</div>'
+    : llista.length ? llista.map(s => `<button data-sw="${esc(s.name)}" class="${s.cnn ? 'club' : ''}">${escut(s.club)}<span><b>${FAV.includes(s.name) ? '★ ' : ''}${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></span></button>`).join('')
+    : `<div class="sx">Ningú amb «${esc(t)}» en aquesta competició</div>`;
+}
+qi.oninput = suggereix;
+qi.onfocus = () => { if(SW[SEL]) qi.value = ''; qi.classList.remove('sel'); qx.hidden = !qi.value; if(qi.value) suggereix(); };
+qi.onblur = () => setTimeout(() => { if(sug.hidden) pintaCerca(); }, 200);
+qi.onkeydown = ev => { if(ev.key === 'Enter' && llista[0]){ ev.preventDefault(); tria(llista[0].name); } if(ev.key === 'Escape'){ sug.hidden = true; qi.blur(); } };
+qx.onclick = () => { qi.value = ''; sug.hidden = true; if(SEL) tria(''); else qi.focus(); };
+sug.onclick = ev => { const b = ev.target.closest('button[data-sw]'); if(b) tria(b.dataset.sw); };
+document.addEventListener('click', ev => { if(!ev.target.closest('.cerca') && !sug.hidden){ sug.hidden = true; pintaCerca(); } });
+document.getElementById('favs').onclick = ev => { const b = ev.target.closest('button[data-sw]'); if(b) tria(b.dataset.sw === SEL ? '' : b.dataset.sw); };
+document.getElementById('comp').onchange = ev => { C = ev.target.value; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); SEL = store.get('cnn_sel_' + C) || ''; DAY = null; history.replaceState(null, '', '#' + encodeURIComponent(C)); pinta(); carrega(); };
+document.querySelector('.bar').onclick = ev => {
+  const b = ev.target.closest('button'); if(!b) return;
+  if(b.dataset.d){ DAY = b.dataset.d; pinta(); }
+  if(b.dataset.go) anar(+b.dataset.go);
+};
+out.onclick = ev => {
+  const b = ev.target.closest('button, [data-k], [data-sw], [data-go]'); if(!b) return;
+  if(b.id === 'avisos'){ obreAvisos(); return; }
+  if(b.dataset.ev != null){ const i = +b.dataset.ev; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); return; }
+  if(b.dataset.fav){ const n = b.dataset.fav; FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : [...FAV, n]; store.set('cnn_fav', FAV); toast(FAV.includes(n) ? 'Ara el segueixes: el tindràs sempre a dalt' : 'Ja no el segueixes'); pinta(); return; }
+  if(b.dataset.cal){ ics(b.dataset.cal); return; }
+  if(b.dataset.share){
+    const url = location.href.split('#')[0] + '#' + encodeURIComponent(C) + '/' + encodeURIComponent(b.dataset.share);
+    if(navigator.share) navigator.share({title: nom(b.dataset.share) + ' · ' + (D.meet.name || ''), url}).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(() => toast('Enllaç copiat'), () => toast(url));
+    return;
+  }
+  if(b.dataset.k && ev.target.closest('small')){ SPL.has(b.dataset.k) ? SPL.delete(b.dataset.k) : SPL.add(b.dataset.k); pinta(); return; }
+  if(b.dataset.go){ anar(+b.dataset.go); return; }
+  if(b.dataset.sw){ tria(b.dataset.sw === SEL ? '' : b.dataset.sw); }
+};
+addEventListener('hashchange', () => {
+  const r = ruta();
+  if(r.c && r.c !== C){ C = r.c; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); pintaSelector(); carrega(); }
+  if(r.sw !== SEL){ SEL = r.sw; DAY = null; }
+  pinta();
+});
+
+if(!SEL && C) SEL = store.get('cnn_sel_' + C) || '';
 pintaSelector();
-pinta();                                   // 1r: el que ja hi ha al mòbil
-carrega(); carregaMarques();               // 2n: el més nou, en segon pla
-if(focus) setTimeout(() => document.getElementById('sw-' + focus)?.scrollIntoView({block:'start'}), 400);
-setInterval(() => { if(!document.hidden) carrega(); }, 60000);      // cada minut, només amb la pantalla visible
-setInterval(() => { if(!document.hidden && view === 'club') pinta(); }, 60000);   // compte enrere
+pinta();
+carrega(); carregaExtres();
+setInterval(() => { if(!document.hidden) carrega(); }, 60000);
+setInterval(() => { if(!document.hidden && sug.hidden && document.activeElement !== qi) pinta(); }, 60000);
 setInterval(revisaAvisos, 20000); revisaAvisos();
 document.addEventListener('visibilitychange', () => { if(!document.hidden) carrega(); });
 if('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});

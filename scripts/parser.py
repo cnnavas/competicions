@@ -15,7 +15,7 @@ EVENT = re.compile(r'^\s*(?:Prova|Prueba)\s+(?P<num>\d+),?\s+(?P<gen>Masc\.|Fem\
 DIST = re.compile(r'(?P<relay>\d+\s*x\s*)?(?P<dist>\d+)m\s+(?P<style>Lliure|Esquena|Braça|Papallona|Estils|Libre|Espalda|Braza|Mariposa|Estilos)', re.I)
 STYLE_CA = {'libre': 'Lliure', 'espalda': 'Esquena', 'braza': 'Braça', 'mariposa': 'Papallona', 'estilos': 'Estils'}
 # "13/12/2024 - 10:44 Resultats Prelim"  /  "02/12/2023 - 9:00 Llistat de sortida"
-WHEN = re.compile(r'^\s*(?P<date>\d{1,2}/\d{1,2}/\d{4})(?:\s*-\s*(?P<hour>\d{1,2}:\d{2}))?\s+(?P<kind>Resultats|Resultados|Llistat de sortida|Lista de salida)(?P<rest>.*)$')
+WHEN = re.compile(r'^\s*(?P<date>\d{1,2}/\d{1,2}/\d{4})(?:\s*-\s*(?P<hour>\d{1,2}:\d{2}))?\s+(?P<kind>Resultats|Resultados|Llistat de sortida|Lista de salida|Listado de inscritos?|Llistat d.inscrits|Llista d.inscrits|Entry List)(?P<rest>.*)$')
 # "1. MORENO BLANCO, Jordi   09 C.N. Sabadell   2:29.14   35,00"  (o sense lloc si és empat, o amb DSQ/BX…)
 ROW = re.compile(
     r'^\s*(?:(?P<place>\d+)\.|(?P<st>' + STATUS + r'))?\s*'
@@ -108,7 +108,7 @@ def parse(text, kind=None, file=None):
         m = WHEN.match(line)
         if m:
             ev['date'], ev['hour'] = m['date'], m['hour']
-            ev['kind'] = 'start' if 'sortida' in m['kind'] else 'results'
+            ev['kind'] = 'entry' if re.search(r'inscri|Entry', m['kind']) else 'start' if re.search(r'sortida|salida', m['kind']) else 'results'
             ev['provisional'] = 'rovisional' in m['rest']
             if 'Final' in m['rest']:
                 ev['final'] = True
@@ -139,11 +139,11 @@ def parse(text, kind=None, file=None):
                     {'name': clean_name(n), 'year': y, 'split': a, 'leg': b} for n, y, a, b in mm)
                 continue
 
-        if ev['kind'] == 'start':
+        if ev['kind'] in ('start', 'entry'):
             m = START.match(line)
             if m:
                 group = group or _group(ev, '')
-                last = {'lane': int(m['lane']), 'name': clean_name(m['name']), 'year': m['year'],
+                last = {'lane': int(m['lane']) if ev['kind'] == 'start' else None, 'name': clean_name(m['name']), 'year': m['year'],
                         'club': m['club'].strip(), 'time': None if m['time'] == 'NT' else m['time'],
                         'pool': (m['pool'] or '').lower() or None}
                 group['rows'].append(last)

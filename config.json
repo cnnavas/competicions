@@ -11,6 +11,15 @@
   "cada_segons": 120,
   "competicions": [
     {
+      "id": "trofeu-nadal-2026",
+      "nom": "VI Trofeu de Nadal Maria Riera",
+      "lloc": "Navàs",
+      "inici": "2026-12-19",
+      "fi": "2026-12-19",
+      "url_base": "https://live.swimrankings.net/12090/",
+      "activa": "auto"
+    },
+    {
       "id": "ds-reis-2027",
       "nom": "DS Nedador Complet Reis 2027",
       "lloc": "Pendent de confirmar",
@@ -25,7 +34,8 @@
       "inici": "2026-12-10",
       "fi": "2026-12-13",
       "url_base": "https://competicions.natacio.cat/2027/CCHJ2627/",
-      "activa": "auto"
+      "activa": "auto",
+      "medalles": "per_any"
     },
     {
       "id": "open-p25-2026",

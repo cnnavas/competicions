@@ -1,6 +1,6 @@
 // Service worker: guarda la "carcassa" de l'app al mòbil perquè s'obri a l'instant,
 // fins i tot sense cobertura. Les dades (dades/*.json) sempre es demanen a la xarxa.
-const CACHE = 'cnn-comp-v1';
+const CACHE = 'cnn-comp-v3';
 const SHELL = ['./', 'index.html', 'manifest.json'];
 
 self.addEventListener('install', e => {
