@@ -6,7 +6,14 @@
       "Navas"
     ],
     "pap_min": 20,
-    "cambra_min": 10
+    "cambra_min": 10,
+    "patrocinadors": [
+      "MST Immobiliària",
+      "Viscola",
+      "Estrella de Queralt",
+      "Ral d'Avinyó",
+      "Tall Fusta"
+    ]
   },
   "cada_segons": 120,
   "competicions": [
