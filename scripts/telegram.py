@@ -375,22 +375,24 @@ def text_instagram(comp, res, club):
     l = [f"🏆 {nom}", f"📍 {lloc} · {_dates_txt(d['dies'])}".strip(' ·'), '',
          f"{els} {qui} han defensat el groc i negre" + (f" amb {llista(fites)}" if fites else ' amb moltes ganes') + '! 💛🖤', '']
     MED = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}
+    NUM = {2: 'doble', 3: 'triple', 4: 'quàdruple'}
     for n, v in sorted(per.items(), key=lambda x: (x[1]['p'][0]['medal'] or 9, not x[1]['p'][0]['final'], curt.get(x[0], x[0]))):
-        frases = []
+        nomc = curt.get(n, n).upper()
+        ors = sum(1 for x in v['p'] if x['medal'] == 1 and x['final'])
+        cap = MED.get(v['p'][0]['medal'], '🔹')
+        if ors and ambit:
+            tit = f"campi{'ona' if v['sx'] == 'F' else 'ó'}{ambit}"
+            l.append(f"{cap} {nomc}, {NUM[ors] + ' ' if ors > 1 else ''}{tit}!")
+        else:
+            l.append(f"{cap} {nomc}")
         for x in v['p'][:3]:
-            if x['medal'] == 1 and x['final'] and ambit:
-                frases.append(f"campi{'ona' if v['sx'] == 'F' else 'ó'}{ambit} de {x['prova']} ({x['temps']})")
-            elif x['medal']:
-                frases.append(f"{MED[x['medal']]} {x['prova']}{' a la final' if x['final'] else ''} ({x['temps']})")
-            elif x['final']:
-                frases.append(f"finalista de {x['prova']} ({x['pos']}a, {x['temps']})" if x['pos'] else f"finalista de {x['prova']} ({x['temps']})")
-            else:
-                frases.append(f"{x['prova']} en {x['temps']}")
-        ic = MED.get(v['p'][0]['medal'], '🏊‍♀️' if v['sx'] == 'F' else '🏊‍♂️')
-        l.append(f"{ic} {curt.get(n, n)}: " + ' · '.join(frases))
+            ic = MED.get(x['medal'], '▫️')
+            fin = ' · final' if x['final'] and not x['medal'] else ''
+            l.append(f"{ic} {x['prova'][0].upper() + x['prova'][1:]}{fin} · {x['temps']}")
+        l.append('')
     tanca = ["Gràcies famílies per l'empenta des de la grada! 📣", "Orgullosos de la feina de tot l'equip! 👏",
              "Seguim treballant, això tot just comença! 💪"][sum(map(ord, comp.get('id', ''))) % 3]
-    l += ['', tanca, '', "Amb el suport de: " + ' '.join(club.get('patrocinadors_ig') or club.get('patrocinadors') or []), '', HASHTAGS]
+    l += [tanca, '', "Amb el suport de: " + ' '.join(club.get('patrocinadors_ig') or club.get('patrocinadors') or []), '', HASHTAGS]
     return '\n'.join(l)
 
 
