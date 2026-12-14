@@ -134,8 +134,11 @@ def soc_jo():
         print('No trobo cap missatge privat. Escriu «hola» al bot des de Telegram i torna-ho a provar.')
         return
     x = xats[-1]
+    ja = [i for i in _llegeix_env().get('TELEGRAM_ADMIN', '').split(',') if i.strip()]
+    if str(x['id']) not in ja:
+        ja.append(str(x['id']))                       # v12: s'hi afegeix (Jaime, Ilona…), no se substitueix
     l = [l for l in open(ENV, encoding='utf-8') if not l.startswith('TELEGRAM_ADMIN=')]
-    l.append(f"TELEGRAM_ADMIN={x['id']}\n")
+    l.append(f"TELEGRAM_ADMIN={','.join(ja)}\n")
     open(ENV, 'w', encoding='utf-8').writelines(l)
     os.chmod(ENV, 0o600)
     print('GUARDAT: els resums d\'Instagram s\'enviaran a', x.get('first_name', ''))
@@ -465,9 +468,11 @@ def envia_instagram(comp, res, club):
         return False
     SENSE[:] = _sense_anunci()
     f = imatge_instagram(comp, res, club, os.path.join(CASA, '.cnn-resum-instagram.png'))
-    r1 = _api('sendPhoto', {'chat_id': c['TELEGRAM_ADMIN'], 'caption': '📸 Imatge per a Instagram (mantén premut → Desa)'}, f)
-    r2 = _api('sendMessage', {'chat_id': c['TELEGRAM_ADMIN'], 'text': text_instagram(comp, res, club)})
-    ok = bool(r1 and r1.get('ok') and r2 and r2.get('ok'))
+    txt, ok = text_instagram(comp, res, club), False
+    for xat in [i.strip() for i in c['TELEGRAM_ADMIN'].split(',') if i.strip()]:
+        r1 = _api('sendPhoto', {'chat_id': xat, 'caption': '📸 Imatge per a Instagram (mantén premut → Desa)'}, f)
+        r2 = _api('sendMessage', {'chat_id': xat, 'text': txt})
+        ok = bool(r1 and r1.get('ok') and r2 and r2.get('ok')) or ok
     print('  instagram → privat:', 'enviat' if ok else 'error')
     return ok
 
