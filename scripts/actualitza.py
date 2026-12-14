@@ -24,6 +24,7 @@ import time
 import urllib.error
 import urllib.request
 import urllib.parse
+import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
 from parser import parse  # noqa: E402
@@ -109,9 +110,57 @@ def llegeix(comp, nom, url, estat, carpeta):
 ENLLAC_RE = re.compile(r'previsi|horari|horario|cronograma|programa|sportity', re.I)
 
 
-def busca_enllacos(comp, carpeta):
+PUNTS_RE = re.compile(r'(Puntuaci[oó]_?Equips[^/"\']*|BestPerformance[^/"\']*)\.pdf$', re.I)
+RUDOLF_RE = re.compile(r'^\s*(\d+)\s+(.+?)\s+((?:19|20)\d{2})\s+(.+?)\s+((?:\d+:)?\d+\.\d{2})\s+(\d+m\s.*?)\s+(\d+)\s+[\d.,]+\s*$')
+EQUIP_RE = re.compile(r'^\s*(\d+)\s+\S+\s+(.+?)\s{2,}([\d.,]+)\s*$')
+
+
+def es_club(nom, club):
+    n = re.sub(r'[^a-z]', '', nom.lower().replace('à', 'a'))
+    return any(re.sub(r'[^a-z]', '', b.lower().replace('à', 'a')) in n for b in club.get('buscar', []))
+
+
+def llegeix_punts(urls, club, carpeta):
+    """v11: puntuació per equips i RudolFCN (PDF de la FCN). Es desa el top 3 i tot el que és del club."""
+    out = {}
+    for u in urls:
+        try:
+            req = urllib.request.Request(u, headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                txt = pdf_to_text(r.read())
+        except Exception as e:
+            print('  ! punts', u, e)
+            continue
+        if re.search(r'BestPerformance', u, re.I):
+            sexe, rud = None, {'M': [], 'F': []}
+            for l in txt.splitlines():
+                if re.match(r'^\s*Masculí\b', l): sexe = 'M'; continue
+                if re.match(r'^\s*Femen', l): sexe = 'F'; continue
+                m = RUDOLF_RE.match(l)
+                if m and sexe:
+                    x = {'pos': int(m[1]), 'nom': m[2].strip(), 'any': m[3], 'club': m[4].strip(), 'temps': m[5], 'prova': re.sub(r'\s+', ' ', m[6]).strip(), 'punts': int(m[7])}
+                    if x['pos'] <= 3 or es_club(x['club'], club):
+                        if not any(y['pos'] == x['pos'] and y['nom'] == x['nom'] for y in rud[sexe]):
+                            rud[sexe].append(x)
+            out['rudolf'] = rud
+        else:
+            eq = []
+            for l in txt.splitlines():
+                m = EQUIP_RE.match(l)
+                if m and not re.search(r'desembre|puntuaci|campionat', l, re.I):
+                    eq.append({'pos': int(m[1]), 'club': m[2].strip(), 'punts': float(m[3].replace('.', '').replace(',', '.'))})
+            if eq:
+                out['equips'] = {'total': max(x['pos'] for x in eq), 'llista': [x for x in eq if x['pos'] <= 3 or es_club(x['club'], club)]}
+    abans = load(os.path.join(carpeta, 'punts.json'), None)
+    if not out or out == abans:
+        return False
+    save(os.path.join(carpeta, 'punts.json'), out)
+    return True
+
+
+def busca_enllacos(comp, carpeta, club=None):
     """v10: busca a la pàgina de la competició (FCN / RFEN) enllaços a la previsió horària, l'horari o Sportity."""
-    trobats = []
+    trobats, punts = [], []
     for pag in [comp.get('url_base'), comp.get('pagina')]:
         if not pag:
             continue
@@ -124,23 +173,29 @@ def busca_enllacos(comp, carpeta):
             continue
         for href, txt in re.findall(r'<a\b[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', html, re.I | re.S):
             t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', txt)).strip()
+            if PUNTS_RE.search(href):
+                pu = urllib.parse.urljoin(pag, href)
+                if pu not in punts:
+                    punts.append(pu)
+                continue
             if ENLLAC_RE.search(t) or ENLLAC_RE.search(href):
                 u = urllib.parse.urljoin(pag, href)
                 if u.startswith('https://') and not any(x['u'] == u for x in trobats):
                     trobats.append({'t': (t or u.rsplit('/', 1)[-1])[:60], 'u': u})
     trobats = trobats[:8]
+    canvi = llegeix_punts(punts, club or {}, carpeta) if punts else False
     abans = load(os.path.join(carpeta, 'enllacos.json'), None)
     if trobats == abans:
-        return False
+        return canvi
     save(os.path.join(carpeta, 'enllacos.json'), trobats)
     return True
 
 
-def passada(comp, estat, ronda):
+def passada(comp, estat, ronda, club=None):
     carpeta = os.path.join(DADES, comp['id'])
     canvis = 0
-    if ronda % 20 == 1:                                   # cada ~20 rondes (uns 10 min) es tornen a buscar
-        canvis += busca_enllacos(comp, carpeta)
+    if ronda % 20 == 0:                                   # a la primera ronda i cada ~20 (uns 10 min) es tornen a buscar
+        canvis += busca_enllacos(comp, carpeta, club)
     if not comp.get('url_base') and comp.get('pagina'):
         try:
             comp['url_base'] = troba_carpeta(comp['pagina'])
@@ -190,6 +245,7 @@ def ajunta(comp, club):
         'finals': comp.get('finals'),      # p. ex. "A,B,C" (si no hi és, la pàgina ho dedueix de les finals publicades)
         'carrers': comp.get('carrers'),
         'medalles': comp.get('medalles'),
+        'punts': load(os.path.join(DADES, comp['id'], 'punts.json'), None),
         'enllacos': [x for x in (comp.get('enllacos') or []) if x.get('u')] + [x for x in load(os.path.join(DADES, comp['id'], 'enllacos.json'), []) if x['u'] not in [y.get('u') for y in (comp.get('enllacos') or [])]],  # "per_any": medalles per any de naixement a les finals    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
         'updated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'events': ordre,
@@ -205,7 +261,16 @@ def index(cfg):
                        'lloc': c.get('lloc') or (r or {}).get('meet', {}).get('place', ''),
                        'inici': c.get('inici', ''), 'fi': c.get('fi') or c.get('inici', ''), 'activa': es_activa(c),
                        'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', [])),
-                       'medalles': c.get('medalles')})
+                       'medalles': c.get('medalles'), 'nota': c.get('nota'),
+                       'enllacos': (c.get('enllacos') or []) + load(os.path.join(DADES, c['id'], 'enllacos.json'), [])})
+    # v11: les competicions del calendari del club que encara no són a config.json (sense resultats en línia)
+    for k in cfg.get('calendari', []):
+        ini, fi = k.get('inici', ''), k.get('fi') or k.get('inici', '')
+        if not ini or any(ini <= (c.get('fi') or c.get('inici', '')) and fi >= c.get('inici', '9') for c in cfg['competicions']):
+            continue
+        llista.append({'id': 'cal-' + ini + '-' + re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', k.get('nom', '').lower()).encode('ascii', 'ignore').decode())[:30].strip('-'), 'nom': k.get('nom', ''),
+                       'lloc': k.get('lloc', ''), 'inici': ini, 'fi': fi, 'activa': False, 'pendent': True,
+                       'nota': k.get('nota'), 'enllacos': k.get('enllacos', [])})
     llista.sort(key=lambda c: c['inici'], reverse=True)
     save(os.path.join(DADES, 'competicions.json'), {'club': cfg['club'], 'competicions': llista})
 
@@ -255,7 +320,7 @@ def main():
         hi_ha = False
         for c in actives:
             print('·', c['id'])
-            if passada(c, estats[c['id']], ronda):
+            if passada(c, estats[c['id']], ronda, cfg['club']):
                 save(os.path.join(DADES, c['id'], 'resultats.json'), ajunta(c, cfg['club']))
                 save(os.path.join(DADES, c['id'], 'estat.json'), estats[c['id']])
                 hi_ha = True

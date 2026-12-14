@@ -75,7 +75,10 @@ tr[data-sw]{cursor:pointer} tr.club td{background:var(--club)} tr.me td{backgrou
 td.m{width:28px;padding-left:0}
 .mm{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 .7rem system-ui,sans-serif;color:#3b2a00}
 .mm.m1{background:#f6c94b}.mm.m2{background:#d5d8dc;color:#333}.mm.m3{background:#e3a76f}
-.stats.s4{grid-template-columns:repeat(4,1fr)}.med{vertical-align:middle;display:inline-block}.xoco{display:inline-flex;align-items:center;gap:1px;font-size:1rem;vertical-align:middle}.xoco small{font:800 .62rem system-ui,sans-serif;color:#5a3a1a}
+.stats.s4{grid-template-columns:repeat(4,1fr)}
+.nota{margin:14px 16px 0;padding:10px 12px;border-radius:12px;background:#fff3cd;color:#7a5600;font-weight:700;font-size:.9rem}.lnk .nt{display:inline-block;padding:4px 10px;border-radius:999px;background:#fff3cd;color:#7a5600;font:700 .78rem system-ui,sans-serif}
+.pt h3{margin:0 0 6px;font-size:1rem}.pt h4{margin:10px 0 4px;font:800 .72rem system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#666}.pt-b{background:#f3f3f0;border-radius:12px;padding:6px 10px;margin-top:6px}
+.pt-f{display:flex;align-items:center;gap:10px;padding:5px 0;border-top:1px solid #e4e4df}.pt-b .pt-f:first-of-type{border-top:0}.pt-f span:nth-child(2){flex:1;display:flex;flex-direction:column}.pt-f small{color:#666;font-size:.75rem}.pt-f .k{font-weight:800}.pt-f.club{background:var(--club);border-radius:8px;padding:5px 6px}.pt-f .pos{min-width:20px;text-align:center;font-size:.85rem}.med{vertical-align:middle;display:inline-block}.xoco{display:inline-flex;align-items:center;gap:1px;font-size:1rem;vertical-align:middle}.xoco small{font:800 .62rem system-ui,sans-serif;color:#5a3a1a}
 .esc{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 .58rem system-ui,sans-serif;color:#fff;letter-spacing:-.02em;overflow:hidden;flex:none}
 .esc img{width:100%;height:100%;object-fit:contain}
 .abr{display:inline-block;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.03em;color:var(--hd);background:#e6e6e0;border-radius:4px;padding:1px 5px;vertical-align:1px}
@@ -171,7 +174,7 @@ async function carrega(){
     if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions.filter(c => c.updated).sort((x, y) => y.updated.localeCompare(x.updated))[0] || I.competicions[0]).id;
     if(!C) return;
     const r = await fetch(`dades/${encodeURIComponent(C)}/resultats.json`, {cache:'no-cache'});
-    if(!r.ok && !D){ out.innerHTML = '<p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>'; pintaSelector(); }
+    if(!r.ok && !D) pintaPendent();
     if(r.ok){ const d = await r.json(); if(!D || d.id !== D.id || d.updated !== D.updated){ D = d; store.set('cnn_res_' + C, d); pinta(); } }
   }catch(e){ /* sense cobertura: seguim amb el que tenim */ }
   pintaHora();
@@ -423,6 +426,32 @@ function fitxa({e, ix, part, g, r, when, leg}){
 /* ============================================================================
    6. Resum: del nedador buscat o del club
    ============================================================================ */
+// v11: puntuació per equips i RudolFCN (PDF de la FCN)
+const ordn = p => p === 1 ? '1r' : p === 2 ? '2n' : p === 3 ? '3r' : p === 4 ? '4t' : p + 'è';
+const posMed = p => p <= 4 ? MED(p) : `<b class="pos">${ordn(p)}</b>`;
+const fmtP = n => String(n).replace('.', ',').replace(/,0$/, '');
+function rudDe(name){
+  const r = D.punts?.rudolf; if(!r) return null;
+  const k = norm(nom(name));
+  for(const sx of ['F', 'M']) for(const x of r[sx] || []) if(norm(x.nom) === k) return {...x, sx};
+  return null;
+}
+function cardPunts(){
+  const P = D.punts; if(!P) return '';
+  const eq = P.equips, rd = P.rudolf || {};
+  const meu = eq?.llista.find(x => esClub(x.club));
+  const fila = (pos, a, b, c) => `<div class="pt-f">${posMed(pos)}<span><b>${esc(a)}</b>${b ? `<small>${esc(b)}</small>` : ''}</span><span class="k">${c}</span></div>`;
+  let h = '';
+  if(eq) h += `<div class="pt-b"><h4>Equips</h4>${eq.llista.filter(x => x.pos <= 3).map(x => fila(x.pos, x.club, '', fmtP(x.punts))).join('')}
+    ${meu && meu.pos > 3 ? `<div class="pt-f club">${posMed(meu.pos)}<span><b>${esc(meu.club)}</b><small>de ${eq.total} clubs</small></span><span class="k">${fmtP(meu.punts)}</span></div>` : ''}</div>`;
+  for(const [sx, t] of [['M', 'RudolFCN masculí'], ['F', 'RudolFCN femení']]){
+    const l = rd[sx] || []; if(!l.length) continue;
+    const top = l.filter(x => x.pos <= 3), cl = l.filter(x => x.pos > 3 && esClub(x.club));
+    h += `<div class="pt-b"><h4>${t}</h4>${top.map(x => fila(x.pos, x.nom, x.club, x.punts)).join('')}
+      ${cl.map(x => `<div class="pt-f club">${posMed(x.pos)}<span><b>${esc(x.nom)}</b><small>${esc(x.prova)} · ${esc(x.temps)}</small></span><span class="k">${x.punts}</span></div>`).join('')}</div>`;
+  }
+  return h ? `<div class="card pt"><h3>🏆 Puntuació</h3>${h}</div>` : '';
+}
 function vistaResum(){
   const s = SW[SEL];
   if(s){
@@ -432,6 +461,7 @@ function vistaResum(){
     return `<div class="card"><div class="who-h">${escut(s.club)}<div><b>${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></div></div>
       <div class="stats"><div>${its.filter(i => !i.leg && !i.e.final).length}<small>Proves</small></div><div>${its.filter(i => i.e.final).length}<small>Finals</small></div><div>${its.filter(i => i.leg).length}<small>Relleus</small></div></div>
       ${md.some(Boolean) ? `<div class="stats s4" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>` : ''}
+      ${(r => r ? `<div class="pt-f club" style="margin-top:6px">${posMed(r.pos)}<span><b>RudolFCN ${r.sx === 'F' ? 'femení' : 'masculí'}</b><small>${esc(r.prova)} · ${esc(r.temps)}</small></span><span class="k">${r.punts} punts</span></div>` : '')(rudDe(s.name))}
       <div class="acts"><button data-fav="${esc(s.name)}" class="${fav ? 'on' : ''}">${fav ? '★ Seguint' : '☆ Seguir'}</button>
         ${its.some(i => i.kind === 'start') ? `<button data-cal="${esc(s.name)}">Al calendari</button>` : ''}
         <button data-share="${esc(s.name)}">Compartir</button><button id="avisos">Avisos</button></div></div>
@@ -444,7 +474,7 @@ function vistaResum(){
   const md = [0, 0, 0, 0]; for(const [r, p] of X.medal) if(esClub(r.club)) md[p - 1]++;
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
     <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
-    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>
+    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}
     <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${x.items.length} proves${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
 
@@ -516,10 +546,30 @@ function revisaAvisos(){
    8. Pintar
    ============================================================================ */
 const out = document.getElementById('out'), qi = document.getElementById('q'), sug = document.getElementById('sug'), qx = document.getElementById('qx');
+// v11: totes les competicions de la temporada, també les que encara no tenen resultats en línia
+const compI = () => (I?.competicions || []).find(c => c.id === C) || {};
+const isoD = x => x.split('-').reverse().join('/');   // 2027-01-03 → 03/01/2027
+const datesC = c => { if(!c.inici) return ''; const f = c.fi || c.inici; if(f === c.inici) return diaLlarg(isoD(c.inici));
+  const a = dt(isoD(c.inici)), b = dt(isoD(f)); return `del ${a.getDate()}${a.getMonth() === b.getMonth() ? '' : (/^[aeiouà]/.test(MESOS[a.getMonth()]) ? " d'" : ' de ') + MESOS[a.getMonth()]} al ${diaLlarg(isoD(f)).replace(/^\S+ /, '')}`; };
+const linkHtml = l => l.filter(x => /^https:\/\//.test(x.u)).map(x =>
+  `<a href="${esc(x.u)}" target="_blank" rel="noopener">${/sportity/i.test(x.t + x.u) ? '📱' : /previs|horari|horario/i.test(x.t) ? '🕒' : '📄'} ${esc(x.t)}</a>`).join('');
+const avuiISO = () => new Date().toLocaleDateString('sv');
 function pintaSelector(){
   const sel = document.getElementById('comp'), l = I?.competicions || [];
   sel.hidden = l.length < 2;
-  sel.innerHTML = l.map(c => `<option value="${esc(c.id)}"${c.id === C ? ' selected' : ''}>${c.activa ? '● ' : ''}${esc(c.nom)}</option>`).join('');
+  const op = c => `<option value="${esc(c.id)}"${c.id === C ? ' selected' : ''}>${c.activa ? '● ' : c.pendent ? '🕒 ' : ''}${esc(c.nom)}</option>`;
+  const av = avuiISO(), prop = l.filter(c => !c.activa && (c.fi || c.inici) >= av).reverse(), act = l.filter(c => c.activa), fet = l.filter(c => !c.activa && (c.fi || c.inici) < av);
+  sel.innerHTML = (act.length ? `<optgroup label="En directe">${act.map(op).join('')}</optgroup>` : '')
+    + (prop.length ? `<optgroup label="Properes">${prop.map(op).join('')}</optgroup>` : '')
+    + (fet.length ? `<optgroup label="Ja disputades">${fet.map(op).join('')}</optgroup>` : '');
+}
+function pintaPendent(){
+  const c = compI();
+  document.getElementById('title').textContent = c.nom || 'Competició';
+  document.getElementById('sub').textContent = [c.lloc, datesC(c)].filter(Boolean).join(' · ');
+  document.getElementById('lnk').innerHTML = linkHtml(c.enllacos || []);
+  out.innerHTML = `${c.nota ? `<p class="nota">⚠️ ${esc(c.nota)}</p>` : ''}<p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>`;
+  pintaSelector();
 }
 function pintaCerca(){
   const s = SW[SEL];
@@ -565,8 +615,8 @@ function pinta(){
   document.getElementById('title').textContent = D.meet.name || 'Competició';
   const ds = dies();
   document.getElementById('sub').textContent = [D.meet.place, ds.length ? (ds.length > 1 ? `del ${dt(ds[0]).getDate()} al ${diaLlarg(ds.at(-1)).replace(/^\S+ /, '')}` : diaLlarg(ds[0])) : ''].filter(Boolean).join(' · ');
-  document.getElementById('lnk').innerHTML = (D.enllacos || []).filter(l => /^https:\/\//.test(l.u)).map(l =>   // v10: previsió horària, Sportity…
-    `<a href="${esc(l.u)}" target="_blank" rel="noopener">${/sportity/i.test(l.t + l.u) ? '📱' : /previs|horari|horario/i.test(l.t) ? '🕒' : '📄'} ${esc(l.t)}</a>`).join('');
+  const ci = compI(), en = [...(D.enllacos || [])]; for(const x of ci.enllacos || []) if(!en.some(y => y.u === x.u)) en.push(x);
+  document.getElementById('lnk').innerHTML = linkHtml(en) + (ci.nota ? `<span class="nt">⚠️ ${esc(ci.nota)}</span>` : '');   // v10-11: previsió horària, Sportity, provisional…
   pintaCerca(); pintaTabs();
   out.innerHTML = DAY === 'resum' ? vistaResum() : vistaDia(DAY);
   const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }
@@ -574,7 +624,7 @@ function pinta(){
 }
 function pintaHora(){
   const el = document.getElementById('upd');
-  if(!D?.updated) return;
+  if(!D?.updated){ if(I) el.querySelector('span').textContent = 'Encara sense resultats en línia'; return; }
   const min = Math.round((Date.now() - new Date(D.updated)) / 60000);
   el.className = 'upd ' + (min < 15 ? 'live' : 'old');
   el.lastChild.textContent = min < 1 ? 'Actualitzat ara mateix' : min < 60 ? `Actualitzat fa ${min} min` :

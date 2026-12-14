@@ -21,11 +21,19 @@
     },
     {
       "id": "ds-reis-2027",
-      "nom": "DS Nedador Complet Reis 2027",
-      "lloc": "Pendent de confirmar",
+      "nom": "DS Nedador Complet 2027 (Reis)",
+      "lloc": "Igualada",
       "inici": "2027-01-03",
       "url_base": "https://competicions.natacio.cat/2027/DS2027/",
-      "activa": "auto"
+      "activa": "auto",
+      "fi": "2027-01-03",
+      "nota": "Rànquing benjamí provisional (14/12/2026)",
+      "enllacos": [
+        {
+          "t": "Rànquing benjamí (provisional)",
+          "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+        }
+      ]
     },
     {
       "id": "cchi-2627",
@@ -55,6 +63,113 @@
       "fi": "2026-11-15",
       "url_base": "https://campeonatos.rfen.es/26-27/OPEN_P25/",
       "activa": false
+    }
+  ],
+  "calendari": [
+    {
+      "inici": "2027-01-29",
+      "fi": "2027-01-31",
+      "nom": "Campionat de Catalunya d'Hivern Aleví (combinat)",
+      "lloc": "Sabadell",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-02-12",
+      "fi": "2027-02-14",
+      "nom": "Campionat d'Espanya per FFAA Infantil",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-03-12",
+      "fi": "2027-03-14",
+      "nom": "Campionat d'Espanya Infantil d'Hivern",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-03-19",
+      "fi": "2027-03-21",
+      "nom": "Open Internacional de Catalunya Absolut",
+      "lloc": "CN Terrassa",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-04-10",
+      "fi": "2027-04-11",
+      "nom": "Prova de nivell",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-05-22",
+      "fi": "2027-05-22",
+      "nom": "Copa Base Infantil",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-05-23",
+      "fi": "2027-05-23",
+      "nom": "Copa Base Alevina",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-06-11",
+      "fi": "2027-06-13",
+      "nom": "Campionat de Catalunya Aleví d'Estiu",
+      "lloc": "Reus",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-06-18",
+      "fi": "2027-06-20",
+      "nom": "Final Territorial Benjamina",
+      "lloc": "Reus",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-06-25",
+      "fi": "2027-06-27",
+      "nom": "Campionat de Catalunya Infantil d'Estiu",
+      "lloc": "Tarragona",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-02",
+      "fi": "2027-07-04",
+      "nom": "Campionat de Catalunya Júnior d'Estiu",
+      "lloc": "Mataró",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-08",
+      "fi": "2027-07-11",
+      "nom": "Campionat d'Espanya Aleví d'Estiu",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-10",
+      "fi": "2027-07-10",
+      "nom": "Final de Relleus Prebenjamina i Benjamina",
+      "lloc": "Lleida",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-15",
+      "fi": "2027-07-18",
+      "nom": "Campionat d'Espanya Infantil d'Estiu",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-22",
+      "fi": "2027-07-25",
+      "nom": "Campionat d'Espanya Júnior d'Estiu",
+      "lloc": "per determinar",
+      "nota": "Calendari provisional (pot canviar)"
     }
   ]
 }
