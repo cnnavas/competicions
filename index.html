@@ -75,6 +75,7 @@ tr[data-sw]{cursor:pointer} tr.club td{background:var(--club)} tr.me td{backgrou
 td.m{width:28px;padding-left:0}
 .mm{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 .7rem system-ui,sans-serif;color:#3b2a00}
 .mm.m1{background:#f6c94b}.mm.m2{background:#d5d8dc;color:#333}.mm.m3{background:#e3a76f}
+.stats.s4{grid-template-columns:repeat(4,1fr)}.med{vertical-align:middle;display:inline-block}.xoco{display:inline-flex;align-items:center;gap:1px;font-size:1rem;vertical-align:middle}.xoco small{font:800 .62rem system-ui,sans-serif;color:#5a3a1a}
 .esc{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 .58rem system-ui,sans-serif;color:#fff;letter-spacing:-.02em;overflow:hidden;flex:none}
 .esc img{width:100%;height:100%;object-fit:contain}
 .abr{display:inline-block;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.03em;color:var(--hd);background:#e6e6e0;border-radius:4px;padding:1px 5px;vertical-align:1px}
@@ -170,7 +171,7 @@ async function carrega(){
     if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions.filter(c => c.updated).sort((x, y) => y.updated.localeCompare(x.updated))[0] || I.competicions[0]).id;
     if(!C) return;
     const r = await fetch(`dades/${encodeURIComponent(C)}/resultats.json`, {cache:'no-cache'});
-    if(!r.ok && !D){ out.innerHTML = '<p class="empty">Encara no hi ha llistes publicades d’aquesta competició.</p>'; pintaSelector(); }
+    if(!r.ok && !D){ out.innerHTML = '<p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>'; pintaSelector(); }
     if(r.ok){ const d = await r.json(); if(!D || d.id !== D.id || d.updated !== D.updated){ D = d; store.set('cnn_res_' + C, d); pinta(); } }
   }catch(e){ /* sense cobertura: seguim amb el que tenim */ }
   pintaHora();
@@ -221,7 +222,9 @@ function abrev(club){
     .replace(/[´'`]/g, "'").trim();
   return (s || club || '?').toUpperCase().slice(0, 20);
 }
-const MED = p => `<span class="mm m${p}">${p}</span>`;
+// v10: medalla amb el número (or, plata, bronze) i rajola de xocolata per al 4t
+const MED = p => p > 3 ? `<span class="xoco" title="4t lloc">🍫<small>4</small></span>`
+  : `<svg class="med" viewBox="0 0 24 30" width="20" height="25" role="img" aria-label="${p}r lloc"><path d="M5 0h6l2.5 10h-6z" fill="#c0392b"/><path d="M13 0h6l-2.5 10h-6z" fill="#1f5fbf"/><circle cx="12" cy="19" r="9.5" fill="${['#f6c94b', '#d5d9de', '#dc9a5f'][p - 1]}" stroke="${['#b8901d', '#8e959c', '#9c5f31'][p - 1]}" stroke-width="1.6"/><text x="12" y="23.2" text-anchor="middle" font-size="11" font-weight="800" fill="#2b2100" font-family="system-ui,sans-serif">${p}</text></svg>`;
 
 /* ============================================================================
    3. Càlculs: hora estimada de cada sèrie, retard, inscripcions, medalles i finals
@@ -274,8 +277,8 @@ function calcula(){
     if((D.medalles || I?.competicions?.find(c => c.id === D.id)?.medalles) === 'per_any' && !e.relay){
       const per = {};
       for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.time) (per[r.year] ??= []).push(r);
-      for(const l of Object.values(per)) l.sort((a, b) => secs(a.time) - secs(b.time)).slice(0, 3).forEach((r, i) => X.medal.set(r, i + 1));
-    } else for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 3) X.medal.set(r, r.place);
+      for(const l of Object.values(per)) l.sort((a, b) => secs(a.time) - secs(b.time)).slice(0, 4).forEach((r, i) => X.medal.set(r, i + 1));
+    } else for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 4) X.medal.set(r, r.place);
   }
 }
 
@@ -424,11 +427,11 @@ function vistaResum(){
   const s = SW[SEL];
   if(s){
     const its = s.items, res = its.filter(i => i.kind === 'results');
-    const md = [0, 0, 0]; for(const i of res) if(!i.leg && X.medal.get(i.r)) md[X.medal.get(i.r) - 1]++;
+    const md = [0, 0, 0, 0]; for(const i of res) if(!i.leg && X.medal.get(i.r)) md[X.medal.get(i.r) - 1]++;
     const fav = FAV.includes(s.name);
     return `<div class="card"><div class="who-h">${escut(s.club)}<div><b>${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></div></div>
       <div class="stats"><div>${its.filter(i => !i.leg && !i.e.final).length}<small>Proves</small></div><div>${its.filter(i => i.e.final).length}<small>Finals</small></div><div>${its.filter(i => i.leg).length}<small>Relleus</small></div></div>
-      ${md.some(Boolean) ? `<div class="stats" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div></div>` : ''}
+      ${md.some(Boolean) ? `<div class="stats s4" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>` : ''}
       <div class="acts"><button data-fav="${esc(s.name)}" class="${fav ? 'on' : ''}">${fav ? '★ Seguint' : '☆ Seguir'}</button>
         ${its.some(i => i.kind === 'start') ? `<button data-cal="${esc(s.name)}">Al calendari</button>` : ''}
         <button data-share="${esc(s.name)}">Compartir</button><button id="avisos">Avisos</button></div></div>
@@ -438,9 +441,9 @@ function vistaResum(){
   }
   // resum del club
   const club = Object.values(SW).filter(x => x.cnn).sort((a, b) => nom(a.name).localeCompare(nom(b.name)));
-  const md = [0, 0, 0]; for(const [r, p] of X.medal) if(esClub(r.club)) md[p - 1]++;
+  const md = [0, 0, 0, 0]; for(const [r, p] of X.medal) if(esClub(r.club)) md[p - 1]++;
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
-    <div class="stats"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div></div>
+    <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
     <div class="acts"><button id="avisos">Els meus avisos</button></div></div>
     <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${x.items.length} proves${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }

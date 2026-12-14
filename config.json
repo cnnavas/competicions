@@ -17,7 +17,7 @@
       "inici": "2026-12-19",
       "fi": "2026-12-19",
       "url_base": "https://live.swimrankings.net/12090/",
-      "activa": true
+      "activa": "auto"
     },
     {
       "id": "ds-reis-2027",
@@ -26,6 +26,16 @@
       "inici": "2027-01-03",
       "url_base": "https://competicions.natacio.cat/2027/DS2027/",
       "activa": "auto"
+    },
+    {
+      "id": "cchi-2627",
+      "nom": "Campionat Catalunya Hivern Infantil 2026/2027",
+      "lloc": "",
+      "inici": "2026-12-04",
+      "fi": "2026-12-06",
+      "url_base": "https://competicions.natacio.cat/2027/CCHI2627/",
+      "activa": "auto",
+      "medalles": "per_any"
     },
     {
       "id": "cchj-2627",

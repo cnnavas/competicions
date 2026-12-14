@@ -236,10 +236,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--minuts', type=float, default=0, help='repetir durant aquests minuts')
     ap.add_argument('--push', action='store_true', help='fer commit i push si hi ha canvis')
+    ap.add_argument('--comp', action='append', default=[], help='v10: baixar ara aquesta competició encara que no sigui activa (p. ex. una de passada)')
     a = ap.parse_args()
 
     cfg = load(os.path.join(ROOT, 'config.json'), None)
-    actives = [c for c in cfg['competicions'] if es_activa(c)]
+    actives = [c for c in cfg['competicions'] if (c['id'] in a.comp if a.comp else es_activa(c))]
+    if a.comp and not actives:
+        print('No trobo', a.comp, 'a config.json')
     index(cfg)
     if not actives:
         print('Cap competició activa a config.json')
