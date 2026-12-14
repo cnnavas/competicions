@@ -222,22 +222,59 @@ def sessions(res, club):
     return l
 
 
-def _medalles(s, club, curt, amb_final=()):
+def _secs(t):
+    try:
+        p = str(t).replace(',', '.').split(':')
+        return float(p[-1]) + (int(p[-2]) * 60 if len(p) > 1 else 0)
+    except Exception:
+        return 9e9
+
+
+def posicions(res, comp):
+    """Com el visor: {id(fila): (posició, medalla)}. Medalles només a les finals (si n'hi ha);
+    si la competició és «per_any», posició i medalla dins de cada any de naixement."""
+    per_any = (comp.get('medalles') or res.get('medalles')) == 'per_any'
+    evs = res.get('events', [])
+    amb_finals = any(e.get('final') for e in evs)
+    out = {}
+    for e in evs:
+        r = e.get('results')
+        if not r:
+            continue
+        ok = not amb_finals or e.get('final')
+        files = [row for g in r.get('groups', []) for row in g.get('rows', [])]
+        if per_any and not e.get('relay'):
+            per = {}
+            for row in files:
+                if not row.get('status') and row.get('time'):
+                    per.setdefault(row.get('year'), []).append(row)
+            for l in per.values():
+                for i, row in enumerate(sorted(l, key=lambda x: _secs(x['time'])), 1):
+                    out[id(row)] = (i, i if ok and i <= 4 else None)
+        else:
+            for row in files:
+                pl = row.get('place') if not row.get('status') else None
+                out[id(row)] = (pl, pl if ok and pl and pl <= 4 else None)
+    return out
+
+
+def _medalles(s, club, curt, pos):
     out, cap = [], 0
     for p in s['proves']:
         e = p['e']
         r = e.get('results')
-        if not p['nostres'] or not r or (not e.get('final') and e.get('num') in amb_final):
-            continue   # les sèries d'una prova amb final no donen medalla
+        if not p['nostres'] or not r:
+            continue
         for g in r.get('groups', []):
             for row in g.get('rows', []):
-                if not es_club(row.get('club', ''), club) or not row.get('place'):
+                if not es_club(row.get('club', ''), club):
                     continue
                 if not e.get('relay') and amagat(row.get('name', ''), SENSE):
                     continue
                 cap += 1
-                if row['place'] <= 4:
-                    icona = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[row['place']]
+                md = pos.get(id(row), (None, None))[1]
+                if md:
+                    icona = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[md]
                     qui = 'Relleu' if e.get('relay') else curt.get(row['name'], row['name'])
                     cat = f" ({g['label']})" if g.get('label') and len(r.get('groups', [])) > 1 and not e.get('final') else ''
                     out.append(f"{icona} {qui} · {prova(e)}{cat} · {row.get('time') or ''}".rstrip(' ·'))
@@ -268,7 +305,7 @@ def missatges(comp, res, club, ara=None):
                     inici + dt.timedelta(hours=2)))
         # resum: quan totes les proves amb nedadors del club tenen resultats
         if all(p['e'].get('results') for p in s['proves'] if p['nostres']):
-            med, cap = _medalles(s, club, curt, {e.get('num') for e in res.get('events', []) if e.get('final')})
+            med, cap = _medalles(s, club, curt, posicions(res, comp))
             cos = '\n'.join(med) if med else 'Bona feina, equip! 👏'
             fi = f"✅ Acabada {ses} del {nom}.\n{cos}"
             if s['darrera']:
@@ -285,11 +322,11 @@ def missatges(comp, res, club, ara=None):
 HASHTAGS = '#CNNavàs #Navàs #natació #natacio #swimming #MillorMarcaPersonal'
 
 
-def _dades_resum(res, club):
+def _dades_resum(res, club, comp):
     ss = sessions(res, club)
     tots = sorted({n for s in ss for n in s['nedadors']})
     curt = noms_curts(tots)
-    amb_final = {e.get('num') for e in res.get('events', []) if e.get('final')}
+    pos = posicions(res, comp)
     med, per = {1: 0, 2: 0, 3: 0, 4: 0}, {}
     finals = 0
     for e in res.get('events', []):
@@ -302,8 +339,8 @@ def _dades_resum(res, club):
                     continue
                 if e.get('final'):
                     finals += 1
-                pl = row.get('place')
-                if pl and pl <= 4 and not (not e.get('final') and e.get('num') in amb_final):
+                pl = pos.get(id(row), (None, None))[1]
+                if pl:
                     med[pl] += 1
                     qui = 'Relleu' if e.get('relay') else curt.get(row['name'], row['name'])
                     per.setdefault(qui, []).append(({1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[pl], prova(e), row.get('time') or '', pl))
@@ -331,9 +368,9 @@ def _qui(gens, n):
     return f"{n} nedadors i nedadores", 'X'
 
 
-def _per_nedador(res, club, curt, amb_final):
+def _per_nedador(res, club, comp):
     """Per a cada nedador del club: les seves proves amb posició i temps (la millor primer)."""
-    out = {}
+    out, pos = {}, posicions(res, comp)
     for e in res.get('events', []):
         r = e.get('results')
         if not r or e.get('relay'):
@@ -343,10 +380,10 @@ def _per_nedador(res, club, curt, amb_final):
             for row in g.get('rows', []):
                 if not es_club(row.get('club', ''), club) or amagat(row.get('name', ''), SENSE) or not row.get('time'):
                     continue
-                medal = row.get('place') if row.get('place') and row['place'] <= 4 and not (not e.get('final') and e.get('num') in amb_final) else None
+                ps, medal = pos.get(id(row), (row.get('place'), None))
                 out.setdefault(row['name'], {'sx': sx, 'p': []})['p'].append(
                     {'prova': f"{e.get('distance')}m {str(e.get('style') or '').lower()}", 'final': bool(e.get('final')),
-                     'pos': row.get('place'), 'temps': row['time'], 'medal': medal, 'cat': g.get('label') or ''})
+                     'pos': ps, 'temps': row['time'], 'medal': medal, 'cat': g.get('label') or ''})
     for v in out.values():
         fin = {x['prova'] for x in v['p'] if x['final']}
         v['p'] = [x for x in v['p'] if x['final'] or x['prova'] not in fin]   # si ha fet la final, no cal la sèrie
@@ -354,13 +391,20 @@ def _per_nedador(res, club, curt, amb_final):
     return out
 
 
+def ord_txt(n, sx):
+    if not n:
+        return ''
+    if sx == 'F':
+        return f'{n}a'
+    return {1: '1r', 2: '2n', 3: '3r', 4: '4t'}.get(n, f'{n}è')
+
+
 def text_instagram(comp, res, club):
-    d = _dades_resum(res, club)
+    d = _dades_resum(res, club, comp)
     nom, lloc = res.get('meet', {}).get('name') or comp.get('nom', ''), res.get('meet', {}).get('place') or comp.get('lloc', '')
     tots = sorted({n for s in sessions(res, club) for n in s['nedadors']})
     curt = noms_curts(tots)
-    amb_final = {e.get('num') for e in res.get('events', []) if e.get('final')}
-    per = _per_nedador(res, club, curt, amb_final)
+    per = _per_nedador(res, club, comp)
     gens = {v['sx'] for v in per.values()} or {'X'}
     qui, g = _qui(gens, len(tots))
     m = d['med']
@@ -385,10 +429,13 @@ def text_instagram(comp, res, club):
             l.append(f"{cap} {nomc}, {NUM[ors] + ' ' if ors > 1 else ''}{tit}!")
         else:
             l.append(f"{cap} {nomc}")
-        for x in v['p'][:3]:
-            ic = MED.get(x['medal'], '▫️')
-            fin = ' · final' if x['final'] and not x['medal'] else ''
-            l.append(f"{ic} {x['prova'][0].upper() + x['prova'][1:]}{fin} · {x['temps']}")
+        meds = [x for x in v['p'] if x['medal']]
+        for x in meds + [x for x in v['p'] if not x['medal']][:max(0, 3 - len(meds))]:
+            pr = x['prova'][0].upper() + x['prova'][1:] + (' (final)' if x['final'] and not x['medal'] else '')
+            if x['medal']:
+                l.append(f"{MED[x['medal']]} {pr} · {x['temps']}")
+            else:
+                l.append(f"{ord_txt(x['pos'], v['sx'])} · {pr} · {x['temps']}".lstrip(' ·'))
         l.append('')
     tanca = ["Gràcies famílies per l'empenta des de la grada! 📣", "Orgullosos de la feina de tot l'equip! 👏",
              "Seguim treballant, això tot just comença! 💪"][sum(map(ord, comp.get('id', ''))) % 3]
@@ -398,7 +445,7 @@ def text_instagram(comp, res, club):
 
 def imatge_instagram(comp, res, club, sortida):
     from PIL import Image, ImageDraw, ImageFont
-    d = _dades_resum(res, club)
+    d = _dades_resum(res, club, comp)
     W, H, GROC, NEGRE = 1080, 1350, (255, 204, 0), (17, 17, 17)
     im = Image.new('RGB', (W, H), NEGRE)
     g = ImageDraw.Draw(im)
@@ -428,7 +475,7 @@ def imatge_instagram(comp, res, club, sortida):
     g.text((60, y + 10), f"{lloc} · {_dates_txt(d['dies'])}".strip(' ·'), font=F(32, False), fill=GROC)
     y = max(y + 90, 300)
     m = d['med']
-    gens = {v['sx'] for v in _per_nedador(res, club, {}, set()).values()}
+    gens = {v['sx'] for v in _per_nedador(res, club, comp).values()}
     xifres = [(str(d['nedadors']), {frozenset('F'): 'NEDADORES', frozenset('M'): 'NEDADORS'}.get(frozenset(gens), 'NEDADORS')), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(d['finals']), 'FINAL' if d['finals'] == 1 else 'FINALS')]
     cw = (W - 120 - 40) // 3
     for i, (n, t) in enumerate(xifres):
