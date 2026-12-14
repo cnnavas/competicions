@@ -26,6 +26,9 @@ h1{margin:0;font-size:.98rem;line-height:1.2;text-transform:uppercase}
 #q{width:100%;font:inherit;font-size:1.05rem;padding:13px 44px 13px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
 #q:focus{outline:3px solid var(--y)} #q.sel{background:var(--sel);font-weight:700}
 #qx{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;font-size:1.3rem;color:var(--mut)}
+#qs{position:absolute;right:44px;top:50%;transform:translateY(-50%);height:36px;border:0;border-radius:18px;background:#fff;font:700 .78rem system-ui,sans-serif;padding:0 10px;color:var(--k);box-shadow:0 0 0 1.5px var(--k) inset}
+#qs.on{background:var(--k);color:var(--y)}
+#q.sel{padding-right:150px}
 #sug{position:absolute;left:0;right:0;top:calc(100% + 4px);background:#fff;color:var(--ink);border-radius:12px;box-shadow:0 10px 30px #0007;z-index:20;max-height:65vh;overflow:auto}
 #sug button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:#fff;padding:9px 12px;min-height:52px}
 #sug button:first-child{border-top:0} #sug button.club{background:var(--club)}
@@ -47,7 +50,7 @@ main{padding:6px 10px 40px}
 .ses{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 6px;font:800 .78rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--hd)}
 .ses span{color:var(--mut);font-weight:700}
 .ev{background:var(--card);border-radius:12px;margin:6px 0;box-shadow:0 1px 6px #0000000d;overflow:hidden;border:2px solid transparent}
-.ev.club{border-left:6px solid var(--clubb)} .ev.me{background:var(--sel);border-color:var(--selb)}
+.ev.club{background:var(--club);border-color:var(--clubb)} .ev.me{background:var(--sel);border-color:var(--selb)}
 .eh{display:grid;grid-template-columns:3.3em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 10px 10px 12px;width:100%;text-align:left;border:0;background:none}
 .eh .h{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
 .eh .nm{font-weight:600} .eh .nm small{display:block;font-weight:500;color:var(--mut);font-size:.8rem}
@@ -64,7 +67,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;background:#fff}
 tr.g td{background:var(--hd);color:#fff;font:800 .72rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px}
 td{padding:7px 6px;border-top:1px solid var(--line);vertical-align:middle}
 td.p{width:2.2em;text-align:center;font-weight:800;color:var(--hd)}
-td.e{width:30px;padding-right:0} td.t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+td.e{width:30px;padding-right:0;text-align:center} td.t{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
 td.t small{display:block;font-weight:500;font-size:.72rem;color:var(--mut)} td.t small .up,td.t small .dn{font-weight:700}
 td.n small{display:block;color:var(--mut);font-size:.76rem}
 tr[data-sw]{cursor:pointer} tr.club td{background:var(--club)} tr.me td{background:var(--sel);font-weight:700} tr.me td.p{box-shadow:inset 4px 0 0 var(--selb)}
@@ -72,7 +75,9 @@ td.m{width:28px;padding-left:0}
 .mm{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;font:800 .7rem system-ui,sans-serif;color:#3b2a00}
 .mm.m1{background:#f6c94b}.mm.m2{background:#d5d8dc;color:#333}.mm.m3{background:#e3a76f}
 .esc{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;font:800 .58rem system-ui,sans-serif;color:#fff;letter-spacing:-.02em;overflow:hidden;flex:none}
-.esc img{width:100%;height:100%;object-fit:contain;background:#fff}
+.esc img{width:100%;height:100%;object-fit:contain}
+.abr{display:inline-block;font:800 .66rem/1.2 system-ui,sans-serif;letter-spacing:.03em;color:var(--hd);background:#e6e6e0;border-radius:4px;padding:1px 5px;vertical-align:1px}
+.abr.cnn{background:var(--k);color:var(--y)} .esc.im{border-radius:0;background:none}
 .mem{display:block;font-size:.76rem;color:var(--mut);font-weight:500} .mem b{font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
 .pdf{display:block;padding:10px 14px;font-size:.82rem;color:var(--k);border-top:1px solid var(--line);background:#fff}
 .fx{background:#fff;border-radius:12px;padding:12px;margin:10px 0;border:2px solid var(--selb)}
@@ -113,7 +118,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
   <div class="upd old" id="upd"><i></i><span>Carregant…</span></div>
   <select id="comp" aria-label="Competició" hidden></select>
   <div class="cerca"><input id="q" type="search" placeholder="Busca un nedador o nedadora…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Busca un nedador">
-    <button id="qx" aria-label="Esborrar" hidden>✕</button><div id="sug" hidden></div></div>
+    <button id="qs" aria-label="Seguir" hidden>☆</button><button id="qx" aria-label="Esborrar" hidden>✕</button><div id="sug" hidden></div></div>
   <div id="favs" hidden></div>
 </div></header>
 <div class="bar"><div class="in"><div id="tabs"></div><div id="extra"></div></div></div>
@@ -203,11 +208,17 @@ const ord = n => n === 1 ? '1r' : n === 2 ? '2n' : n === 3 ? '3r' : n === 4 ? '4
 // escut del club: imatge si n'hi ha (dades/escuts.json), si no un cercle amb les inicials
 function escut(club){
   const k = norm(club).replace(/[^a-z0-9]/g, '');
-  if(ESC[k]) return `<span class="esc"><img src="${esc(ESC[k])}" alt="" loading="lazy"></span>`;
-  const w = String(club || '').replace(/\b(C\.?\s?N\.?|C\.?\s?E\.?|C\.?\s?D\.?|U\.?\s?E\.?|A\.?\s?E\.?|Club|Natació|Natacio|Nataci[oó]n|Esportiu|Fed\.?)\b/gi, ' ').replace(/[^\p{L}\d ]/gu, ' ').trim().split(/\s+/).filter(Boolean);
-  const ini = (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || '?').slice(0, 2)).toUpperCase();
-  let h = 0; for(const c of k) h = (h * 31 + c.charCodeAt(0)) % 360;
-  return `<span class="esc" style="background:${esClub(club) ? '#111' : `hsl(${h} 45% 40%)`};${esClub(club) ? 'color:#FFD400' : ''}">${esc(ini)}</span>`;
+  if(ESC[k]) return `<span class="esc im"><img src="${esc(ESC[k])}" alt="" loading="lazy"></span>`;
+  return '';
+}
+// abreviatura llegible del club: «C.N. Sant Adria» → SANT ADRIÀ, «Club Deportivo Sek Catalunya» → SEK CATALUNYA
+function abrev(club){
+  if(/G\.?\s?E\.?\s?I\s?E\.?\s?G/i.test(club)) return 'GEIEG';
+  let s = String(club || '').replace(/\s+\d+$/, '')
+    .replace(/^(C\.?\s?E\.?\s?N\.?|C\.?\s?N\.?|C\.?\s?E\.?|C\.?\s?D\.?|C\.?\s?P\.?|U\.?\s?E\.?|A\.?\s?E\.?|G\.?\s?E\.?|S\.?\s?E\.?|Club\s+(Natació|Natacio|Natación|Deportivo|Esportiu)?|Centre\s+Natació|Fed\.?)\s*/i, '')
+    .replace(/\s+(Club\s+Esportiu|Aquatic|Aquàtic|Natació|Natacio)\b.*$/i, '')
+    .replace(/[´'`]/g, "'").trim();
+  return (s || club || '?').toUpperCase().slice(0, 20);
 }
 const MED = p => `<span class="mm m${p}">${p}</span>`;
 
@@ -378,7 +389,7 @@ function taula(e){
       } else if(!res && r.pool) dr = `<small>${esc(r.pool)}</small>`;
       const nmCell = r.members
         ? `${esc(r.name)}${r.members.map(m => `<span class="mem">${SEL === m.name ? '<b>' : ''}${esc(nom(m.name))}${SEL === m.name ? '</b>' : ''}${m.leg ? ' · <b>' + esc(m.leg) + '</b>' : ''}</span>`).join('')}`
-        : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · ${esc(r.club)}${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
+        : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · <span class="abr${esClub(r.club) ? ' cnn' : ''}">${esc(abrev(r.club))}</span>${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
@@ -511,6 +522,8 @@ function pintaCerca(){
   if(document.activeElement !== qi){ qi.value = s ? nom(s.name) : ''; }
   qi.classList.toggle('sel', !!s && document.activeElement !== qi);
   qx.hidden = !qi.value;
+  const sq = document.getElementById('qs'), on = !!s && FAV.includes(s.name);
+  sq.hidden = !s || document.activeElement === qi; sq.classList.toggle('on', on); sq.textContent = on ? '★ Seguint' : '☆ Seguir';
   const f = FAV.filter(n => SW[n]);
   const fv = document.getElementById('favs'); fv.hidden = !f.length;
   fv.innerHTML = f.map(n => `<button data-sw="${esc(n)}" class="${n === SEL ? 'on' : ''}">★ ${esc(nom(n))}</button>`).join('');
@@ -538,7 +551,12 @@ function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
   calcula(); indexa();
-  if(SEL && !SW[SEL]) SEL = '';
+  if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador
+    const w = norm(SEL).split(/\s+/).filter(Boolean), cand = w.length ? Object.values(SW).filter(s => w.every(x => s.key.includes(x))) : [];
+    const t = cand.length === 1 ? cand[0] : cand.find(s => s.cnn);
+    SEL = t ? t.name : '';
+    if(t){ store.set('cnn_sel_' + C, SEL); history.replaceState(null, '', '#' + encodeURIComponent(C) + '/' + encodeURIComponent(SEL)); }
+  }
   if(DAY === null || (DAY !== 'resum' && !dies().includes(DAY))) DAY = triaDia();
   document.getElementById('title').textContent = D.meet.name || 'Competició';
   const ds = dies();
@@ -582,9 +600,10 @@ function suggereix(){
     : `<div class="sx">Ningú amb «${esc(t)}» en aquesta competició</div>`;
 }
 qi.oninput = suggereix;
-qi.onfocus = () => { if(SW[SEL]) qi.value = ''; qi.classList.remove('sel'); qx.hidden = !qi.value; if(qi.value) suggereix(); };
+qi.onfocus = () => { if(SW[SEL]) qi.value = ''; qi.classList.remove('sel'); document.getElementById('qs').hidden = true; qx.hidden = !qi.value; if(qi.value) suggereix(); };
 qi.onblur = () => setTimeout(() => { if(sug.hidden) pintaCerca(); }, 200);
 qi.onkeydown = ev => { if(ev.key === 'Enter' && llista[0]){ ev.preventDefault(); tria(llista[0].name); } if(ev.key === 'Escape'){ sug.hidden = true; qi.blur(); } };
+document.getElementById('qs').onclick = ev => { ev.stopPropagation(); const n = SEL; if(!n) return; FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : [...FAV, n]; store.set('cnn_fav', FAV); toast(FAV.includes(n) ? 'Ara el segueixes: sortirà sempre a sota del cercador' : 'Ja no el segueixes'); pinta(); };
 qx.onclick = () => { qi.value = ''; sug.hidden = true; if(SEL) tria(''); else qi.focus(); };
 sug.onclick = ev => { const b = ev.target.closest('button[data-sw]'); if(b) tria(b.dataset.sw); };
 document.addEventListener('click', ev => { if(!ev.target.closest('.cerca') && !sug.hidden){ sug.hidden = true; pintaCerca(); } });
