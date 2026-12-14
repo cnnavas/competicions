@@ -28,6 +28,10 @@ import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
 from parser import parse  # noqa: E402
+try:
+    import telegram  # v12: avisos al canal del club
+except Exception:  # pragma: no cover
+    telegram = None
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADES = os.path.join(ROOT, 'dades')
@@ -324,6 +328,11 @@ def main():
                 save(os.path.join(DADES, c['id'], 'resultats.json'), ajunta(c, cfg['club']))
                 save(os.path.join(DADES, c['id'], 'estat.json'), estats[c['id']])
                 hi_ha = True
+            if telegram and not a.comp and es_activa(c):          # v12: només en directe, mai amb --comp
+                try:
+                    telegram.revisa(c, load(os.path.join(DADES, c['id'], 'resultats.json'), {}), cfg['club'])
+                except Exception as e:
+                    print('  ! telegram', e)
         if hi_ha:
             index(cfg)
             if a.push:
