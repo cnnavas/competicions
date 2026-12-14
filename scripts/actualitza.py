@@ -223,9 +223,9 @@ def main():
             if a.push:
                 push()
         ronda += 1
-        if time.time() + cfg.get('cada_segons', 120) > fi:
+        if time.time() + int(os.environ.get('CADA_SEGONS', cfg.get('cada_segons', 120))) > fi:
             break
-        time.sleep(cfg.get('cada_segons', 120))
+        time.sleep(int(os.environ.get('CADA_SEGONS', cfg.get('cada_segons', 120))))
 
 
 if __name__ == '__main__':
