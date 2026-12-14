@@ -1,0 +1,40 @@
+{
+  "club": {
+    "nom": "C.N. Navàs",
+    "buscar": [
+      "Navàs",
+      "Navas"
+    ],
+    "pap_min": 20,
+    "cambra_min": 10
+  },
+  "cada_segons": 120,
+  "competicions": [
+    {
+      "id": "ds-reis-2027",
+      "nom": "DS Nedador Complet Reis 2027",
+      "lloc": "Pendent de confirmar",
+      "inici": "2027-01-03",
+      "url_base": "https://competicions.natacio.cat/2027/DS2027/",
+      "activa": "auto"
+    },
+    {
+      "id": "cchj-2627",
+      "nom": "Campionat Catalunya Hivern Júnior 2026/2027",
+      "lloc": "CN Barcelona",
+      "inici": "2026-12-10",
+      "fi": "2026-12-13",
+      "url_base": "https://competicions.natacio.cat/2027/CCHJ2627/",
+      "activa": "auto"
+    },
+    {
+      "id": "open-p25-2026",
+      "nom": "Cto. España Absoluto Open P25 2026",
+      "lloc": "Madrid",
+      "inici": "2026-11-12",
+      "fi": "2026-11-15",
+      "url_base": "https://campeonatos.rfen.es/26-27/OPEN_P25/",
+      "activa": false
+    }
+  ]
+}

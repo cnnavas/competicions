@@ -1,0 +1,232 @@
+"""Descarrega els PDF de les competicions actives de config.json i genera:
+  dades/competicions.json            índex per a la pàgina (totes les competicions)
+  dades/<id>/resultats.json          resultats i llistes de sortida de cada competició
+
+Ús:
+  python3 scripts/actualitza.py                      # una passada
+  python3 scripts/actualitza.py --minuts 300 --push  # repeteix i publica (GitHub Actions)
+
+Cada competició de config.json pot indicar:
+  "pagina":   la pàgina de natacio.cat  → el robot hi busca la carpeta de competicions.natacio.cat
+  "url_base": la carpeta amb ResultList_N.pdf / StartList_N.pdf (FCN, live.swimrankings.net…)
+  "fitxers":  una llista de PDF solts (p. ex. el PDF de resultats complets de la RFEN)
+Només baixa un PDF si ha canviat (ETag / Last-Modified), per no carregar les webs de les federacions.
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+
+sys.path.insert(0, os.path.dirname(__file__))
+from parser import parse  # noqa: E402
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DADES = os.path.join(ROOT, 'dades')
+UA = 'CN-Navas-resultats/1.0 (+https://cnnavas.github.io/competicions)'
+BUIT_SEGUIT = 30  # quan hi ha 30 números de prova seguits sense cap PDF, deixem de buscar més amunt
+
+
+def load(path, default):
+    try:
+        with open(path, encoding='utf-8') as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def save(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp = path + '.tmp'
+    with open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(data, f, ensure_ascii=False, separators=(',', ':'))
+    os.replace(tmp, path)
+
+
+def fetch(url, st):
+    """Bytes si el fitxer és nou o ha canviat; None si no hi és o no ha canviat."""
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    if st.get('etag'):
+        req.add_header('If-None-Match', st['etag'])
+    if st.get('mod'):
+        req.add_header('If-Modified-Since', st['mod'])
+    try:
+        with urllib.request.urlopen(req, timeout=25) as r:
+            st['etag'], st['mod'], st['missing'] = r.headers.get('ETag'), r.headers.get('Last-Modified'), 0
+            return r.read()
+    except urllib.error.HTTPError as e:
+        if e.code == 304:
+            st['missing'] = 0
+            return None
+        if e.code in (403, 404):
+            st['missing'] = st.get('missing', 0) + 1
+            return None
+        raise
+
+
+def pdf_to_text(data):
+    with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
+        f.write(data)
+        f.flush()
+        return subprocess.run(['pdftotext', '-layout', '-enc', 'UTF-8', f.name, '-'],
+                              capture_output=True, check=True).stdout.decode('utf-8', 'replace')
+
+
+def troba_carpeta(pagina):
+    """A partir de la pàgina de natacio.cat, troba la carpeta de competicions.natacio.cat."""
+    req = urllib.request.Request(pagina, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        html = r.read().decode('utf-8', 'replace')
+    m = re.search(r'https?://(?:competicions\.natacio\.cat/\d{4}|campeonatos\.rfen\.es/\d{2}-\d{2})/[A-Za-z0-9_\-]+/', html)
+    return m.group(0) if m else None
+
+
+def llegeix(comp, nom, url, estat, carpeta):
+    st = estat.setdefault(nom, {})
+    try:
+        data = fetch(url, st)
+        st.pop('err', None)
+    except Exception as e:  # xarxa: ja ho tornarem a provar
+        print('  !', nom, e)
+        st['err'] = True
+        return False
+    if data is None:
+        return False
+    kind = 'start' if re.search(r'start|sortida|salida', nom, re.I) else 'results'
+    meet, evs = parse(pdf_to_text(data), kind=kind, file=url)
+    save(os.path.join(carpeta, 'parts', re.sub(r'[^\w.-]', '_', nom) + '.json'), {'meet': meet, 'events': evs})
+    print('  ✓', nom, sum(len(g['rows']) for e in evs for g in e['groups']), 'files')
+    return True
+
+
+def passada(comp, estat, ronda):
+    carpeta = os.path.join(DADES, comp['id'])
+    canvis = 0
+    if not comp.get('url_base') and comp.get('pagina'):
+        try:
+            comp['url_base'] = troba_carpeta(comp['pagina'])
+            print('  carpeta trobada:', comp['url_base'])
+        except Exception as e:
+            print('  ! no trobo la carpeta a', comp['pagina'], e)
+    if comp.get('url_base'):
+        base = comp['url_base'].rstrip('/') + '/'
+        buit, n = 0, 0
+        while buit < BUIT_SEGUIT and n < comp.get('proves', 200):
+            n += 1
+            algun = False
+            for nom in (f'ResultList_{n}', f'ResultList_{n}F', f'StartList_{n}', f'StartList_{n}F'):
+                st = estat.setdefault(nom, {})
+                if st.get('missing') and ronda % 3:      # el que no existeix es torna a mirar cada 3 rondes
+                    continue
+                canvis += llegeix(comp, nom, base + nom + '.pdf', estat, carpeta)
+                algun = algun or not (st.get('missing') or st.get('err'))
+            buit = 0 if algun else buit + 1
+    for url in comp.get('fitxers', []):
+        canvis += llegeix(comp, url.rsplit('/', 1)[-1].removesuffix('.pdf'), url, estat, carpeta)
+    return canvis
+
+
+def ajunta(comp, club):
+    """Totes les parts d'una competició → un sol resultats.json ordenat per prova."""
+    carpeta = os.path.join(DADES, comp['id'], 'parts')
+    meet, events = {}, {}
+    for fn in sorted(os.listdir(carpeta)) if os.path.isdir(carpeta) else []:
+        part = load(os.path.join(carpeta, fn), {})
+        meet = meet or part.get('meet', {})
+        for e in part.get('events', []):
+            key = e['num'] + ('F' if e['final'] else '')
+            dest = events.setdefault(key, {k: e.get(k) for k in ('num', 'final', 'gender', 'distance', 'style', 'relay', 'legs', 'title')})
+            info = {'date': e['date'], 'hour': e['hour'], 'groups': e['groups'], 'pdf': e['file']}
+            if e['kind'] == 'start':
+                dest['start'] = info
+            else:
+                dest['results'] = dict(info, provisional=e['provisional'])
+    ordre = sorted(events.values(), key=lambda e: (int(e['num']), e['final']))
+    return {
+        'id': comp['id'],
+        'meet': {'name': comp.get('nom') or meet.get('name', ''), 'place': comp.get('lloc') or meet.get('place', '')},
+        'club': club,
+        'finals': comp.get('finals'),      # p. ex. "A,B,C" (si no hi és, la pàgina ho dedueix de les finals publicades)
+        'carrers': comp.get('carrers'),    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
+        'updated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
+        'events': ordre,
+    }
+
+
+def index(cfg):
+    """dades/competicions.json: la llista que ensenya el selector de la pàgina (la més recent primer)."""
+    llista = []
+    for c in cfg['competicions']:
+        r = load(os.path.join(DADES, c['id'], 'resultats.json'), None)
+        llista.append({'id': c['id'], 'nom': c.get('nom') or (r or {}).get('meet', {}).get('name', c['id']),
+                       'lloc': c.get('lloc') or (r or {}).get('meet', {}).get('place', ''),
+                       'inici': c.get('inici', ''), 'activa': es_activa(c),
+                       'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', []))})
+    llista.sort(key=lambda c: c['inici'], reverse=True)
+    save(os.path.join(DADES, 'competicions.json'), {'club': cfg['club'], 'competicions': llista})
+
+
+def es_activa(c, avui=None):
+    """"activa": true / false, o "auto" (per defecte): del dia abans de l'inici al dia després del final."""
+    a = c.get('activa', 'auto')
+    if a != 'auto':
+        return bool(a)
+    if not c.get('inici'):
+        return False
+    avui = avui or dt.date.today()
+    ini = dt.date.fromisoformat(c['inici'])
+    fi = dt.date.fromisoformat(c.get('fi') or c['inici'])
+    return ini - dt.timedelta(days=1) <= avui <= fi + dt.timedelta(days=1)
+
+
+def push():
+    subprocess.run(['git', 'add', 'dades'], check=True)
+    if subprocess.run(['git', 'diff', '--cached', '--quiet']).returncode:
+        subprocess.run(['git', 'commit', '-q', '-m', 'Resultats actualitzats'], check=True)
+        subprocess.run(['git', 'pull', '-q', '--rebase'], check=True)
+        subprocess.run(['git', 'push', '-q'], check=True)
+        print('↑ publicat')
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--minuts', type=float, default=0, help='repetir durant aquests minuts')
+    ap.add_argument('--push', action='store_true', help='fer commit i push si hi ha canvis')
+    a = ap.parse_args()
+
+    cfg = load(os.path.join(ROOT, 'config.json'), None)
+    actives = [c for c in cfg['competicions'] if es_activa(c)]
+    index(cfg)
+    if not actives:
+        print('Cap competició activa a config.json')
+        if a.push:
+            push()
+        return
+    estats = {c['id']: load(os.path.join(DADES, c['id'], 'estat.json'), {}) for c in actives}
+    fi, ronda = time.time() + a.minuts * 60, 0
+    while True:
+        hi_ha = False
+        for c in actives:
+            print('·', c['id'])
+            if passada(c, estats[c['id']], ronda):
+                save(os.path.join(DADES, c['id'], 'resultats.json'), ajunta(c, cfg['club']))
+                save(os.path.join(DADES, c['id'], 'estat.json'), estats[c['id']])
+                hi_ha = True
+        if hi_ha:
+            index(cfg)
+            if a.push:
+                push()
+        ronda += 1
+        if time.time() + cfg.get('cada_segons', 120) > fi:
+            break
+        time.sleep(cfg.get('cada_segons', 120))
+
+
+if __name__ == '__main__':
+    main()

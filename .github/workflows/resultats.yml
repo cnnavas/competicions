@@ -1,0 +1,40 @@
+# Llegeix els PDF de la FCN i la RFEN i publica dades/ a GitHub Pages.
+#
+# Com s'usa durant una competició:
+#   · Pestanya «Actions» del repositori → «Resultats en directe» → «Run workflow».
+#     Es queda llegint cada 2 minuts durant les hores que diguis (màxim 5,5 h per execució).
+#   · A més, s'engega sol cada dia a les 8, 13 i 18 h i llegeix les competicions actives (per dates).
+#     Si cap competició de config.json té "activa": true, s'atura de seguida i no fa res.
+
+name: Resultats en directe
+
+on:
+  workflow_dispatch:
+    inputs:
+      hores:
+        description: "Quantes hores ha d'estar llegint (màxim 5.5)"
+        default: "5"
+  schedule:
+    - cron: "0 7,12,17 * * *"   # cada dia a les 8, a les 13 i a les 18 (hora d'hivern); si no hi ha cap competició activa, acaba en segons
+
+permissions:
+  contents: write
+
+concurrency:            # mai dues execucions alhora
+  group: resultats
+  cancel-in-progress: false
+
+jobs:
+  llegir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instal·lar pdftotext
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Llegir i publicar
+        run: |
+          git config user.name  "CNN resultats"
+          git config user.email "actions@users.noreply.github.com"
+          H="${{ github.event.inputs.hores || '5.5' }}"
+          python3 scripts/actualitza.py --minuts "$(python3 -c "print(min(float('$H'),5.5)*60)")" --push
