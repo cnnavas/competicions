@@ -50,6 +50,7 @@ main{padding:6px 10px 40px}
 .ses{display:flex;justify-content:space-between;align-items:baseline;margin:16px 4px 6px;font:800 .78rem system-ui,sans-serif;text-transform:uppercase;letter-spacing:.04em;color:var(--hd)}
 .ses span{color:var(--mut);font-weight:700}
 .ev{background:var(--card);border-radius:12px;margin:6px 0;box-shadow:0 1px 6px #0000000d;overflow:hidden;border:2px solid transparent}
+.lnk{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.lnk:empty{display:none}.lnk a{font:600 .78rem system-ui,sans-serif;color:#111;background:#f1c332;border-radius:999px;padding:5px 10px;text-decoration:none}
 .ev.club{background:var(--club);border-color:var(--clubb)} .ev.me{background:var(--sel);border-color:var(--selb)}
 .eh{display:grid;grid-template-columns:3.3em minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:10px 10px 10px 12px;width:100%;text-align:left;border:0;background:none}
 .eh .h{font-weight:800;font-size:1.05rem;font-variant-numeric:tabular-nums}
@@ -114,7 +115,7 @@ footer details{background:#fff;border-radius:12px;padding:12px 14px} footer summ
 footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 </style></head><body>
 <header><div class="in">
-  <h1 id="title">CN Navàs · Competicions</h1><div class="sub" id="sub"></div>
+  <h1 id="title">CN Navàs · Competicions</h1><div class="sub" id="sub"></div><div id="lnk" class="lnk"></div>
   <div class="upd old" id="upd"><i></i><span>Carregant…</span></div>
   <select id="comp" aria-label="Competició" hidden></select>
   <div class="cerca"><input id="q" type="search" placeholder="Busca un nedador o nedadora…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Busca un nedador">
@@ -561,6 +562,8 @@ function pinta(){
   document.getElementById('title').textContent = D.meet.name || 'Competició';
   const ds = dies();
   document.getElementById('sub').textContent = [D.meet.place, ds.length ? (ds.length > 1 ? `del ${dt(ds[0]).getDate()} al ${diaLlarg(ds.at(-1)).replace(/^\S+ /, '')}` : diaLlarg(ds[0])) : ''].filter(Boolean).join(' · ');
+  document.getElementById('lnk').innerHTML = (D.enllacos || []).filter(l => /^https:\/\//.test(l.u)).map(l =>   // v10: previsió horària, Sportity…
+    `<a href="${esc(l.u)}" target="_blank" rel="noopener">${/sportity/i.test(l.t + l.u) ? '📱' : /previs|horari|horario/i.test(l.t) ? '🕒' : '📄'} ${esc(l.t)}</a>`).join('');
   pintaCerca(); pintaTabs();
   out.innerHTML = DAY === 'resum' ? vistaResum() : vistaDia(DAY);
   const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }

@@ -23,6 +23,7 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+import urllib.parse
 
 sys.path.insert(0, os.path.dirname(__file__))
 from parser import parse  # noqa: E402
@@ -105,9 +106,41 @@ def llegeix(comp, nom, url, estat, carpeta):
     return True
 
 
+ENLLAC_RE = re.compile(r'previsi|horari|horario|cronograma|programa|sportity', re.I)
+
+
+def busca_enllacos(comp, carpeta):
+    """v10: busca a la pàgina de la competició (FCN / RFEN) enllaços a la previsió horària, l'horari o Sportity."""
+    trobats = []
+    for pag in [comp.get('url_base'), comp.get('pagina')]:
+        if not pag:
+            continue
+        try:
+            req = urllib.request.Request(pag, headers={'User-Agent': UA})
+            with urllib.request.urlopen(req, timeout=25) as r:
+                html = r.read().decode('utf-8', 'replace')
+        except Exception as e:
+            print('  ! enllaços', pag, e)
+            continue
+        for href, txt in re.findall(r'<a\b[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', html, re.I | re.S):
+            t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', txt)).strip()
+            if ENLLAC_RE.search(t) or ENLLAC_RE.search(href):
+                u = urllib.parse.urljoin(pag, href)
+                if u.startswith('https://') and not any(x['u'] == u for x in trobats):
+                    trobats.append({'t': (t or u.rsplit('/', 1)[-1])[:60], 'u': u})
+    trobats = trobats[:8]
+    abans = load(os.path.join(carpeta, 'enllacos.json'), None)
+    if trobats == abans:
+        return False
+    save(os.path.join(carpeta, 'enllacos.json'), trobats)
+    return True
+
+
 def passada(comp, estat, ronda):
     carpeta = os.path.join(DADES, comp['id'])
     canvis = 0
+    if ronda % 20 == 1:                                   # cada ~20 rondes (uns 10 min) es tornen a buscar
+        canvis += busca_enllacos(comp, carpeta)
     if not comp.get('url_base') and comp.get('pagina'):
         try:
             comp['url_base'] = troba_carpeta(comp['pagina'])
@@ -156,7 +189,8 @@ def ajunta(comp, club):
         'club': club,
         'finals': comp.get('finals'),      # p. ex. "A,B,C" (si no hi és, la pàgina ho dedueix de les finals publicades)
         'carrers': comp.get('carrers'),
-        'medalles': comp.get('medalles'),  # "per_any": medalles per any de naixement a les finals    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
+        'medalles': comp.get('medalles'),
+        'enllacos': [x for x in (comp.get('enllacos') or []) if x.get('u')] + [x for x in load(os.path.join(DADES, comp['id'], 'enllacos.json'), []) if x['u'] not in [y.get('u') for y in (comp.get('enllacos') or [])]],  # "per_any": medalles per any de naixement a les finals    # nedadors per final (si no hi és, es dedueix de les llistes de sortida)
         'updated': dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds'),
         'events': ordre,
     }
