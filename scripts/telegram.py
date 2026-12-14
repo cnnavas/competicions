@@ -319,18 +319,76 @@ def _dates_txt(dies):
     return f'{a.day}{"" if a.month == b.month else " " + de(a.month) + M[a.month - 1]} al {b.day} {de(b.month)}{M[b.month - 1]}'
 
 
+def _qui(gens, n):
+    """«4 nedadores», «3 nedadors», «5 nedadors i nedadores» segons el gènere de les proves."""
+    if gens == {'F'}:
+        return f"{n} nedador{'a' if n == 1 else 'es'}", 'F'
+    if gens == {'M'}:
+        return f"{n} nedador{'' if n == 1 else 's'}", 'M'
+    return f"{n} nedadors i nedadores", 'X'
+
+
+def _per_nedador(res, club, curt, amb_final):
+    """Per a cada nedador del club: les seves proves amb posició i temps (la millor primer)."""
+    out = {}
+    for e in res.get('events', []):
+        r = e.get('results')
+        if not r or e.get('relay'):
+            continue
+        sx = 'F' if str(e.get('gender', '')).lower().startswith(('f', 'w', 'd')) else 'M'
+        for g in r.get('groups', []):
+            for row in g.get('rows', []):
+                if not es_club(row.get('club', ''), club) or amagat(row.get('name', ''), SENSE) or not row.get('time'):
+                    continue
+                medal = row.get('place') if row.get('place') and row['place'] <= 4 and not (not e.get('final') and e.get('num') in amb_final) else None
+                out.setdefault(row['name'], {'sx': sx, 'p': []})['p'].append(
+                    {'prova': f"{e.get('distance')}m {str(e.get('style') or '').lower()}", 'final': bool(e.get('final')),
+                     'pos': row.get('place'), 'temps': row['time'], 'medal': medal, 'cat': g.get('label') or ''})
+    for v in out.values():
+        fin = {x['prova'] for x in v['p'] if x['final']}
+        v['p'] = [x for x in v['p'] if x['final'] or x['prova'] not in fin]   # si ha fet la final, no cal la sèrie
+        v['p'].sort(key=lambda x: (x['medal'] or 9, not x['final'], x['pos'] or 999))
+    return out
+
+
 def text_instagram(comp, res, club):
     d = _dades_resum(res, club)
     nom, lloc = res.get('meet', {}).get('name') or comp.get('nom', ''), res.get('meet', {}).get('place') or comp.get('lloc', '')
+    tots = sorted({n for s in sessions(res, club) for n in s['nedadors']})
+    curt = noms_curts(tots)
+    amb_final = {e.get('num') for e in res.get('events', []) if e.get('final')}
+    per = _per_nedador(res, club, curt, amb_final)
+    gens = {v['sx'] for v in per.values()} or {'X'}
+    qui, g = _qui(gens, len(tots))
     m = d['med']
-    l = [f"🏊‍♀️ {nom}", f"📍 {lloc} · {_dates_txt(d['dies'])}".replace(' · ', ' · ', 1).strip(' ·'), '',
-         f"{d['nedadors']} nedadors i nedadores del club" + (lambda n: f" · {n} medall{'a' if n == 1 else 'es'}" if n else '')(m[1] + m[2] + m[3])
-         + (f" · {d['finals']} final{'' if d['finals'] == 1 else 's'}" if d['finals'] else '') + '.', '']
-    for qui, ll in sorted(d['per'].items(), key=lambda x: min(y[3] for y in x[1])):
-        l.append(f"{''.join(y[0] for y in ll)} {qui}: " + ' · '.join(f'{y[1]} ({y[2]})' for y in ll))
-    l += ['', 'Gràcies a les famílies pel suport i a l\'organització per la competició! 💛🖤', '',
-          "Amb el suport de: " + ' '.join(club.get('patrocinadors_ig') or club.get('patrocinadors') or []), '', HASHTAGS]
-    return '\n'.join(l).replace('\n\n\n', '\n\n')
+    nmed = m[1] + m[2] + m[3]
+    ambit = " de Catalunya" if 'catalunya' in _sa(nom) else " d'Espanya" if 'espanya' in _sa(nom) or 'espana' in _sa(nom) else ''
+    els = {'F': 'Les nostres', 'M': 'Els nostres', 'X': 'Els nostres'}[g]
+    fites = []
+    if m[1]: fites.append(f"{m[1]} or{'' if m[1] == 1 else 's'}")
+    if m[2]: fites.append(f"{m[2]} plata{'' if m[2] == 1 else 'tes'}")
+    if m[3]: fites.append(f"{m[3]} bronze{'' if m[3] == 1 else 's'}")
+    if d['finals']: fites.append(f"{d['finals']} final{'' if d['finals'] == 1 else 's'}")
+    l = [f"🏆 {nom}", f"📍 {lloc} · {_dates_txt(d['dies'])}".strip(' ·'), '',
+         f"{els} {qui} han defensat el groc i negre" + (f" amb {llista(fites)}" if fites else ' amb moltes ganes') + '! 💛🖤', '']
+    MED = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}
+    for n, v in sorted(per.items(), key=lambda x: (x[1]['p'][0]['medal'] or 9, not x[1]['p'][0]['final'], curt.get(x[0], x[0]))):
+        frases = []
+        for x in v['p'][:3]:
+            if x['medal'] == 1 and x['final'] and ambit:
+                frases.append(f"campi{'ona' if v['sx'] == 'F' else 'ó'}{ambit} de {x['prova']} ({x['temps']})")
+            elif x['medal']:
+                frases.append(f"{MED[x['medal']]} {x['prova']}{' a la final' if x['final'] else ''} ({x['temps']})")
+            elif x['final']:
+                frases.append(f"finalista de {x['prova']} ({x['pos']}a, {x['temps']})" if x['pos'] else f"finalista de {x['prova']} ({x['temps']})")
+            else:
+                frases.append(f"{x['prova']} en {x['temps']}")
+        ic = MED.get(v['p'][0]['medal'], '🏊‍♀️' if v['sx'] == 'F' else '🏊‍♂️')
+        l.append(f"{ic} {curt.get(n, n)}: " + ' · '.join(frases))
+    tanca = ["Gràcies famílies per l'empenta des de la grada! 📣", "Orgullosos de la feina de tot l'equip! 👏",
+             "Seguim treballant, això tot just comença! 💪"][sum(map(ord, comp.get('id', ''))) % 3]
+    l += ['', tanca, '', "Amb el suport de: " + ' '.join(club.get('patrocinadors_ig') or club.get('patrocinadors') or []), '', HASHTAGS]
+    return '\n'.join(l)
 
 
 def imatge_instagram(comp, res, club, sortida):
@@ -365,7 +423,8 @@ def imatge_instagram(comp, res, club, sortida):
     g.text((60, y + 10), f"{lloc} · {_dates_txt(d['dies'])}".strip(' ·'), font=F(32, False), fill=GROC)
     y = max(y + 90, 300)
     m = d['med']
-    xifres = [(str(d['nedadors']), 'NEDADORS'), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(d['finals']), 'FINAL' if d['finals'] == 1 else 'FINALS')]
+    gens = {v['sx'] for v in _per_nedador(res, club, {}, set()).values()}
+    xifres = [(str(d['nedadors']), {frozenset('F'): 'NEDADORES', frozenset('M'): 'NEDADORS'}.get(frozenset(gens), 'NEDADORS')), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(d['finals']), 'FINAL' if d['finals'] == 1 else 'FINALS')]
     cw = (W - 120 - 40) // 3
     for i, (n, t) in enumerate(xifres):
         x = 60 + i * (cw + 20)
