@@ -203,7 +203,7 @@ def index(cfg):
         r = load(os.path.join(DADES, c['id'], 'resultats.json'), None)
         llista.append({'id': c['id'], 'nom': c.get('nom') or (r or {}).get('meet', {}).get('name', c['id']),
                        'lloc': c.get('lloc') or (r or {}).get('meet', {}).get('place', ''),
-                       'inici': c.get('inici', ''), 'activa': es_activa(c),
+                       'inici': c.get('inici', ''), 'fi': c.get('fi') or c.get('inici', ''), 'activa': es_activa(c),
                        'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', [])),
                        'medalles': c.get('medalles')})
     llista.sort(key=lambda c: c['inici'], reverse=True)
