@@ -103,6 +103,45 @@ def envia(text):
     return bool(ok)
 
 
+def _api(metode, camps, fitxer=None):
+    c = _llegeix_env()
+    if not c.get('TELEGRAM_TOKEN'):
+        return None
+    url = f"https://api.telegram.org/bot{c['TELEGRAM_TOKEN']}/{metode}"
+    if fitxer:
+        b = '----cnn' + os.urandom(6).hex()
+        cos = b''
+        for k, v in camps.items():
+            cos += f'--{b}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        cos += f'--{b}\r\nContent-Disposition: form-data; name="photo"; filename="resum.png"\r\nContent-Type: image/png\r\n\r\n'.encode()
+        cos += open(fitxer, 'rb').read() + f'\r\n--{b}--\r\n'.encode()
+        req = urllib.request.Request(url, cos, {'Content-Type': 'multipart/form-data; boundary=' + b})
+    else:
+        req = urllib.request.Request(url, urllib.parse.urlencode(camps).encode())
+    try:
+        with urllib.request.urlopen(req, timeout=40) as r:
+            return json.loads(r.read().decode())
+    except Exception as e:
+        print('  ! telegram', metode, type(e).__name__)
+        return None
+
+
+def soc_jo():
+    """Desa a ~/.cnn-telegram.env el xat privat de qui ha escrit l'últim missatge al bot (el Jaime)."""
+    r = _api('getUpdates', {}) or {}
+    xats = [u['message']['chat'] for u in r.get('result', []) if u.get('message', {}).get('chat', {}).get('type') == 'private']
+    if not xats:
+        print('No trobo cap missatge privat. Escriu «hola» al bot des de Telegram i torna-ho a provar.')
+        return
+    x = xats[-1]
+    l = [l for l in open(ENV, encoding='utf-8') if not l.startswith('TELEGRAM_ADMIN=')]
+    l.append(f"TELEGRAM_ADMIN={x['id']}\n")
+    open(ENV, 'w', encoding='utf-8').writelines(l)
+    os.chmod(ENV, 0o600)
+    print('GUARDAT: els resums d\'Instagram s\'enviaran a', x.get('first_name', ''))
+    _api('sendMessage', {'chat_id': x['id'], 'text': '✅ Fet! Aquí rebràs el resum per a Instagram de cada competició (imatge + text).'})
+
+
 # ---------- noms curts: «Claudia I.» ----------
 def _parts(nom):
     if ',' in nom:
@@ -239,6 +278,141 @@ def missatges(comp, res, club, ara=None):
     return out
 
 
+# ---------- resum per a Instagram (v12) ----------
+HASHTAGS = '#CNNavàs #Navàs #natació #natacio #swimming #MillorMarcaPersonal'
+
+
+def _dades_resum(res, club):
+    ss = sessions(res, club)
+    tots = sorted({n for s in ss for n in s['nedadors']})
+    curt = noms_curts(tots)
+    amb_final = {e.get('num') for e in res.get('events', []) if e.get('final')}
+    med, per = {1: 0, 2: 0, 3: 0, 4: 0}, {}
+    finals = 0
+    for e in res.get('events', []):
+        r = e.get('results')
+        if not r:
+            continue
+        for g in r.get('groups', []):
+            for row in g.get('rows', []):
+                if not es_club(row.get('club', ''), club) or (not e.get('relay') and amagat(row.get('name', ''), SENSE)):
+                    continue
+                if e.get('final'):
+                    finals += 1
+                pl = row.get('place')
+                if pl and pl <= 4 and not (not e.get('final') and e.get('num') in amb_final):
+                    med[pl] += 1
+                    qui = 'Relleu' if e.get('relay') else curt.get(row['name'], row['name'])
+                    per.setdefault(qui, []).append(({1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[pl], prova(e), row.get('time') or '', pl))
+    dies = sorted({s['data'] for s in ss})
+    return {'nedadors': len(tots), 'med': med, 'finals': finals, 'per': per, 'dies': dies}
+
+
+def _dates_txt(dies):
+    if not dies:
+        return ''
+    M = ['gener', 'febrer', 'març', 'abril', 'maig', 'juny', 'juliol', 'agost', 'setembre', 'octubre', 'novembre', 'desembre']
+    a, b = dt.date.fromisoformat(dies[0]), dt.date.fromisoformat(dies[-1])
+    de = lambda m: "d'" if M[m - 1][0] in 'aeiou' else 'de '
+    if a == b:
+        return f'{a.day} {de(a.month)}{M[a.month - 1]}'
+    return f'{a.day}{"" if a.month == b.month else " " + de(a.month) + M[a.month - 1]} al {b.day} {de(b.month)}{M[b.month - 1]}'
+
+
+def text_instagram(comp, res, club):
+    d = _dades_resum(res, club)
+    nom, lloc = res.get('meet', {}).get('name') or comp.get('nom', ''), res.get('meet', {}).get('place') or comp.get('lloc', '')
+    m = d['med']
+    l = [f"🏊‍♀️ {nom}", f"📍 {lloc} · {_dates_txt(d['dies'])}".replace(' · ', ' · ', 1).strip(' ·'), '',
+         f"{d['nedadors']} nedadors i nedadores del club" + (lambda n: f" · {n} medall{'a' if n == 1 else 'es'}" if n else '')(m[1] + m[2] + m[3])
+         + (f" · {d['finals']} final{'' if d['finals'] == 1 else 's'}" if d['finals'] else '') + '.', '']
+    for qui, ll in sorted(d['per'].items(), key=lambda x: min(y[3] for y in x[1])):
+        l.append(f"{''.join(y[0] for y in ll)} {qui}: " + ' · '.join(f'{y[1]} ({y[2]})' for y in ll))
+    l += ['', 'Gràcies a les famílies pel suport i a l\'organització per la competició! 💛🖤', '',
+          "Amb el suport de: " + ' '.join(club.get('patrocinadors_ig') or club.get('patrocinadors') or []), '', HASHTAGS]
+    return '\n'.join(l).replace('\n\n\n', '\n\n')
+
+
+def imatge_instagram(comp, res, club, sortida):
+    from PIL import Image, ImageDraw, ImageFont
+    d = _dades_resum(res, club)
+    W, H, GROC, NEGRE = 1080, 1350, (255, 204, 0), (17, 17, 17)
+    im = Image.new('RGB', (W, H), NEGRE)
+    g = ImageDraw.Draw(im)
+    F = lambda m, b=True: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans' + ('-Bold' if b else '') + '.ttf', m)
+    g.rectangle([0, 0, W, 18], fill=GROC)
+    try:
+        e = Image.open(os.path.join(ROOT, 'escuts', 'cnnavas.png')).convert('RGBA')
+        e.thumbnail((150, 150))
+        g.ellipse([W - 60 - 200, 60, W - 60, 260], fill='white')
+        im.paste(e, (W - 160 - e.width // 2, 160 - e.height // 2), e)
+    except Exception:
+        pass
+    def ajusta(text, mida, ample):
+        paraules, linies, ara = text.split(' '), [], ''
+        for p in paraules:
+            prova_ = (ara + ' ' + p).strip()
+            if g.textlength(prova_, font=F(mida)) > ample and ara:
+                linies.append(ara); ara = p
+            else:
+                ara = prova_
+        return linies + [ara]
+    nom = (res.get('meet', {}).get('name') or comp.get('nom', '')).upper()
+    y = 80
+    for li in ajusta(nom, 54, W - 330)[:4]:
+        g.text((60, y), li, font=F(54), fill='white'); y += 66
+    lloc = res.get('meet', {}).get('place') or comp.get('lloc', '')
+    g.text((60, y + 10), f"{lloc} · {_dates_txt(d['dies'])}".strip(' ·'), font=F(32, False), fill=GROC)
+    y = max(y + 90, 300)
+    m = d['med']
+    xifres = [(str(d['nedadors']), 'NEDADORS'), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(d['finals']), 'FINAL' if d['finals'] == 1 else 'FINALS')]
+    cw = (W - 120 - 40) // 3
+    for i, (n, t) in enumerate(xifres):
+        x = 60 + i * (cw + 20)
+        g.rounded_rectangle([x, y, x + cw, y + 200], 26, fill=GROC)
+        g.text((x + cw / 2, y + 85), n, font=F(110), fill=NEGRE, anchor='mm')
+        g.text((x + cw / 2, y + 165), t, font=F(30), fill=NEGRE, anchor='mm')
+    y += 250
+    COL = {1: (255, 204, 0), 2: (200, 200, 205), 3: (205, 127, 50), 4: (140, 90, 50)}
+    files = sorted(((qui, y_) for qui, ll in d['per'].items() for y_ in ll), key=lambda x: (x[1][3], x[0]))
+    for qui, (ic, pr, tm, pl) in files[:9]:
+        g.ellipse([60, y + 4, 112, y + 56], fill=COL[pl])
+        g.text((86, y + 30), str(pl), font=F(30), fill=NEGRE, anchor='mm')
+        g.text((135, y + 2), qui, font=F(36), fill='white')
+        g.text((135, y + 44), f'{pr}  {tm}', font=F(26, False), fill=(190, 190, 190))
+        y += 92
+    if not files:
+        g.text((60, y), 'Bona feina, equip!', font=F(60), fill='white'); y += 100
+    resta = [n for n in sorted(set(noms_curts(sorted({n for s_ in sessions(res, club) for n in s_['nedadors']})).values())) if n not in d['per']]
+    if resta and y < H - 330:
+        g.text((60, y + 20), 'HAN COMPETIT', font=F(26), fill=GROC); y += 64
+        for li in ajusta(' · '.join(x.replace(' ', '\u00a0') for x in resta), 34, W - 120):
+            if y > H - 220:
+                break
+            g.text((60, y), li.replace('\u00a0', ' '), font=F(34, False), fill='white'); y += 48
+    pat = club.get('patrocinadors') or []
+    g.rectangle([0, H - 150, W, H], fill=GROC)
+    g.text((W / 2, H - 112), 'AMB EL SUPORT DE', font=F(24), fill=NEGRE, anchor='mm')
+    for i, li in enumerate([x.replace('\u00a0', ' ') for x in ajusta(' · '.join(p.replace(' ', '\u00a0') for p in pat), 30, W - 100)][:2]):
+        g.text((W / 2, H - 70 + i * 38), li, font=F(30, False), fill=NEGRE, anchor='mm')
+    im.save(sortida)
+    return sortida
+
+
+def envia_instagram(comp, res, club):
+    c = _llegeix_env()
+    if not c.get('TELEGRAM_ADMIN'):
+        print('  telegram: falta TELEGRAM_ADMIN (executa: python3 scripts/telegram.py --soc-jo)')
+        return False
+    SENSE[:] = _sense_anunci()
+    f = imatge_instagram(comp, res, club, os.path.join(CASA, '.cnn-resum-instagram.png'))
+    r1 = _api('sendPhoto', {'chat_id': c['TELEGRAM_ADMIN'], 'caption': '📸 Imatge per a Instagram (mantén premut → Desa)'}, f)
+    r2 = _api('sendMessage', {'chat_id': c['TELEGRAM_ADMIN'], 'text': text_instagram(comp, res, club)})
+    ok = bool(r1 and r1.get('ok') and r2 and r2.get('ok'))
+    print('  instagram → privat:', 'enviat' if ok else 'error')
+    return ok
+
+
 def revisa(comp, res, club, ara=None):
     """Es crida a cada ronda d'actualitza.py. Envia el que toqui ara i encara no s'hagi enviat."""
     if not os.path.exists(ENV):
@@ -253,6 +427,12 @@ def revisa(comp, res, club, ara=None):
         if envia(txt):
             fet.add(clau)
             canvi = True
+    ss = sessions(res, club)
+    if ss and 'insta' not in fet and all(p['e'].get('results') for s in ss for p in s['proves'] if p['nostres']):
+        fi = dt.datetime.fromisoformat(f"{ss[-1]['data']}T{ss[-1]['fi']}")
+        if fi <= ara <= fi + dt.timedelta(days=2) and envia_instagram(comp, res, club):
+            fet.add('insta')
+            canvi = True
     if canvi:
         est[comp['id']] = sorted(fet)
         _save(ESTAT, est)
@@ -260,7 +440,13 @@ def revisa(comp, res, club, ara=None):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    if a[:1] == ['--prova']:
+    if a[:1] == ['--soc-jo']:
+        soc_jo()
+    elif a[:1] == ['--instagram'] and len(a) > 1:
+        cfg = _load(os.path.join(ROOT, 'config.json'), {})
+        comp = next((c for c in cfg.get('competicions', []) if c['id'] == a[1]), {'id': a[1]})
+        envia_instagram(comp, _load(os.path.join(ROOT, 'dades', a[1], 'resultats.json'), {}), cfg.get('club', {}))
+    elif a[:1] == ['--prova']:
         envia('🏊 Prova del bot del CN Navàs. Aquí sortiran els avisos de les competicions en directe!')
     elif a[:1] == ['--mostra'] and len(a) > 1:
         cfg = _load(os.path.join(ROOT, 'config.json'), {})
