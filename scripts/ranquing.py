@@ -23,7 +23,7 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADES = os.path.join(ROOT, 'dades')
 UA = 'Mozilla/5.0 (CN Navas visor)'
-CADA = 2 * 3600
+CADA = 3600
 FILA = re.compile(r'^(\d+)\.\s*(.+?)\s*((?:19|20)\d{2})\s*(.+?)\s+((?:\d+:)?\d{1,2},\d{2})\s+(25M|50M)\s+(\d{2}/\d{2}/\d{2})')
 SECCIO = re.compile(r'^(Femen\w*|Mascul\w*)\s*((?:19|20)\d{2})\s*$', re.I)
 
@@ -112,13 +112,52 @@ def llegeix(pdf_bytes, club):
     return {'data': data, 'provisional': prov, 'seccions': out}
 
 
+# ---------- v17: documents de la FCN (la mateixa font que la pàgina «convocation/?id=…» de natacio.cat) ----------
+FCN_API = 'https://esb.optimalwayconsulting.com/fcnat/1/Se6zwx4E4nd8facPWIaM1knT2fh11tC9/Competition/getById/'
+FCN_FITXER = 'https://www.natacio.cat/wp-json/files/ow-getFile?file='
+
+
+def fcn_docs(idc):
+    """(nom de la competició, [documents]) d'una convocatòria de la FCN. Cada document: id, nom, data i enllaç."""
+    import base64
+    req = urllib.request.Request(FCN_API + str(idc), headers={'User-Agent': UA, 'Origin': 'https://www.natacio.cat', 'Referer': 'https://www.natacio.cat/'})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        cru = r.read()
+    try:
+        d = json.loads(cru)
+    except ValueError:
+        d = json.loads(base64.b64decode(cru))          # de vegades la resposta ve en base64
+    m = d.get('messageData') or {}
+    docs = [{'id': x['id'], 'nom': x.get('name', ''), 'data': x.get('modificationDate') or x.get('creationDate') or '', 'u': FCN_FITXER + str(x['id'])}
+            for x in (m.get('gddocuments') or []) + (m.get('documents') or []) if x.get('id') and str(x.get('visible', '1')) == '1']
+    return m.get('competitionName', ''), docs
+
+
+def ranquings_fcn(c):
+    """Els rànquings i la resta de documents de les convocatòries «fcn» d'una competició (el més nou de cada una)."""
+    rq, docs = [], []
+    for idc in c.get('fcn', []):
+        try:
+            nom, ds = fcn_docs(idc)
+        except Exception as e:
+            print('  ! fcn', idc, type(e).__name__, e)
+            continue
+        cat = next((w for w in ('Prebenjamí', 'Benjamí', 'Aleví', 'Infantil', 'Júnior', 'Absolut') if _sa(w) in _sa(nom)), nom[:30])
+        rk = sorted([x for x in ds if re.search(r'r[aà]nquing|classificats|admesos|llistat', x['nom'], re.I)], key=lambda x: x['data'])
+        if rk:
+            rq.append({'t': cat, 'u': rk[-1]['u'], 'nom_doc': rk[-1]['nom']})
+        docs += [dict(x, cat=cat) for x in ds]
+        print(f'  fcn {idc}: {nom} · {len(ds)} documents')
+    return rq, docs
+
+
 def actualitza(cfg, forca=False):
     """Baixa i llegeix els rànquings de les competicions properes. Retorna True si algun ha canviat."""
     avui = dt.date.today().isoformat()
     limit = (dt.date.today() + dt.timedelta(days=31)).isoformat()
     canvi = False
     for c in cfg.get('competicions', []):
-        if not c.get('ranquings') or not (avui <= (c.get('fi') or c.get('inici') or '') and (c.get('inici') or '9') <= limit):
+        if not (c.get('ranquings') or c.get('fcn')) or not (avui <= (c.get('fi') or c.get('inici') or '') and (c.get('inici') or '9') <= limit):
             continue
         dest = os.path.join(DADES, c['id'], 'ranquing.json')
         try:
@@ -126,25 +165,34 @@ def actualitza(cfg, forca=False):
                 continue
         except OSError:
             pass
-        llista = []
-        for r in c['ranquings']:
+        llista, docs = [], []
+        rq = list(c.get('ranquings') or [])
+        if c.get('fcn'):                                   # v17: es busquen sols a la FCN
+            rf, docs = ranquings_fcn(c)
+            fets = {_sa(r['t']) for r in rf}
+            rq = rf + [r for r in rq if _sa(r['t']) not in fets]
+        for r in rq:
             try:
-                req = urllib.request.Request(r['u'], headers={'User-Agent': UA})
-                with urllib.request.urlopen(req, timeout=60) as resp:
-                    d = llegeix(resp.read(), cfg['club'])
-                llista.append(dict(d, t=r.get('t', ''), u=r['u']))
+                if r['u'].startswith('http'):
+                    req = urllib.request.Request(r['u'], headers={'User-Agent': UA})
+                    with urllib.request.urlopen(req, timeout=60) as resp:
+                        d = llegeix(resp.read(), cfg['club'])
+                else:                                  # v16: PDF pujat al repositori (quan no tenim l'enllaç)
+                    d = llegeix(open(os.path.join(ROOT, r['u']), 'rb').read(), cfg['club'])
+                llista.append(dict(d, t=r.get('t', ''), u=r['u'] if r['u'].startswith('http') else ''))
                 print(f"  rànquing {r.get('t', '')}: {sum(len(s['club']) for s in d['seccions'])} del club")
             except Exception as e:
                 print('  ! rànquing', r.get('t'), type(e).__name__, e)
-        if not llista:
+        if not llista and not docs:
             continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         try:
-            abans = json.load(open(dest, encoding='utf-8')).get('ranquings')
+            ant = json.load(open(dest, encoding='utf-8'))
+            abans = (ant.get('ranquings'), ant.get('docs'))
         except Exception:
             abans = None
-        json.dump({'ranquings': llista, 'llegit': dt.datetime.now().isoformat(timespec='minutes')}, open(dest, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-        canvi = canvi or llista != abans
+        json.dump({'ranquings': llista, 'docs': docs, 'llegit': dt.datetime.now().isoformat(timespec='minutes')}, open(dest, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+        canvi = canvi or (llista, docs) != abans
     return canvi
 
 
