@@ -5,7 +5,8 @@ Llegeix els dades/<id>/ranquing.json que ja fa ranquing.py. Només avisa quan la
 el PDF no diu «Provisional» i el nom del document de la Federació tampoc.
 - Classificat/da → avís al nedador i als seus pares («Felicitats, Diana! …»).
 - No classificat però a prop (com a molt ESPERA_MAX en espera) → avís de reserva.
-- Al Jaime (ADMIN), un resum per competició.
+- Al Jaime (ADMIN), un resum per competició i, a més, un avís cada vegada que la Federació publica o canvia
+  algun document o rànquing (també els provisionals).
 Cada nedador s'avisa un sol cop per competició i estat (si passa de reserva a classificat, rep l'avís nou).
 Estat dels avisos enviats: ~/.cnn-ranquing-avisos.json (només a la torre).
 
@@ -83,7 +84,8 @@ def resum(avs):
     return ' · '.join(t)
 
 
-def envia(comp_nom, avs, prova=False):
+def envia(comp_nom, avs, prova=False, nomes_admin=None):
+    """nomes_admin = (títol, text): no avisa ningú més que els ADMIN (canvis de la Federació)."""
     c = marques._env()
     if not c.get('APPS_URL') or not c.get('TORRE_SECRET'):
         print('  avisos rànquing: falten APPS_URL / TORRE_SECRET a ~/.cnn-telegram.env')
@@ -91,6 +93,8 @@ def envia(comp_nom, avs, prova=False):
     cos = {'accio': 'ranquingTorre', 'secret': c['TORRE_SECRET'], 'prova': prova, 'comp': comp_nom,
            'avisos': [{k: a[k] for k in ('ll', 'nom', 'sexe', 'estat', 'espera', 'ordinal')} for a in avs],
            'resum': resum(avs)}
+    if nomes_admin:
+        cos.update({'avisos': [], 'nomesAdmin': True, 'titol': nomes_admin[0], 'resum': nomes_admin[1]})
     try:
         req = urllib.request.Request(c['APPS_URL'], json.dumps(cos).encode(), {'Content-Type': 'text/plain;charset=utf-8'})
         with urllib.request.urlopen(req, timeout=120) as r:
@@ -101,8 +105,38 @@ def envia(comp_nom, avs, prova=False):
     if not d.get('ok'):
         print('  ! avisos rànquing: el servidor diu', d.get('error'))
         return None
+    if nomes_admin:
+        print(f"  avís al Jaime ({comp_nom}): {nomes_admin[0]}")
+        return d
     print(f"  avisos rànquing {comp_nom}: {d.get('enviats')} enviats" + (f" · sense trobar a Temps: {', '.join(d['noTrobats'])}" if d.get('noTrobats') else ''))
     return d
+
+
+def canvis_fcn(c, ned):
+    """Firma del que hi ha publicat (documents + llista del club) i text per al Jaime."""
+    try:
+        rq = json.load(open(os.path.join(DADES, c['id'], 'ranquing.json'), encoding='utf-8'))
+    except Exception:
+        return None, None
+    docs = sorted(f"{x.get('id')}|{x.get('data', '')}" for x in rq.get('docs', []))
+    llistes = [[r.get('t'), r.get('data'), bool(r.get('provisional')),
+                [[s['sexe'], s['any'], [[x['nom'], x['pos'], x['estat']] for x in s.get('club', [])]] for s in r.get('seccions', [])]]
+               for r in rq.get('ranquings', [])]
+    firma = json.dumps([docs, llistes], ensure_ascii=False, sort_keys=True)
+    parts = []
+    for r in rq.get('ranquings', []):
+        cl, rs = [], []
+        for s in r.get('seccions', []):
+            for x in s.get('club', []):
+                if x['estat'] == 'C':
+                    cl.append(_nom_curt(x['nom']))
+                elif x['estat'] == 'N':
+                    rs.append(f"{_nom_curt(x['nom'])} ({telegram.ord_txt(x.get('espera'), s['sexe'])})")
+        t = f"{r.get('t', '')} ({'definitiu' if definitiu(r) else 'provisional'}"
+        t += f", {r['data']})" if r.get('data') else ')'
+        t += ': ' + (' · '.join(([('✅ ' + ', '.join(cl))] if cl else []) + ([('⏳ ' + ', '.join(rs))] if rs else [])) or 'cap nedador del club')
+        parts.append(t)
+    return firma, ' | '.join(parts) or 'Documents nous a la convocatòria.'
 
 
 def revisa(cfg):
@@ -119,15 +153,25 @@ def revisa(cfg):
             continue
         if ned is None:
             ned = _nedadors()
+        firma, txt = canvis_fcn(c, ned)               # al Jaime, cada canvi de la Federació (també provisional)
+        nom = c.get('nom_avis') or c.get('nom') or c['id']
+        if firma and fet.get('firma|' + c['id']) != firma:
+            if envia(nom, [], nomes_admin=('📄 ' + nom + ' · novetat de la Federació', txt)):
+                fet['firma|' + c['id']] = firma
+                _desa(fet)
         nous = [a for a in avisos_comp(c, ned) if fet.get(a['clau']) != a['estat']]
         if not nous:
             continue
-        if envia(c.get('nom_avis') or c.get('nom') or c['id'], nous):
+        if envia(nom, nous):
             for a in nous:
                 fet[a['clau']] = a['estat']
-            tmp = ESTAT + '.tmp'
-            json.dump(fet, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
-            os.replace(tmp, ESTAT)
+            _desa(fet)
+
+
+def _desa(fet):
+    tmp = ESTAT + '.tmp'
+    json.dump(fet, open(tmp, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+    os.replace(tmp, ESTAT)
 
 
 if __name__ == '__main__':
