@@ -75,7 +75,8 @@
     }
    ],
    "t": "Benjamí",
-   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801",
+   "nom_doc": "Rànquing provisional"
   },
   {
    "data": "03/12/2026",
@@ -139,7 +140,8 @@
     }
    ],
    "t": "Aleví",
-   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799"
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799",
+   "nom_doc": "Rànquing provisional"
   }
  ],
  "docs": [
@@ -172,5 +174,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-15T14:34"
+ "llegit": "2026-12-15T15:35"
 }
