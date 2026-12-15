@@ -46,30 +46,59 @@ def _estat(color):
     return 'C'                           # negre: classificat
 
 
+def _linies(pdf_bytes):
+    """Cada línia de cada pàgina: (text, color majoritari). Només fa servir pdfminer (paquet de Debian python3-pdfminer)."""
+    from pdfminer.high_level import extract_pages
+    from pdfminer.layout import LTChar, LTContainer
+
+    def chars(o):
+        if isinstance(o, LTChar):
+            yield o
+        elif isinstance(o, LTContainer):
+            for x in o:
+                yield from chars(x)
+    for pag in extract_pages(io.BytesIO(pdf_bytes)):
+        files = {}
+        for c in chars(pag):
+            files.setdefault(round(c.y0 / 3), []).append(c)
+        for k in sorted(files, reverse=True):
+            cs = sorted(files[k], key=lambda c: c.x0)
+            text, ant = '', None
+            for c in cs:
+                if ant is not None and c.x0 - ant.x1 > 2.5:
+                    text += ' '
+                text += c.get_text()
+                ant = c
+            cols = [str(getattr(c.graphicstate, 'ncolor', None)) for c in cs if c.get_text().strip()]
+            col = max(set(cols), key=cols.count) if cols else '0'
+            yield re.sub(r'\s+', ' ', text).strip(), col
+
+
+def _num(col):
+    try:
+        v = eval(col, {}, {}) if col and col != 'None' else 0
+    except Exception:
+        v = 0
+    return tuple(v) if isinstance(v, (list, tuple)) else (v,)
+
+
 def llegeix(pdf_bytes, club):
-    import pdfplumber
     seccions, actual, data, prov = [], None, '', False
-    with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        for p in pdf.pages:
-            for li in p.extract_text_lines():
-                t = li['text'].strip()
-                m = SECCIO.match(t.replace(' ', ' '))
-                if m:
-                    sx = 'F' if m[1].lower().startswith('f') else 'M'
-                    if not actual or (actual['sexe'], actual['any']) != (sx, m[2]):
-                        actual = {'sexe': sx, 'any': m[2], 'files': []}
-                        seccions.append(actual)
-                    continue
-                if re.match(r'^\d{2}/\d{2}/\d{4}$', t):
-                    data = t
-                if 'Provisional' in t:
-                    prov = True
-                f = FILA.match(t)
-                if f and actual is not None:
-                    cols = [c.get('non_stroking_color') for c in li['chars'] if c['text'].strip()]
-                    col = max(set(map(str, cols)), key=[str(c) for c in cols].count) if cols else '(0,)'
-                    actual['files'].append({'pos': int(f[1]), 'nom': f[2].strip(), 'club': f[4].strip(), 'temps': f[5],
-                                            'estat': _estat(eval(col) if col.startswith('(') else (0,))})
+    for t, col in _linies(pdf_bytes):
+        m = SECCIO.match(t.replace('\u00a0', ' ').replace('Femení2', 'Femení 2').replace('Masculí2', 'Masculí 2'))
+        if m:
+            sx = 'F' if m[1].lower().startswith('f') else 'M'
+            if not actual or (actual['sexe'], actual['any']) != (sx, m[2]):
+                actual = {'sexe': sx, 'any': m[2], 'files': []}
+                seccions.append(actual)
+            continue
+        if re.match(r'^\d{2}/\d{2}/\d{4}$', t):
+            data = t
+        if 'Provisional' in t:
+            prov = True
+        f = FILA.match(t)
+        if f and actual is not None:
+            actual['files'].append({'pos': int(f[1]), 'nom': f[2].strip(), 'club': f[4].strip(), 'temps': f[5], 'estat': _estat(_num(col))})
     out = []
     for s in seccions:
         fs = s['files']
