@@ -140,6 +140,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .rq-n{font-size:.8rem;color:#555;padding:3px 0}.rq{font-weight:700}.rq.ok{color:#1a7f37}.rq.no{color:#8a6d00}.rq.rn{color:#c0392b}
 .rq-pdf{display:inline-block;margin-top:10px;font-weight:700;color:#111}
 #rnq{margin:12px 0 0}
+.pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 </style></head><body>
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
@@ -485,6 +486,19 @@ function cardPunts(){
 }
 function vistaResum(){
   const s = SW[SEL];
+  // v16: les proves del nedador com al dia (targetes verdes), separades per dia i matí/tarda, com a dieres
+  const proves = () => {
+    const ixs = [...new Set(s.items.map(i => i.ix))].map(i => ({e: D.events[i], i}));
+    const h = e => (e.start || e.results).hour || '0:00', d = e => (e.start || e.results).date;
+    ixs.sort((a, b) => (data(d(a.e), h(a.e)) - data(d(b.e), h(b.e))) || a.i - b.i);
+    let out = '', ant = '';
+    for(const {e, i} of ixs){
+      const mati = +h(e).split(':')[0] < 14, ses = d(e) + (mati ? 'M' : 'T');
+      if(ses !== ant){ out += `<div class="ses">${esc(diaLlarg(d(e)))} · ${mati ? 'Matí' : 'Tarda'}</div>`; ant = ses; }
+      out += filaProva(e, i);
+    }
+    return out;
+  };
   if(s){
     const its = s.items, res = its.filter(i => i.kind === 'results');
     const md = [0, 0, 0, 0]; for(const i of res) if(!i.leg && X.medal.get(i.r)) md[X.medal.get(i.r) - 1]++;
@@ -492,13 +506,12 @@ function vistaResum(){
     return `<div class="card"><div class="who-h">${escut(s.club)}<div><b>${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></div></div>
       <div class="stats"><div>${its.filter(i => !i.leg && !i.e.final).length}<small>Proves</small></div><div>${its.filter(i => i.e.final).length}<small>Finals</small></div><div>${its.filter(i => i.leg).length}<small>Relleus</small></div></div>
       ${md.some(Boolean) ? `<div class="stats s4" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>` : ''}
+      ${(m => m ? `<div class="pt-f club" style="margin-top:6px"><b class="pos gran">${ordn(m.pos)}</b><span><b>${esc(m.club)}</b><small>${fmtP(m.punts)} punts · equips · de ${D.punts.equips.total} clubs</small></span></div>` : '')(D.punts?.equips?.llista.find(x => esClub(x.club)))}
       ${(r => r ? `<div class="pt-f club" style="margin-top:6px">${posMed(r.pos)}<span><b>RudolFCN ${r.sx === 'F' ? 'femení' : 'masculí'}</b><small>${esc(r.prova)} · ${esc(r.temps)}</small></span><span class="k">${r.punts} punts</span></div>` : '')(rudDe(s.name))}
       <div class="acts"><button data-fav="${esc(s.name)}" class="${fav ? 'on' : ''}">${fav ? '★ Seguint' : '☆ Seguir'}</button>
         ${its.some(i => i.kind === 'start') ? `<button data-cal="${esc(s.name)}">Al calendari</button>` : ''}
         <button data-share="${esc(s.name)}">Compartir</button><button id="avisos">Avisos</button></div></div>
-      <div class="card lst">${its.map(i => `<button data-go="${i.ix}"><span style="min-width:3.6em;font-weight:800">${i.kind === 'start' ? '~' : ''}${hhmm(i.when)}<small>${esc(diaNom(i.date).slice(0, 3))}</small></span>
-        <span><b>${esc(prova(i.e))}${i.e.final ? ' · final' : ''}${i.leg ? ' · relleu' : ''}</b><small>${i.kind === 'start' ? `${fl(i.g) ? 'Final ' + fl(i.g) : 'Sèrie ' + (sl(i.g) || '')} · carrer ${esc(i.r.lane ?? '–')}` : i.leg ? 'tram ' + esc(i.leg.leg || '–') : (i.r.status || ord(i.r.place))}</small></span>
-        <span class="k">${i.kind === 'results' ? esc(i.leg ? i.r.time : i.r.time || i.r.status || '–') : ''}${i.kind === 'results' && !i.leg ? MMPB(i.r) : ''}${i.kind === 'results' && !i.leg && X.medal.get(i.r) ? ' ' + MED(X.medal.get(i.r)) : ''}</span></button>`).join('')}</div>`;
+      ${proves()}`;
   }
   // resum del club
   const club = Object.values(SW).filter(x => x.cnn).sort((a, b) => nom(a.name).localeCompare(nom(b.name)));
