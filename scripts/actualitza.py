@@ -32,6 +32,23 @@ try:
     import telegram  # v12: avisos al canal del club
 except Exception:  # pragma: no cover
     telegram = None
+try:
+    import marques   # v13: MMP a partir de Temps › RESULTATS
+except Exception:  # pragma: no cover
+    marques = None
+
+
+def desa_resultats(c, club):
+    """ajunta + marca les MMP (si tenim les marques de Temps) + desa."""
+    res = ajunta(c, club)
+    if marques:
+        try:
+            n = len(marques.marca(res, c, club))
+            if n:
+                print(f'  {n} MMP')
+        except Exception as e:
+            print('  ! mmp', e)
+    save(os.path.join(DADES, c['id'], 'resultats.json'), res)
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DADES = os.path.join(ROOT, 'dades')
@@ -320,12 +337,24 @@ def main():
         return
     estats = {c['id']: load(os.path.join(DADES, c['id'], 'estat.json'), {}) for c in actives}
     fi, ronda = time.time() + a.minuts * 60, 0
+    nou_mmp = False
+    if marques:                                    # v13: marques de Temps (com a molt un cop per hora)
+        marques.baixa()
+        try:
+            tm = os.path.getmtime(marques.FITXER)
+            for c in actives:
+                f = os.path.join(DADES, c['id'], 'resultats.json')
+                if os.path.exists(f) and os.path.getmtime(f) < tm:
+                    desa_resultats(c, cfg['club'])
+                    nou_mmp = True
+        except OSError:
+            pass
     while True:
-        hi_ha = False
+        hi_ha, nou_mmp = nou_mmp, False
         for c in actives:
             print('·', c['id'])
             if passada(c, estats[c['id']], ronda, cfg['club']):
-                save(os.path.join(DADES, c['id'], 'resultats.json'), ajunta(c, cfg['club']))
+                desa_resultats(c, cfg['club'])
                 save(os.path.join(DADES, c['id'], 'estat.json'), estats[c['id']])
                 hi_ha = True
             if telegram and not a.comp and es_activa(c):          # v12: només en directe, mai amb --comp

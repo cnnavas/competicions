@@ -258,8 +258,22 @@ def posicions(res, comp):
     return out
 
 
-def _medalles(s, club, curt, pos):
-    out, cap = [], 0
+def difs(res, comp, club):
+    """{(num, final, nom): millora en segons} de les MMP (scripts/marques.py). Buit si encara no hi ha marques."""
+    try:
+        import marques
+        return marques.marca(res, comp, club, escriu=False)
+    except Exception as e:
+        print('  ! mmp', e)
+        return {}
+
+
+def seg(x):
+    return f"{x:.2f}".replace('.', ',')
+
+
+def _medalles(s, club, curt, pos, mmp=None):
+    out, cap, mm = [], 0, []
     for p in s['proves']:
         e = p['e']
         r = e.get('results')
@@ -272,12 +286,17 @@ def _medalles(s, club, curt, pos):
                 if not e.get('relay') and amagat(row.get('name', ''), SENSE):
                     continue
                 cap += 1
+                dif = (mmp or {}).get((e.get('num'), bool(e.get('final')), row.get('name')))
+                if dif is not None and not e.get('relay'):
+                    mm.append(f"🔥 {curt.get(row['name'], row['name'])} · {prova(e)} · {row.get('time') or ''} (−{seg(dif)} s)")
                 md = pos.get(id(row), (None, None))[1]
                 if md:
                     icona = {1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[md]
                     qui = 'Relleu' if e.get('relay') else curt.get(row['name'], row['name'])
                     cat = f" ({g['label']})" if g.get('label') and len(r.get('groups', [])) > 1 and not e.get('final') else ''
                     out.append(f"{icona} {qui} · {prova(e)}{cat} · {row.get('time') or ''}".rstrip(' ·'))
+    if mm:
+        out += ([''] if out else []) + [f"Millors marques personals ({len(mm)}):"] + mm
     return out, cap
 
 
@@ -286,6 +305,7 @@ def missatges(comp, res, club, ara=None):
     ara = ara or (dt.datetime.now(TZ) if TZ else dt.datetime.now())
     ara = ara.replace(tzinfo=None)
     SENSE[:] = _sense_anunci()
+    MMP = difs(res, comp, club)
     ss = sessions(res, club)
     tots = sorted({n for s in ss for n in s['nedadors']})
     curt = noms_curts(tots)
@@ -305,7 +325,7 @@ def missatges(comp, res, club, ara=None):
                     inici + dt.timedelta(hours=2)))
         # resum: quan totes les proves amb nedadors del club tenen resultats
         if all(p['e'].get('results') for p in s['proves'] if p['nostres']):
-            med, cap = _medalles(s, club, curt, posicions(res, comp))
+            med, cap = _medalles(s, club, curt, posicions(res, comp), MMP)
             cos = '\n'.join(med) if med else 'Bona feina, equip! 👏'
             fi = f"✅ Acabada {ses} del {nom}.\n{cos}"
             if s['darrera']:
@@ -345,7 +365,9 @@ def _dades_resum(res, club, comp):
                     qui = 'Relleu' if e.get('relay') else curt.get(row['name'], row['name'])
                     per.setdefault(qui, []).append(({1: '🥇', 2: '🥈', 3: '🥉', 4: '🍫'}[pl], prova(e), row.get('time') or '', pl))
     dies = sorted({s['data'] for s in ss})
-    return {'nedadors': len(tots), 'med': med, 'finals': finals, 'per': per, 'dies': dies}
+    mm = difs(res, comp, club)
+    mm = {k: v for k, v in mm.items() if not amagat(k[2], SENSE)}
+    return {'nedadors': len(tots), 'med': med, 'finals': finals, 'per': per, 'dies': dies, 'mmp': mm}
 
 
 def _dates_txt(dies):
@@ -370,7 +392,7 @@ def _qui(gens, n):
 
 def _per_nedador(res, club, comp):
     """Per a cada nedador del club: les seves proves amb posició i temps (la millor primer)."""
-    out, pos = {}, posicions(res, comp)
+    out, pos, mm = {}, posicions(res, comp), difs(res, comp, club)
     for e in res.get('events', []):
         r = e.get('results')
         if not r or e.get('relay'):
@@ -383,11 +405,12 @@ def _per_nedador(res, club, comp):
                 ps, medal = pos.get(id(row), (row.get('place'), None))
                 out.setdefault(row['name'], {'sx': sx, 'p': []})['p'].append(
                     {'prova': f"{e.get('distance')}m {str(e.get('style') or '').lower()}", 'final': bool(e.get('final')),
-                     'pos': ps, 'temps': row['time'], 'medal': medal, 'cat': g.get('label') or ''})
+                     'pos': ps, 'temps': row['time'], 'medal': medal, 'cat': g.get('label') or '',
+                     'mmp': mm.get((e.get('num'), bool(e.get('final')), row.get('name')))})
     for v in out.values():
         fin = {x['prova'] for x in v['p'] if x['final']}
         v['p'] = [x for x in v['p'] if x['final'] or x['prova'] not in fin]   # si ha fet la final, no cal la sèrie
-        v['p'].sort(key=lambda x: (x['medal'] or 9, not x['final'], x['pos'] or 999))
+        v['p'].sort(key=lambda x: (x['medal'] or 9, x['mmp'] is None, not x['final'], x['pos'] or 999))
     return out
 
 
@@ -415,6 +438,7 @@ def text_instagram(comp, res, club):
     if m[1]: fites.append(f"{m[1]} or{'' if m[1] == 1 else 's'}")
     if m[2]: fites.append(f"{m[2]} plata{'' if m[2] == 1 else 'tes'}")
     if m[3]: fites.append(f"{m[3]} bronze{'' if m[3] == 1 else 's'}")
+    if d['mmp']: fites.append(f"{len(d['mmp'])} MMP 🔥")
     if d['finals']: fites.append(f"{d['finals']} final{'' if d['finals'] == 1 else 's'}")
     l = [f"🏆 {nom}", f"📍 {lloc} · {_dates_txt(d['dies'])}".strip(' ·'), '',
          f"{els} {qui} han defensat el groc i negre" + (f" amb {llista(fites)}" if fites else ' amb moltes ganes') + '! 💛🖤', '']
@@ -429,13 +453,14 @@ def text_instagram(comp, res, club):
             l.append(f"{cap} {nomc}, {NUM[ors] + ' ' if ors > 1 else ''}{tit}!")
         else:
             l.append(f"{cap} {nomc}")
-        meds = [x for x in v['p'] if x['medal']]
-        for x in meds + [x for x in v['p'] if not x['medal']][:max(0, 3 - len(meds))]:
+        meds = [x for x in v['p'] if x['medal'] or x['mmp'] is not None]
+        for x in meds + [x for x in v['p'] if x not in meds][:max(0, 3 - len(meds))]:
             pr = x['prova'][0].upper() + x['prova'][1:] + (' (final)' if x['final'] and not x['medal'] else '')
+            mm = f" · 🔥 MMP (−{seg(x['mmp'])} s)" if x['mmp'] is not None else ''
             if x['medal']:
-                l.append(f"{MED[x['medal']]} {pr} · {x['temps']}")
+                l.append(f"{MED[x['medal']]} {pr} · {x['temps']}{mm}")
             else:
-                l.append(f"{ord_txt(x['pos'], v['sx'])} · {pr} · {x['temps']}".lstrip(' ·'))
+                l.append(f"{ord_txt(x['pos'], v['sx'])} · {pr} · {x['temps']}{mm}".lstrip(' ·'))
         l.append('')
     tanca = ["Gràcies famílies per l'empenta des de la grada! 📣", "Orgullosos de la feina de tot l'equip! 👏",
              "Seguim treballant, això tot just comença! 💪"][sum(map(ord, comp.get('id', ''))) % 3]
@@ -452,10 +477,9 @@ def imatge_instagram(comp, res, club, sortida):
     F = lambda m, b=True: ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans' + ('-Bold' if b else '') + '.ttf', m)
     g.rectangle([0, 0, W, 18], fill=GROC)
     try:
-        e = Image.open(os.path.join(ROOT, 'escuts', 'cnnavas.png')).convert('RGBA')
-        e.thumbnail((150, 150))
-        g.ellipse([W - 60 - 200, 60, W - 60, 260], fill='white')
-        im.paste(e, (W - 160 - e.width // 2, 160 - e.height // 2), e)
+        e = Image.open(os.path.join(ROOT, 'icones', 'logo-cap.png')).convert('RGBA')   # v13: logo daurat del club
+        e.thumbnail((190, 220))
+        im.paste(e, (W - 60 - e.width, 60), e)
     except Exception:
         pass
     def ajusta(text, mida, ample):
@@ -476,7 +500,7 @@ def imatge_instagram(comp, res, club, sortida):
     y = max(y + 90, 300)
     m = d['med']
     gens = {v['sx'] for v in _per_nedador(res, club, comp).values()}
-    xifres = [(str(d['nedadors']), {frozenset('F'): 'NEDADORES', frozenset('M'): 'NEDADORS'}.get(frozenset(gens), 'NEDADORS')), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(d['finals']), 'FINAL' if d['finals'] == 1 else 'FINALS')]
+    xifres = [(str(d['nedadors']), {frozenset('F'): 'NEDADORES', frozenset('M'): 'NEDADORS'}.get(frozenset(gens), 'NEDADORS')), (str(m[1] + m[2] + m[3]), 'MEDALLA' if m[1] + m[2] + m[3] == 1 else 'MEDALLES'), (str(len(d['mmp'])), 'MMP')]
     cw = (W - 120 - 40) // 3
     for i, (n, t) in enumerate(xifres):
         x = 60 + i * (cw + 20)
@@ -486,15 +510,29 @@ def imatge_instagram(comp, res, club, sortida):
     y += 250
     COL = {1: (255, 204, 0), 2: (200, 200, 205), 3: (205, 127, 50), 4: (140, 90, 50)}
     files = sorted(((qui, y_) for qui, ll in d['per'].items() for y_ in ll), key=lambda x: (x[1][3], x[0]))
+    # v13: les MMP que no són medalla, amb una etiqueta vermella
+    curt_ = noms_curts(sorted({n for s_ in sessions(res, club) for n in s_['nedadors']}))
+    for n, v in _per_nedador(res, club, comp).items():
+        for x in v['p']:
+            if x['mmp'] is not None and not x['medal']:
+                files.append((curt_.get(n, n), ('', x['prova'][0].upper() + x['prova'][1:], x['temps'] + f"  (−{seg(x['mmp'])} s)", 'M')))
+    medallats = {q for q, _ in files if _[3] != 'M'}
     for qui, (ic, pr, tm, pl) in files[:9]:
-        g.ellipse([60, y + 4, 112, y + 56], fill=COL[pl])
-        g.text((86, y + 30), str(pl), font=F(30), fill=NEGRE, anchor='mm')
+        if pl == 'M':
+            g.rounded_rectangle([52, y + 12, 120, y + 48], 8, fill=(220, 38, 38))
+            g.text((86, y + 30), 'MMP', font=F(22), fill='white', anchor='mm')
+        else:
+            g.ellipse([60, y + 4, 112, y + 56], fill=COL[pl])
+            g.text((86, y + 30), str(pl), font=F(30), fill=NEGRE, anchor='mm')
+            if any(k[2] and curt_.get(k[2]) == qui for k in d['mmp']) and tm and any(
+                    x['mmp'] is not None and x['temps'] == tm for n2, v2 in _per_nedador(res, club, comp).items() if curt_.get(n2) == qui for x in v2['p']):
+                tm += '  · MMP'
         g.text((135, y + 2), qui, font=F(36), fill='white')
         g.text((135, y + 44), f'{pr}  {tm}', font=F(26, False), fill=(190, 190, 190))
         y += 92
     if not files:
         g.text((60, y), 'Bona feina, equip!', font=F(60), fill='white'); y += 100
-    resta = [n for n in sorted(set(noms_curts(sorted({n for s_ in sessions(res, club) for n in s_['nedadors']})).values())) if n not in d['per']]
+    resta = [n for n in sorted(set(noms_curts(sorted({n for s_ in sessions(res, club) for n in s_['nedadors']})).values())) if n not in d['per'] and n not in {q for q, _ in files}]
     if resta and y < H - 330:
         g.text((60, y + 20), 'HAN COMPETIT', font=F(26), fill=GROC); y += 64
         for li in ajusta(' · '.join(x.replace(' ', '\u00a0') for x in resta), 34, W - 120):
