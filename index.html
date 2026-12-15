@@ -135,6 +135,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 #compsh .it.on{background:var(--y);color:#111} #compsh .it.on small{color:#333}
 #compsh .it .pt{width:10px;height:10px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 4px rgba(229,57,53,.25)}
 #compsh .it .ic{width:18px;text-align:center;flex:none}
+.mmp{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#dc2626;color:#fff;font:800 .62rem system-ui,sans-serif;letter-spacing:.04em;vertical-align:2px}
 </style></head><body>
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
@@ -178,6 +179,7 @@ const ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split(
 let I = store.get('cnn_idx') || null;                       // llista de competicions
 let C = ruta().c || store.get('cnn_comp') || null;          // competició triada
 let D = (C && store.get('cnn_res_' + C)) || null;            // dades de la competició
+const MMPB = r => r && r.mmp ? '<span class="mmp">MMP</span>' : '';   // v13: millor marca personal (només la marca, mai el temps anterior)
 let M = store.get('cnn_mmp') || {};                          // millors marques del club
 let ESC = store.get('cnn_escuts') || {};                     // escuts dels clubs (opcional)
 let FAV = store.get('cnn_fav') || [];
@@ -389,7 +391,7 @@ function filaProva(e, i){
       if(leg) return `<span class="w pp">${esc(r.name)} · ${r.status ? esc(r.status) : ord(r.place)} · el seu tram <b>${esc(leg.leg || '–')}</b></span><span class="w">Temps de l'equip <b>${esc(r.time || '–')}</b></span>`;
       const ins = X.entry.get(`${e.num}|${r.name}`)?.t, mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, pf = X.final.get(r);
       return `<span class="w pp">${esc(g.label)}${r.lane != null ? ' · carrer ' + esc(r.lane) : ''} · ${r.status ? esc(r.status) : ord(r.place)}${pf ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}</span>
-        <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}</span>`;
+        <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${MMPB(r)}${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}</span>`;
     }).join('') + '</div>';
   } else if(club.length && !SEL){
     who = `<div class="who"><span class="w">${[...new Set(club)].map(n => esc(nom(n).split(' ')[0])).join(', ')}</span></div>`;
@@ -419,7 +421,7 @@ function taula(e){
         ? `${esc(r.name)}${r.members.map(m => `<span class="mem">${SEL === m.name ? '<b>' : ''}${esc(nom(m.name))}${SEL === m.name ? '</b>' : ''}${m.leg ? ' · <b>' + esc(m.leg) + '</b>' : ''}</span>`).join('')}`
         : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · <span class="abr${esClub(r.club) ? ' cnn' : ''}">${esc(abrev(r.club))}</span>${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
-        <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
+        <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
   }).join('')}</table>${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
@@ -488,7 +490,7 @@ function vistaResum(){
         <button data-share="${esc(s.name)}">Compartir</button><button id="avisos">Avisos</button></div></div>
       <div class="card lst">${its.map(i => `<button data-go="${i.ix}"><span style="min-width:3.6em;font-weight:800">${i.kind === 'start' ? '~' : ''}${hhmm(i.when)}<small>${esc(diaNom(i.date).slice(0, 3))}</small></span>
         <span><b>${esc(prova(i.e))}${i.e.final ? ' · final' : ''}${i.leg ? ' · relleu' : ''}</b><small>${i.kind === 'start' ? `${fl(i.g) ? 'Final ' + fl(i.g) : 'Sèrie ' + (sl(i.g) || '')} · carrer ${esc(i.r.lane ?? '–')}` : i.leg ? 'tram ' + esc(i.leg.leg || '–') : (i.r.status || ord(i.r.place))}</small></span>
-        <span class="k">${i.kind === 'results' ? esc(i.leg ? i.r.time : i.r.time || i.r.status || '–') : ''}${i.kind === 'results' && !i.leg && X.medal.get(i.r) ? ' ' + MED(X.medal.get(i.r)) : ''}</span></button>`).join('')}</div>`;
+        <span class="k">${i.kind === 'results' ? esc(i.leg ? i.r.time : i.r.time || i.r.status || '–') : ''}${i.kind === 'results' && !i.leg ? MMPB(i.r) : ''}${i.kind === 'results' && !i.leg && X.medal.get(i.r) ? ' ' + MED(X.medal.get(i.r)) : ''}</span></button>`).join('')}</div>`;
   }
   // resum del club
   const club = Object.values(SW).filter(x => x.cnn).sort((a, b) => nom(a.name).localeCompare(nom(b.name)));
