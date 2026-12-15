@@ -238,9 +238,13 @@ const sl = g => (g.label.match(/(\d+)\s+de\s+(\d+)/) || g.label.match(/(\d+)/) |
 const fl = g => (g.label.match(/Final\s+([A-D])/i) || [])[1];
 const ord = n => n === 1 ? '1r' : n === 2 ? '2n' : n === 3 ? '3r' : n === 4 ? '4t' : n + 'è';
 // escut del club: imatge si n'hi ha (dades/escuts.json), si no un cercle amb les inicials
+// v15: nom net del club (igual que scripts/escuts.py): sense sigles i amb les paraules ordenades
+const GEN = new Set('c n cn ce cen cd cp ue ae ge se an club natacio natacion nat natat esportiu esportiva deportivo deportiva centre centro de del la el l d s a i y aquatic aquatico aquatica ass esp fed unio union grup gr nau esports deportes societat sociedad agrupacio agrupacion asociacion associacio'.split(' '));
+const nucli = c => (norm(String(c || '')).replace(/\s+\d+$/, '').match(/[a-z0-9]+/g) || []).filter(w => !GEN.has(w) && w.length > 1).sort().join('');
 function escut(club){
   const k = norm(club).replace(/[^a-z0-9]/g, '');
-  if(ESC[k]) return `<span class="esc im"><img src="${esc(ESC[k])}" alt="" loading="lazy"></span>`;
+  const src = ESC[k] || (ESC._nucli || {})[nucli(club)];   // només si la Federació té l'escut del club; si no, res
+  if(src) return `<span class="esc im"><img src="${esc(src)}" alt="" loading="lazy"></span>`;
   return '';
 }
 // abreviatura llegible del club: «C.N. Sant Adria» → SANT ADRIÀ, «Club Deportivo Sek Catalunya» → SEK CATALUNYA
