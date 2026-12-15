@@ -140,6 +140,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .rq-n{font-size:.8rem;color:#555;padding:3px 0}.rq{font-weight:700}.rq.ok{color:#1a7f37}.rq.no{color:#8a6d00}.rq.rn{color:#c0392b}
 .rq-pdf{display:inline-block;margin-top:10px;font-weight:700;color:#111}
 #rnq{margin:12px 0 0}
+.rq-doc{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid #e4e4df;color:#111;text-decoration:none}.rq-doc small{color:#666}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 </style></head><body>
 <header><div class="in">
@@ -645,7 +646,8 @@ async function pintaRanquing(id){
       <div class="rq-n">Entren <b>${s.classificats}</b> · no classificats ${s.no_classificats} · renúncies ${s.renuncies}</div>
       ${s.club.length ? s.club.map(x => `<div class="pt-f club"><b class="pos">${x.pos}${s.sexe === 'F' ? 'a' : 'è'}</b><span><b>${esc(nomP(x.nom))}</b><small>${esc(x.temps)} · ${est(x, s.sexe)}</small></span></div>`).join('')
         : '<div class="rq-n">Cap nedador del club.</div>'}</div>`).join('')}
-    <a class="rq-pdf" href="${esc(q.u)}" target="_blank" rel="noopener">📄 Veure el PDF de la Federació</a></div>`).join('');
+    ${q.u ? `<a class="rq-pdf" href="${esc(q.u)}" target="_blank" rel="noopener">📄 Veure el PDF de la Federació</a>` : ''}</div>`).join('')
+    + (d.docs?.length ? `<div class="card rnqc"><h3>📄 Documents de la Federació</h3>${d.docs.map(x => `<a class="rq-doc" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.nom)}</b><small>${esc(x.cat || '')}${x.data ? ' · ' + esc(x.data.slice(0, 10).split('-').reverse().join('/')) : ''}</small></a>`).join('')}</div>` : '');
 }
 function pintaCerca(){
   const s = SW[SEL];
