@@ -1,7 +1,7 @@
 {
  "ranquings": [
   {
-   "data": "14/12/2026",
+   "data": "15/12/2026",
    "provisional": true,
    "seccions": [
     {
@@ -31,8 +31,8 @@
      "sexe": "F",
      "any": "2017",
      "classificats": 96,
-     "no_classificats": 65,
-     "renuncies": 43,
+     "no_classificats": 64,
+     "renuncies": 44,
      "club": [
       {
        "pos": 5,
@@ -42,18 +42,18 @@
        "espera": null
       },
       {
-       "pos": 87,
+       "pos": 86,
        "nom": "IRINA PAJEROLS LATRE",
        "temps": "1:48,71",
        "estat": "C",
        "espera": null
       },
       {
-       "pos": 105,
+       "pos": 104,
        "nom": "CLAUDIA GRANE RUIZ",
        "temps": "1:53,40",
        "estat": "N",
-       "espera": 9
+       "espera": 8
       }
      ]
     },
@@ -61,8 +61,8 @@
      "sexe": "M",
      "any": "2016",
      "classificats": 96,
-     "no_classificats": 92,
-     "renuncies": 33,
+     "no_classificats": 91,
+     "renuncies": 34,
      "club": []
     },
     {
@@ -155,7 +155,7 @@
   {
    "id": "22801",
    "nom": "Rànquing provisional",
-   "data": "2026-12-14 10:32:04",
+   "data": "2026-12-15 16:12:33",
    "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801",
    "cat": "Benjamí"
   },
@@ -174,5 +174,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-15T15:35"
+ "llegit": "2026-12-15T16:36"
 }
