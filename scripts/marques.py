@@ -149,10 +149,12 @@ def marca(res, comp, club, escriu=True, dades=None):
     if '/' in ini:
         ini = dt.datetime.strptime(ini, '%d/%m/%Y').date().isoformat()
     pisc = piscina_comp(comp, res)
+    crono = 'M' if str(comp.get('crono', '')).upper().startswith('M') else ''   # per defecte, crono electrònic
     millor = {}
     for m in d['marques']:
         k = clau_temps(m.get('prova'))
-        if not k or piscina(m.get('pisc')) != pisc or not m.get('data') or m['data'] >= ini:
+        # només es compara amb marques de la mateixa piscina i el mateix tipus de crono (electrònic / manual)
+        if not k or piscina(m.get('pisc')) != pisc or (m.get('crono') or '') != crono or not m.get('data') or m['data'] >= ini:
             continue
         kk = (m['ll'], k)
         if m.get('s') and (kk not in millor or m['s'] < millor[kk]):
@@ -199,7 +201,7 @@ if __name__ == '__main__':
         comp = next((c for c in cfg['competicions'] if c['id'] == a[1]), {'id': a[1]})
         res = json.load(open(os.path.join(ROOT, 'dades', a[1], 'resultats.json'), encoding='utf-8'))
         m = marca(res, comp, cfg['club'], escriu=False)
-        print(f"Piscina {piscina_comp(comp, res)} · {len(m)} MMP")
+        print(f"Piscina {piscina_comp(comp, res)} · crono {'manual' if str(comp.get('crono','')).upper().startswith('M') else 'electrònic'} · {len(m)} MMP")
         for (num, fin, nom), dif in sorted(m.items(), key=lambda x: x[0][2]):
             print(f"  {nom} · prova {num}{' final' if fin else ''} · −{dif:.2f} s")
     else:
