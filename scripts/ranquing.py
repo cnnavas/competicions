@@ -179,7 +179,7 @@ def actualitza(cfg, forca=False):
                         d = llegeix(resp.read(), cfg['club'])
                 else:                                  # v16: PDF pujat al repositori (quan no tenim l'enllaç)
                     d = llegeix(open(os.path.join(ROOT, r['u']), 'rb').read(), cfg['club'])
-                llista.append(dict(d, t=r.get('t', ''), u=r['u'] if r['u'].startswith('http') else ''))
+                llista.append(dict(d, t=r.get('t', ''), u=r['u'] if r['u'].startswith('http') else '', nom_doc=r.get('nom_doc', '')))
                 print(f"  rànquing {r.get('t', '')}: {sum(len(s['club']) for s in d['seccions'])} del club")
             except Exception as e:
                 print('  ! rànquing', r.get('t'), type(e).__name__, e)

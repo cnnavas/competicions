@@ -336,6 +336,11 @@ def main():
             push()
     except Exception as e:
         print('  ! rànquing', e)
+    try:                                           # v18: avisos a la App CNN amb els rànquings definitius
+        import avisos_ranquing
+        avisos_ranquing.revisa(cfg)
+    except Exception as e:
+        print('  ! avisos rànquing', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:
