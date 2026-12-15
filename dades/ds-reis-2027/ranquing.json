@@ -1,70 +1,6 @@
 {
  "ranquings": [
   {
-   "data": "03/12/2026",
-   "provisional": true,
-   "seccions": [
-    {
-     "sexe": "F",
-     "any": "2014",
-     "classificats": 80,
-     "no_classificats": 110,
-     "renuncies": 9,
-     "club": [
-      {
-       "pos": 150,
-       "nom": "JULIA COMERMA GALIANO",
-       "temps": "3:27,63",
-       "estat": "N",
-       "espera": 70
-      }
-     ]
-    },
-    {
-     "sexe": "F",
-     "any": "2015",
-     "classificats": 80,
-     "no_classificats": 119,
-     "renuncies": 21,
-     "club": [
-      {
-       "pos": 89,
-       "nom": "DANNA SEGURA BLAYA",
-       "temps": "3:21,61",
-       "estat": "N",
-       "espera": 9
-      }
-     ]
-    },
-    {
-     "sexe": "M",
-     "any": "2014",
-     "classificats": 80,
-     "no_classificats": 100,
-     "renuncies": 11,
-     "club": [
-      {
-       "pos": 20,
-       "nom": "ARITZ DEL CORRAL LARA",
-       "temps": "2:45,55",
-       "estat": "C",
-       "espera": null
-      }
-     ]
-    },
-    {
-     "sexe": "M",
-     "any": "2015",
-     "classificats": 80,
-     "no_classificats": 113,
-     "renuncies": 11,
-     "club": []
-    }
-   ],
-   "t": "Aleví",
-   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799"
-  },
-  {
    "data": "14/12/2026",
    "provisional": true,
    "seccions": [
@@ -140,9 +76,87 @@
    ],
    "t": "Benjamí",
    "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+  },
+  {
+   "data": "03/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 110,
+     "renuncies": 9,
+     "club": [
+      {
+       "pos": 150,
+       "nom": "JULIA COMERMA GALIANO",
+       "temps": "3:27,63",
+       "estat": "N",
+       "espera": 70
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 119,
+     "renuncies": 21,
+     "club": [
+      {
+       "pos": 89,
+       "nom": "DANNA SEGURA BLAYA",
+       "temps": "3:21,61",
+       "estat": "N",
+       "espera": 9
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 100,
+     "renuncies": 11,
+     "club": [
+      {
+       "pos": 20,
+       "nom": "ARITZ DEL CORRAL LARA",
+       "temps": "2:45,55",
+       "estat": "C",
+       "espera": null
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 113,
+     "renuncies": 11,
+     "club": []
+    }
+   ],
+   "t": "Aleví",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799"
   }
  ],
  "docs": [
+  {
+   "id": "22800",
+   "nom": "Normativa 12. DS Nedador Complet Reis Benjamí",
+   "data": "2026-10-27 11:01:51",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22800",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "22801",
+   "nom": "Rànquing provisional",
+   "data": "2026-12-14 10:32:04",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801",
+   "cat": "Benjamí"
+  },
   {
    "id": "22798",
    "nom": "Normativa 11. DS Nedador Complet Reis Aleví",
@@ -158,5 +172,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-15T12:25"
+ "llegit": "2026-12-15T12:32"
 }
