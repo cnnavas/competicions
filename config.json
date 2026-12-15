@@ -41,11 +41,17 @@
       "inici": "2027-01-03",
       "url_base": "https://competicions.natacio.cat/2027/DS2027/",
       "activa": "auto",
-      "fi": "2027-01-03",
-      "nota": "Rànquing benjamí provisional (14/12/2026)",
+      "fi": "2027-01-04",
+      "nota": "Rànquings provisionals de la Federació",
       "enllacos": [
         {
           "t": "Rànquing benjamí (provisional)",
+          "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+        }
+      ],
+      "ranquings": [
+        {
+          "t": "Benjamí",
           "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
         }
       ]

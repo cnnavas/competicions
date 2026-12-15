@@ -136,6 +136,10 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 #compsh .it .pt{width:10px;height:10px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 4px rgba(229,57,53,.25)}
 #compsh .it .ic{width:18px;text-align:center;flex:none}
 .mmp{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#dc2626;color:#fff;font:800 .62rem system-ui,sans-serif;letter-spacing:.04em;vertical-align:2px}
+.rnqc h3{margin:0;font-size:1rem}.rnqc .dt{color:#777;font-size:.75rem}.rnqc .prov{background:#fff3cd;color:#7a5600;border-radius:6px;padding:1px 6px;font-size:.7rem;vertical-align:2px}
+.rq-n{font-size:.8rem;color:#555;padding:3px 0}.rq{font-weight:700}.rq.ok{color:#1a7f37}.rq.no{color:#8a6d00}.rq.rn{color:#c0392b}
+.rq-pdf{display:inline-block;margin-top:10px;font-weight:700;color:#111}
+#rnq{margin:12px 0 0}
 </style></head><body>
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
@@ -606,8 +610,25 @@ function pintaPendent(){
   document.getElementById('title').textContent = c.nom || 'Competició';
   document.getElementById('sub').textContent = [c.lloc, datesC(c)].filter(Boolean).join(' · ');
   document.getElementById('lnk').innerHTML = linkHtml(c.enllacos || []);
-  out.innerHTML = `${c.nota ? `<p class="nota">⚠️ ${esc(c.nota)}</p>` : ''}<p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>`;
+  out.innerHTML = `${c.nota ? `<p class="nota">⚠️ ${esc(c.nota)}</p>` : ''}<div id="rnq"></div><p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>`;
   pintaSelector();
+  pintaRanquing(c.id);
+}
+// v14: rànquing d'accés (DS de Reis…): posició de cada nedador del club, quants entren i renúncies
+async function pintaRanquing(id){
+  let d; try{ const r = await fetch(`dades/${encodeURIComponent(id)}/ranquing.json`, {cache:'no-cache'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
+  const el = document.getElementById('rnq'); if(!el || C !== id) return;
+  const nomP = n => n.toLowerCase().replace(/(^|[\s'-])\S/g, x => x.toUpperCase());
+  const est = (x, sx) => x.estat === 'C' ? `<span class="rq ok">✅ Classificad${sx === 'F' ? 'a' : 'o'}</span>`
+    : x.estat === 'R' ? '<span class="rq rn">Renúncia</span>'
+    : `<span class="rq no">⏳ No classificad${sx === 'F' ? 'a' : 'o'}${x.espera ? ` · ${x.espera}${sx === 'F' ? 'a' : 'è'} en espera` : ''}</span>`;
+  el.innerHTML = d.ranquings.map(q => `<div class="card rnqc"><h3>🏁 Rànquing ${esc(q.t.toLowerCase())}${q.provisional ? ' <span class="prov">Provisional</span>' : ''}</h3>
+    <small class="dt">${q.data ? 'Actualitzat per la Federació el ' + esc(q.data) : ''}</small>
+    ${q.seccions.map(s => `<div class="pt-b"><h4>${s.sexe === 'F' ? 'Femení' : 'Masculí'} ${esc(s.any)}</h4>
+      <div class="rq-n">Entren <b>${s.classificats}</b> · no classificats ${s.no_classificats} · renúncies ${s.renuncies}</div>
+      ${s.club.length ? s.club.map(x => `<div class="pt-f club"><b class="pos">${x.pos}${s.sexe === 'F' ? 'a' : 'è'}</b><span><b>${esc(nomP(x.nom))}</b><small>${esc(x.temps)} · ${est(x, s.sexe)}</small></span></div>`).join('')
+        : '<div class="rq-n">Cap nedador del club.</div>'}</div>`).join('')}
+    <a class="rq-pdf" href="${esc(q.u)}" target="_blank" rel="noopener">📄 Veure el PDF de la Federació</a></div>`).join('');
 }
 function pintaCerca(){
   const s = SW[SEL];
