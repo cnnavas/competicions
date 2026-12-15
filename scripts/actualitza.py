@@ -330,6 +330,12 @@ def main():
     if a.comp and not actives:
         print('No trobo', a.comp, 'a config.json')
     index(cfg)
+    try:                                           # v14: rànquings d'accés en PDF (DS de Reis…)
+        import ranquing
+        if ranquing.actualitza(cfg) and not a.comp and not actives and a.push:
+            push()
+    except Exception as e:
+        print('  ! rànquing', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:
