@@ -101,6 +101,11 @@ def llista_clubs(prova=False):
         return clubs
     clubs = f500
     sec['rows'] = '500'
+    try:                                  # la resposta porta els camps nous (p. ex. un «data» diferent)
+        cont = json.loads(r).get('content', '')
+        sec.update(dict(re.findall(r'<input type="hidden" name="(type|id|rows|data)" value="([^"]*)"', cont.split('ml-secondary-inputs', 1)[-1][:3000])))
+    except Exception:
+        pass
     for n in range(2, 6):
         try:
             r = w.get(BASE + 'ajax/table-page?' + urllib.parse.urlencode(dict(sec, input=str(n), actual=str(n - 1))), ajax=True, referer=BASE + 'clubs').decode('utf-8', 'replace')
