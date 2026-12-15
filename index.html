@@ -6,6 +6,8 @@
 <meta property="og:title" content="CN Navàs · Resultats en directe">
 <meta property="og:description" content="Horaris, sèries, carrers i resultats de la competició, en directe">
 <link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icones/favicon.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
 <style>
 /* Tot el disseny és aquí dins: zero fitxers extra, zero llibreries → la pàgina pinta al primer instant */
 :root{--k:#111;--y:#FFD400;--bg:#f2f2ef;--card:#fff;--ink:#1d1d1d;--mut:#6b6b6b;--line:#e4e4df;
@@ -21,7 +23,7 @@ h1{margin:0;font-size:.98rem;line-height:1.2;text-transform:uppercase}
 .upd{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--y);margin-top:4px}
 .upd i{width:7px;height:7px;border-radius:50%;background:var(--y)} .upd.old i{background:#888} .upd.live i{animation:pul 1.6s infinite}
 @keyframes pul{50%{opacity:.25}} @media (prefers-reduced-motion:reduce){*{animation:none!important}}
-#comp{width:100%;margin-top:8px;font:600 .8rem system-ui,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid #555;background:var(--k);color:#fff}
+#comp{display:none!important;width:100%;margin-top:8px;font:600 .8rem system-ui,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid #555;background:var(--k);color:#fff}
 .cerca{position:relative;margin-top:12px}
 #q{width:100%;font:inherit;font-size:1.05rem;padding:13px 44px 13px 14px;border:0;border-radius:12px;background:#fff;color:var(--ink)}
 #q:focus{outline:3px solid var(--y)} #q.sel{background:var(--sel);font-weight:700}
@@ -117,17 +119,36 @@ dialog button{font:700 .95rem system-ui,sans-serif;padding:10px 16px;border-radi
 footer{color:var(--mut);font-size:.85rem;padding:10px 14px 40px}
 footer details{background:#fff;border-radius:12px;padding:12px 14px} footer summary{font-weight:700;color:var(--ink);cursor:pointer}
 footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
+#logo{float:right;width:52px;height:auto;margin:-2px 0 6px 12px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+#compb{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;padding:9px 12px;border-radius:12px;border:1.5px solid var(--y);background:#1c1c1c;color:#fff;font:700 .85rem system-ui,sans-serif;text-align:left;min-height:44px;clear:both}
+#compb span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #compb b{color:var(--y);font-size:1rem}
+#compb[hidden]{display:none}
+#compsh{position:fixed;inset:0;z-index:60} #compsh[hidden]{display:none}
+#compsh .fons{position:absolute;inset:0;background:rgba(0,0,0,.6)}
+#compsh .pan{position:absolute;left:0;right:0;bottom:0;max-height:82vh;overflow:auto;background:#111;color:#fff;border-radius:22px 22px 0 0;border-top:4px solid var(--y);padding:8px 14px calc(18px + env(safe-area-inset-bottom));animation:puja .22s ease-out}
+@keyframes puja{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+#compsh .tir{width:44px;height:5px;border-radius:3px;background:#555;margin:4px auto 10px}
+#compsh h2{margin:0 0 6px;font:800 1.05rem system-ui,sans-serif;color:var(--y)}
+#compsh h3{margin:14px 0 6px;font:800 .7rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#9a9a9a}
+#compsh .it{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;margin:4px 0;border:0;border-radius:12px;background:#1f1f1f;color:#fff;text-align:left;font:600 .9rem system-ui,sans-serif}
+#compsh .it small{display:block;color:#a8a8a8;font-weight:500;font-size:.75rem;margin-top:2px}
+#compsh .it.on{background:var(--y);color:#111} #compsh .it.on small{color:#333}
+#compsh .it .pt{width:10px;height:10px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 4px rgba(229,57,53,.25)}
+#compsh .it .ic{width:18px;text-align:center;flex:none}
 </style></head><body>
 <header><div class="in">
+  <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
   <h1 id="title">CN Navàs · Competicions</h1><div class="sub" id="sub"></div><div id="lnk" class="lnk"></div>
   <div class="upd old" id="upd"><i></i><span>Carregant…</span></div>
   <select id="comp" aria-label="Competició" hidden></select>
+  <button id="compb" type="button" hidden><span></span><b>▾</b></button>
   <div class="cerca"><input id="q" type="search" placeholder="Busca un nedador o nedadora…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Busca un nedador">
     <button id="qs" aria-label="Seguir" hidden>☆</button><button id="qx" aria-label="Esborrar" hidden>✕</button><div id="sug" hidden></div></div>
   <div id="favs" hidden></div>
 </div></header>
 <div class="bar"><div class="in"><div id="tabs"></div><div id="extra"></div></div></div>
 <main class="in" id="out"></main>
+<div id="compsh" hidden><div class="fons"></div><div class="pan" role="dialog" aria-label="Tria la competició"><div class="tir"></div><h2>Competicions</h2><div class="ll"></div></div></div>
 <footer class="in"><details><summary>Què vol dir…?</summary><dl>
   <dt>Colors</dt><dd>En groc, els nedadors del teu club. En verd, el nedador que has buscat.</dd>
   <dt>Hora amb «~»</dt><dd>Hora estimada de la sèrie: surt de l’horari i es corregeix sola amb el retard real.</dd>
@@ -562,7 +583,22 @@ function pintaSelector(){
   sel.innerHTML = (act.length ? `<optgroup label="En directe">${act.map(op).join('')}</optgroup>` : '')
     + (prop.length ? `<optgroup label="Properes">${prop.map(op).join('')}</optgroup>` : '')
     + (fet.length ? `<optgroup label="Ja disputades">${fet.map(op).join('')}</optgroup>` : '');
+  // v12: selector propi (fosc, com la resta del visor) en lloc del desplegable blanc del mòbil
+  const b = document.getElementById('compb'), act0 = l.find(c => c.id === C);
+  b.hidden = l.length < 2;
+  b.querySelector('span').textContent = act0 ? (act0.activa ? '● ' : '') + act0.nom : 'Tria la competició';
+  const it = c => `<button class="it${c.id === C ? ' on' : ''}" data-c="${esc(c.id)}">${c.activa ? '<i class="pt"></i>' : `<span class="ic">${c.pendent ? '🕒' : '🏊'}</span>`}<span>${esc(c.nom)}<small>${esc([c.lloc, datesC(c)].filter(Boolean).join(' · '))}</small></span></button>`;
+  document.querySelector('#compsh .ll').innerHTML = (act.length ? `<h3>En directe</h3>${act.map(it).join('')}` : '')
+    + (prop.length ? `<h3>Properes</h3>${prop.map(it).join('')}` : '') + (fet.length ? `<h3>Ja disputades</h3>${fet.map(it).join('')}` : '');
 }
+document.getElementById('compb').onclick = () => { document.getElementById('compsh').hidden = false; document.querySelector('#compsh .it.on')?.scrollIntoView({block: 'center'}); };
+document.querySelector('#compsh .fons').onclick = () => document.getElementById('compsh').hidden = true;
+document.querySelector('#compsh .ll').onclick = ev => {
+  const x = ev.target.closest('.it'); if(!x) return;
+  document.getElementById('compsh').hidden = true;
+  const sel = document.getElementById('comp'); if(sel.value === x.dataset.c) return;
+  sel.value = x.dataset.c; sel.dispatchEvent(new Event('change'));
+};
 function pintaPendent(){
   const c = compI();
   document.getElementById('title').textContent = c.nom || 'Competició';
