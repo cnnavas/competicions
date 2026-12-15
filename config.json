@@ -67,7 +67,8 @@
       "fi": "2026-12-13",
       "url_base": "https://competicions.natacio.cat/2027/CCHJ2627/",
       "activa": "auto",
-      "medalles": "per_any"
+      "medalles": "per_any",
+      "piscina": "50"
     },
     {
       "id": "open-p25-2026",
