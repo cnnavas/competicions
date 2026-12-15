@@ -1,0 +1,82 @@
+{
+ "ranquings": [
+  {
+   "data": "14/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2016",
+     "classificats": 96,
+     "no_classificats": 111,
+     "renuncies": 37,
+     "club": [
+      {
+       "pos": 123,
+       "nom": "IVET LOPEZ PEREZ",
+       "temps": "1:39,92",
+       "estat": "N",
+       "espera": 27
+      },
+      {
+       "pos": 176,
+       "nom": "JANA EL FADL BENKHAYE",
+       "temps": "1:51,81",
+       "estat": "N",
+       "espera": 80
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2017",
+     "classificats": 96,
+     "no_classificats": 65,
+     "renuncies": 43,
+     "club": [
+      {
+       "pos": 5,
+       "nom": "DIANA MARIA ISTOC",
+       "temps": "1:27,76",
+       "estat": "C",
+       "espera": null
+      },
+      {
+       "pos": 87,
+       "nom": "IRINA PAJEROLS LATRE",
+       "temps": "1:48,71",
+       "estat": "C",
+       "espera": null
+      },
+      {
+       "pos": 105,
+       "nom": "CLAUDIA GRANE RUIZ",
+       "temps": "1:53,40",
+       "estat": "N",
+       "espera": 9
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2016",
+     "classificats": 96,
+     "no_classificats": 92,
+     "renuncies": 33,
+     "club": []
+    },
+    {
+     "sexe": "M",
+     "any": "2017",
+     "classificats": 96,
+     "no_classificats": 86,
+     "renuncies": 36,
+     "club": []
+    }
+   ],
+   "t": "Benjamí",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+  }
+ ],
+ "llegit": "2026-12-15T11:34"
+}
