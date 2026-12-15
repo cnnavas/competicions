@@ -127,9 +127,55 @@ def _llicencia(nom, any_, nedadors):
     return cands[0]['ll'] if len(cands) == 1 else None
 
 
-def piscina_comp(comp, res):
+def _rang_dates(t):
+    """«4-6/12/2026», «3-4/1/2027», «28/9/2026-4/4/2027», «12-14/3/2027» → (inici, fi) ISO, o None."""
+    t = str(t or '').replace(' ', '')
+    m = re.match(r'^(\d{1,2})(?:/(\d{1,2}))?(?:/(\d{4}))?-(\d{1,2})/(\d{1,2})/(\d{4})$', t) or re.match(r'^(\d{1,2})/(\d{1,2})/(\d{4})$', t)
+    if not m:
+        return None
+    g = m.groups()
+    try:
+        if len(g) == 3:
+            d = dt.date(int(g[2]), int(g[1]), int(g[0]))
+            return d.isoformat(), d.isoformat()
+        d2 = dt.date(int(g[5]), int(g[4]), int(g[3]))
+        d1 = dt.date(int(g[2] or g[5]), int(g[1] or g[4]), int(g[0]))
+        return d1.isoformat(), d2.isoformat()
+    except ValueError:
+        return None
+
+
+PARAULES = ('infantil', 'junior', 'alevi', 'benjami', 'absolut', 'open', 'reis', 'lliga', 'hivern', 'estiu', 'invierno', 'verano', 'p25', 'p50', 'combinat', 'trials')
+
+
+def normativa(comp, dades=None):
+    """La fila de Temps › COMPETICIONS que correspon a aquesta competició (per dates i paraules del nom)."""
+    d = dades if dades is not None else _llegeix()
+    ini, fi = comp.get('inici') or '', comp.get('fi') or comp.get('inici') or ''
+    nom = set(re.findall(r'[a-z0-9]+', _sa(comp.get('nom'))))
+    millor, punts = None, 0
+    for n in d.get('competicions', []):
+        r = _rang_dates(n.get('dates'))
+        if not r or not ini or r[1] < ini or r[0] > fi:
+            continue
+        pn = set(re.findall(r'[a-z0-9]+', _sa(n.get('nom', '') + ' ' + n.get('clau', ''))))
+        p = 1 + len({w for w in PARAULES if w in nom and w in pn})
+        if 'hivern' in nom and 'invierno' in pn or 'estiu' in nom and 'verano' in pn:
+            p += 1
+        llarga = (dt.date.fromisoformat(r[1]) - dt.date.fromisoformat(r[0])).days > 6   # p. ex. una lliga de tota la temporada
+        if p == 1 and llarga:
+            continue                    # només coincideixen les dates: no és la mateixa competició
+        if p > punts:
+            millor, punts = n, p
+    return millor
+
+
+def piscina_comp(comp, res, dades=None):
     if comp.get('piscina'):
         return str(comp['piscina'])
+    n = normativa(comp, dades)
+    if n and piscina(n.get('piscina')):
+        return piscina(n['piscina'])
     p = piscina(re.sub(r'\d{4}', '', (comp.get('nom') or '') + ' ' + ((res or {}).get('meet') or {}).get('name', '')).replace('P25', ' 25 ').replace('P50', ' 50 '))
     if p:
         return p
@@ -148,17 +194,21 @@ def marca(res, comp, club, escriu=True, dades=None):
     ini = comp.get('inici') or min(((e.get('results') or {}).get('date') or '99/99/9999' for e in res.get('events', [])), default='')
     if '/' in ini:
         ini = dt.datetime.strptime(ini, '%d/%m/%Y').date().isoformat()
-    pisc = piscina_comp(comp, res)
-    crono = 'M' if str(comp.get('crono', '')).upper().startswith('M') else ''   # per defecte, crono electrònic
+    pisc = piscina_comp(comp, res, d)
+    # tot es compara en cronometratge electrònic: a les marques manuals se'ls suma el que diu Temps › REGLES (NT_01 art. 1.7)
+    reg = d.get('regles') or {}
+    suma = lambda k: float(reg.get('manual50', 0.29)) if k.startswith('50|') else float(reg.get('manual100', 0.19))
+    comp_manual = str(comp.get('crono', '')).upper().startswith('M')
     millor = {}
     for m in d['marques']:
         k = clau_temps(m.get('prova'))
-        # només es compara amb marques de la mateixa piscina i el mateix tipus de crono (electrònic / manual)
-        if not k or piscina(m.get('pisc')) != pisc or (m.get('crono') or '') != crono or not m.get('data') or m['data'] >= ini:
+        # només marques de la mateixa prova i la mateixa piscina, d'abans de la competició
+        if not k or piscina(m.get('pisc')) != pisc or not m.get('data') or m['data'] >= ini or not m.get('s'):
             continue
+        s_ = m['s'] + (suma(k) if m.get('crono') == 'M' else 0)
         kk = (m['ll'], k)
-        if m.get('s') and (kk not in millor or m['s'] < millor[kk]):
-            millor[kk] = m['s']
+        if kk not in millor or s_ < millor[kk]:
+            millor[kk] = s_
     # el millor temps de cada nedador i prova dins d'aquesta competició
     cand = {}
     for e in res.get('events', []):
@@ -178,6 +228,8 @@ def marca(res, comp, club, escriu=True, dades=None):
                 ll = _llicencia(row.get('name'), row.get('year'), ned)
                 if s is None or not ll:
                     continue
+                if comp_manual:
+                    s += suma(k)
                 kk = (ll, k)
                 if kk not in cand or s < cand[kk][0]:
                     cand[kk] = (s, e, row)
@@ -201,6 +253,8 @@ if __name__ == '__main__':
         comp = next((c for c in cfg['competicions'] if c['id'] == a[1]), {'id': a[1]})
         res = json.load(open(os.path.join(ROOT, 'dades', a[1], 'resultats.json'), encoding='utf-8'))
         m = marca(res, comp, cfg['club'], escriu=False)
+        n = normativa(comp)
+        print(f"Normativa a Temps: {n['nom'] if n else '— no trobada (es dedueix pel calendari)'}")
         print(f"Piscina {piscina_comp(comp, res)} · crono {'manual' if str(comp.get('crono','')).upper().startswith('M') else 'electrònic'} · {len(m)} MMP")
         for (num, fin, nom), dif in sorted(m.items(), key=lambda x: x[0][2]):
             print(f"  {nom} · prova {num}{' final' if fin else ''} · −{dif:.2f} s")
