@@ -77,6 +77,71 @@
    "t": "Benjamí",
    "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801",
    "nom_doc": "Rànquing provisional"
+  },
+  {
+   "data": "15/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 137,
+     "renuncies": 10,
+     "club": [
+      {
+       "pos": 118,
+       "nom": "JULIA COMERMA GALIANO",
+       "temps": "3:10,13",
+       "estat": "N",
+       "espera": 38
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 166,
+     "renuncies": 22,
+     "club": [
+      {
+       "pos": 102,
+       "nom": "DANNA SEGURA BLAYA",
+       "temps": "3:17,91",
+       "estat": "N",
+       "espera": 22
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 119,
+     "renuncies": 12,
+     "club": [
+      {
+       "pos": 31,
+       "nom": "ARITZ DEL CORRAL LARA",
+       "temps": "2:45,55",
+       "estat": "C",
+       "espera": null
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 151,
+     "renuncies": 13,
+     "club": []
+    }
+   ],
+   "t": "Aleví",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799",
+   "nom_doc": "Rànquing provisional"
   }
  ],
  "docs": [
@@ -109,5 +174,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-16T19:10"
+ "llegit": "2026-12-16T20:11"
 }
