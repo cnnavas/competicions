@@ -142,6 +142,8 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 #rnq{margin:12px 0 0}
 .rq-doc{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid #e4e4df;color:#111;text-decoration:none}.rq-doc small{color:#666}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
+.vbt{display:block;width:100%;margin:4px 0 14px;padding:13px;border:0;border-radius:12px;background:var(--k);color:var(--y);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
+#vd{padding:10px;background:#000;width:min(94vw,430px)} #vd video{display:block;width:100%;max-height:76vh;border-radius:10px;background:#000} #vd .btns{margin-top:10px}
 </style></head><body>
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
@@ -156,7 +158,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 <div class="bar"><div class="in"><div id="tabs"></div><div id="extra"></div></div></div>
 <main class="in" id="out"></main>
 <div id="compsh" hidden><div class="fons"></div><div class="pan" role="dialog" aria-label="Tria la competició"><div class="tir"></div><h2>Competicions</h2><div class="ll"></div></div></div>
-<footer class="in"><details><summary>Què vol dir…?</summary><dl>
+<footer class="in"><button id="vbt" class="vbt" type="button">▶ Mira el vídeo: tot el que pots fer amb aquesta app</button><details><summary>Què vol dir…?</summary><dl>
   <dt>Colors</dt><dd>En groc, els nedadors del teu club. En verd, el nedador que has buscat.</dd>
   <dt>Hora amb «~»</dt><dd>Hora estimada de la sèrie: surt de l’horari i es corregeix sola amb el retard real.</dd>
   <dt>PAP · Cambra de sortida</dt><dd>L’activació abans de nedar (20 min abans de la sèrie) i quan cal presentar-se a la cambra (10 min abans).</dd>
@@ -173,8 +175,15 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
   <label for="av-pro">Avís de la sèrie</label><select id="av-pro"></select>
   <div class="btns"><button value="cancel">Cancel·lar</button><button value="ok" class="pri">Desar</button></div>
 </form></dialog>
+<dialog id="vd"><video id="vv" controls playsinline preload="none" poster="promo.jpg"></video><form method="dialog"><div class="btns"><button value="ok" class="pri">Tancar</button></div></form></dialog>
 <dialog id="ring"><form method="dialog"><h3 id="rg-h"></h3><p id="rg-p"></p><div class="btns"><button value="ok" class="pri">D’acord</button></div></form></dialog>
 <script>
+// v20 · vídeo de presentació (sempre disponible al peu de la pàgina)
+document.addEventListener('DOMContentLoaded', () => {
+  const vd = document.getElementById('vd'), vv = document.getElementById('vv');
+  document.getElementById('vbt').onclick = () => { if (!vv.getAttribute('src')) vv.src = 'promo.mp4'; vd.showModal(); vv.play().catch(() => {}); };
+  vd.addEventListener('close', () => vv.pause());
+});
 {
 /* ============================================================================
    1. Estat i dades: primer el que hi ha guardat al mòbil (instantani), després la xarxa
