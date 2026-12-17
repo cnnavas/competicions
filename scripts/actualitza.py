@@ -346,6 +346,11 @@ def properes(cfg, actives_ids):
             desa_resultats(c, cfg['club'])
             fet = True
         save(cami, est)
+        if telegram:                                     # v24: missatge previ al canal (2 dies abans)
+            try:
+                telegram.revisa(c, load(os.path.join(DADES, c['id'], 'resultats.json'), {}), cfg['club'])
+            except Exception as e:
+                print('  ! telegram', e)
     return fet
 
 

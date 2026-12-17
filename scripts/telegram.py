@@ -312,6 +312,31 @@ def missatges(comp, res, club, ara=None):
     nom, lloc = res.get('meet', {}).get('name') or comp.get('nom', ''), res.get('meet', {}).get('place') or comp.get('lloc', '')
     url = VISOR + comp['id']
     out = []
+    # v24 · previa: 2 dies abans (de 18 a 22 h) o, si no ha pogut ser, l'endemà de 9 a 22 h
+    amb = [x for x in ss if x['nedadors']]
+    if amb:
+        primer = dt.datetime.fromisoformat(f"{amb[0]['data']}T{amb[0]['inici']}")
+        des_de = dt.datetime.combine(primer.date() - dt.timedelta(days=2), dt.time(18, 0))
+        fins = primer - dt.timedelta(hours=3)
+        if des_de <= ara <= fins and 9 <= ara.hour < 22:
+            falten = (primer.date() - ara.date()).days
+            DIES = ['dilluns', 'dimarts', 'dimecres', 'dijous', 'divendres', 'dissabte', 'diumenge']
+            quan = 'Avui' if falten == 0 else 'Demà' if falten == 1 else f"Aquest {DIES[primer.weekday()]}"
+            gens = set()
+            for x in amb:
+                for pv in x['proves']:
+                    if pv['nostres']:
+                        g = str(pv['e'].get('gender') or '')[:1].upper()
+                        gens |= {'F', 'M'} if g not in ('F', 'M') else {g}
+            n = len(tots)
+            qui, _ = _qui(gens or {'F', 'M'}, n)
+            dies = sorted({x['data'] for x in amb})
+            txt = (f"📣 {quan}, {nom}" + (f" ({lloc})" if lloc else '') + '!\n'
+                   f"Hi competiran {qui} del club: {llista([curt[t] for t in tots]).rstrip('.')}. 💛🖤\n"
+                   f"🕓 Primera sessió: {_dates_txt(dies[:1])} a les {amb[0]['inici']}"
+                   + (f" · fins al {_dates_txt(dies[-1:])}" if len(dies) > 1 else '') + '.\n'
+                   f"👉 Horaris, sèries i resultats en directe: {url}" + peu(club))
+            out.append(('previa', txt, des_de, fins))
     for s in ss:
         if not s['nedadors']:
             continue
