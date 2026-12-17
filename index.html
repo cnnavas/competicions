@@ -194,6 +194,7 @@ const ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split(
 let I = store.get('cnn_idx') || null;                       // llista de competicions
 let C = ruta().c || store.get('cnn_comp') || null;          // competició triada
 let D = (C && store.get('cnn_res_' + C)) || null;            // dades de la competició
+if(D && D.id && D.id !== C) D = null;                       // v21: una còpia d'una altra competició no val
 const MMPB = r => r && r.mmp ? '<span class="mmp">MMP</span>' : '';   // v13: millor marca personal (només la marca, mai el temps anterior)
 let M = store.get('cnn_mmp') || {};                          // millors marques del club
 let ESC = store.get('cnn_escuts') || {};                     // escuts dels clubs (opcional)
@@ -211,9 +212,15 @@ async function carrega(){
     if(ri.ok){ I = await ri.json(); store.set('cnn_idx', I); pintaSelector(); }
     if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions.filter(c => c.updated).sort((x, y) => y.updated.localeCompare(x.updated))[0] || I.competicions[0]).id;
     if(!C) return;
-    const r = await fetch(`dades/${encodeURIComponent(C)}/resultats.json`, {cache:'no-cache'});
-    if(!r.ok && !D) pintaPendent();
-    if(r.ok){ const d = await r.json(); if(!D || d.id !== D.id || d.updated !== D.updated){ D = d; store.set('cnn_res_' + C, d); pinta(); } }
+    const c = C;                                               // v21: si mentrestant canvien de competició, no barregem dades
+    const r = await fetch(`dades/${encodeURIComponent(c)}/resultats.json`, {cache:'no-cache'});
+    if(c !== C) return;
+    if(!r.ok){                                                 // encara no té resultats: res de còpies velles
+      if(r.status === 404){ D = null; try{ localStorage.removeItem('cnn_res_' + c); }catch(e){} }
+      if(!D) pintaPendent();
+    }
+    if(r.ok){ const d = await r.json(); if(c !== C || (d.id && d.id !== c)) return;
+      if(!D || d.id !== D.id || d.updated !== D.updated){ D = d; store.set('cnn_res_' + c, d); pinta(); } }
   }catch(e){ /* sense cobertura: seguim amb el que tenim */ }
   pintaHora();
 }
@@ -751,7 +758,7 @@ qx.onclick = () => { qi.value = ''; sug.hidden = true; if(SEL) tria(''); else qi
 sug.onclick = ev => { const b = ev.target.closest('button[data-sw]'); if(b) tria(b.dataset.sw); };
 document.addEventListener('click', ev => { if(!ev.target.closest('.cerca') && !sug.hidden){ sug.hidden = true; pintaCerca(); } });
 document.getElementById('favs').onclick = ev => { const b = ev.target.closest('button[data-sw]'); if(b) tria(b.dataset.sw === SEL ? '' : b.dataset.sw); };
-document.getElementById('comp').onchange = ev => { C = ev.target.value; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); SEL = store.get('cnn_sel_' + C) || ''; DAY = null; history.replaceState(null, '', '#' + encodeURIComponent(C)); pinta(); carrega(); };
+document.getElementById('comp').onchange = ev => { C = ev.target.value; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); if(D && D.id && D.id !== C) D = null; SEL = store.get('cnn_sel_' + C) || ''; DAY = null; history.replaceState(null, '', '#' + encodeURIComponent(C)); pinta(); carrega(); };
 document.querySelector('.bar').onclick = ev => {
   const b = ev.target.closest('button'); if(!b) return;
   if(b.dataset.d){ DAY = b.dataset.d; pinta(); }
@@ -775,7 +782,7 @@ out.onclick = ev => {
 };
 addEventListener('hashchange', () => {
   const r = ruta();
-  if(r.c && r.c !== C){ C = r.c; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); pintaSelector(); carrega(); }
+  if(r.c && r.c !== C){ C = r.c; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); if(D && D.id && D.id !== C) D = null; pintaSelector(); carrega(); }
   if(r.sw !== SEL){ SEL = r.sw; DAY = null; }
   pinta();
 });
