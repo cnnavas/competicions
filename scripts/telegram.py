@@ -130,6 +130,10 @@ def soc_jo():
     """Desa a ~/.cnn-telegram.env el xat privat de qui ha escrit l'últim missatge al bot (el Jaime)."""
     r = _api('getUpdates', {}) or {}
     xats = [u['message']['chat'] for u in r.get('result', []) if u.get('message', {}).get('chat', {}).get('type') == 'private']
+    if not xats:                                    # v25: el carrusel ja ha llegit els missatges
+        d = _load(os.path.join(CASA, '.cnn-carrusel.json'), {}).get('desconegut')
+        if d:
+            xats = [{'id': int(d['id']), 'first_name': d.get('first_name', '')}]
     if not xats:
         print('No trobo cap missatge privat. Escriu «hola» al bot des de Telegram i torna-ho a provar.')
         return
@@ -579,12 +583,11 @@ def envia_instagram(comp, res, club):
         print('  telegram: falta TELEGRAM_ADMIN (executa: python3 scripts/telegram.py --soc-jo)')
         return False
     SENSE[:] = _sense_anunci()
-    f = imatge_instagram(comp, res, club, os.path.join(CASA, '.cnn-resum-instagram.png'))
     txt, ok = text_instagram(comp, res, club), False
     for xat in [i.strip() for i in c['TELEGRAM_ADMIN'].split(',') if i.strip()]:
-        r1 = _api('sendPhoto', {'chat_id': xat, 'caption': '📸 Imatge per a Instagram (mantén premut → Desa)'}, f)
-        r2 = _api('sendMessage', {'chat_id': xat, 'text': txt})
-        ok = bool(r1 and r1.get('ok') and r2 and r2.get('ok')) or ok
+        r2 = _api('sendMessage', {'chat_id': xat, 'text': txt})          # v25b: només el text (la imatge, si cal, amb /carrusel)
+        _api('sendMessage', {'chat_id': xat, 'text': '📸 Per al carrusel: envia\'m les fotos i escriu /carrusel (l\'última imatge serà el resum).'})
+        ok = bool(r2 and r2.get('ok')) or ok
     print('  instagram → privat:', 'enviat' if ok else 'error')
     return ok
 

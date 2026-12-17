@@ -384,6 +384,12 @@ def main():
         resultats_temps.revisa(cfg)
     except Exception as e:
         print('  ! resultats → Temps', e)
+    if not a.comp:                                 # v25: fotos del Jaime al bot → carrusel d'Instagram
+        try:
+            import carrusel
+            carrusel.revisa()
+        except Exception as e:
+            print('  ! carrusel', e)
     if not a.comp:
         try:
             if properes(cfg, {c['id'] for c in actives}):
@@ -427,6 +433,12 @@ def main():
                     telegram.revisa(c, load(os.path.join(DADES, c['id'], 'resultats.json'), {}), cfg['club'])
                 except Exception as e:
                     print('  ! telegram', e)
+        if not a.comp:
+            try:
+                import carrusel
+                carrusel.revisa()
+            except Exception as e:
+                print('  ! carrusel', e)
         if not a.comp and ronda and ronda % 10 == 0:      # v19: també les properes mentre hi ha una competició en directe
             try:
                 hi_ha = properes(cfg, {c['id'] for c in actives}) or hi_ha
