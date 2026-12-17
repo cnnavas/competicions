@@ -374,6 +374,11 @@ def main():
         avisos_ranquing.revisa(cfg)
     except Exception as e:
         print('  ! avisos rànquing', e)
+    try:                                           # v23: resultats del club → Temps › RESULTATS (amb revisió)
+        import resultats_temps
+        resultats_temps.revisa(cfg)
+    except Exception as e:
+        print('  ! resultats → Temps', e)
     if not a.comp:
         try:
             if properes(cfg, {c['id'] for c in actives}):
