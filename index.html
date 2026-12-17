@@ -697,6 +697,7 @@ function triaDia(){
 let darrer = '';
 function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
+  if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
   calcula(); indexa();
   if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador

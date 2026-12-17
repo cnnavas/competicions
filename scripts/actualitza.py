@@ -42,6 +42,11 @@ except Exception:  # pragma: no cover
 def desa_resultats(c, club):
     """ajunta + marca les MMP (si tenim les marques de Temps) + desa."""
     res = ajunta(c, club)
+    cami = os.path.join(DADES, c['id'], 'resultats.json')
+    if not res.get('events'):                      # v22: sense cap llista encara → no publiquem un resultats.json buit
+        if os.path.exists(cami) and not load(cami, {}).get('events'):
+            os.remove(cami)
+        return
     if marques:
         try:
             n = len(marques.marca(res, c, club))
