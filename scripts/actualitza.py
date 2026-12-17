@@ -28,6 +28,7 @@ import unicodedata
 
 sys.path.insert(0, os.path.dirname(__file__))
 from parser import parse  # noqa: E402
+import fonts      # v19: competicions properes i carpetes noves de swimrankings
 try:
     import telegram  # v12: avisos al canal del club
 except Exception:  # pragma: no cover
@@ -318,6 +319,31 @@ def push():
         print('↑ publicat')
 
 
+def properes(cfg, actives_ids):
+    """v19: les competicions de les properes setmanes es tornen a llegir soles cada 15 min (i si swimrankings
+    canvia de carpeta, es canvia sol). Retorna True si hi ha hagut canvis."""
+    fet, html = False, {}
+    for c in cfg['competicions']:
+        if c['id'] in actives_ids or not (c.get('url_base') or c.get('pagina') or c.get('fitxers')) or not fonts.finestra(c):
+            continue
+        cami = os.path.join(DADES, c['id'], 'estat.json')
+        est = load(cami, {})
+        nova = fonts.revisa_swimrankings(c, est, html)
+        if not (nova or fonts.toca_propera(c)):
+            continue
+        print('· (propera)', c['id'])
+        try:
+            canvi = passada(c, est, 0, cfg['club'])
+        except Exception as e:
+            print('  !', c['id'], type(e).__name__, e)
+            canvi = 0
+        if canvi or nova:
+            desa_resultats(c, cfg['club'])
+            fet = True
+        save(cami, est)
+    return fet
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--minuts', type=float, default=0, help='repetir durant aquests minuts')
@@ -326,6 +352,8 @@ def main():
     a = ap.parse_args()
 
     cfg = load(os.path.join(ROOT, 'config.json'), None)
+    for c in cfg['competicions']:
+        fonts.aplica(c)
     actives = [c for c in cfg['competicions'] if (c['id'] in a.comp if a.comp else es_activa(c))]
     if a.comp and not actives:
         print('No trobo', a.comp, 'a config.json')
@@ -341,6 +369,12 @@ def main():
         avisos_ranquing.revisa(cfg)
     except Exception as e:
         print('  ! avisos rànquing', e)
+    if not a.comp:
+        try:
+            if properes(cfg, {c['id'] for c in actives}):
+                index(cfg)
+        except Exception as e:
+            print('  ! properes', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:
@@ -364,7 +398,12 @@ def main():
         hi_ha, nou_mmp = nou_mmp, False
         for c in actives:
             print('·', c['id'])
-            if passada(c, estats[c['id']], ronda, cfg['club']):
+            nova = False
+            try:
+                nova = fonts.revisa_swimrankings(c, estats[c['id']], {})
+            except Exception as e:
+                print('  ! swimrankings', e)
+            if passada(c, estats[c['id']], ronda, cfg['club']) or nova:
                 desa_resultats(c, cfg['club'])
                 save(os.path.join(DADES, c['id'], 'estat.json'), estats[c['id']])
                 hi_ha = True
@@ -373,6 +412,11 @@ def main():
                     telegram.revisa(c, load(os.path.join(DADES, c['id'], 'resultats.json'), {}), cfg['club'])
                 except Exception as e:
                     print('  ! telegram', e)
+        if not a.comp and ronda and ronda % 10 == 0:      # v19: també les properes mentre hi ha una competició en directe
+            try:
+                hi_ha = properes(cfg, {c['id'] for c in actives}) or hi_ha
+            except Exception as e:
+                print('  ! properes', e)
         if hi_ha:
             index(cfg)
             if a.push:
