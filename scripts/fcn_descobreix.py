@@ -69,8 +69,12 @@ def consulta(idc):
 
 def _data_nom(nom):
     """«… - CN Igualada (3-01-2027)» o «(5/02/2027 - 7/02/2027)» → (inici, fi)"""
-    ds = re.findall(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})', nom or '')
-    isos = [f'{a}-{int(m):02d}-{int(d):02d}' for d, m, a in ds]
+    ds = re.findall(r'(?<!\d)(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})(?!\d)', nom or '')
+    isos = []
+    for d, m, a in ds:
+        a = ('20' + a) if len(a) == 2 else a
+        if 1 <= int(m) <= 12 and 1 <= int(d) <= 31:
+            isos.append(f'{a}-{int(m):02d}-{int(d):02d}')
     return (isos[0], isos[-1]) if isos else (None, None)
 
 
@@ -96,30 +100,42 @@ def _dates(m):
     return ini, fi or ini
 
 
+NO_ES = re.compile(r'm[aà]ster|etapa|lliga|proves? (de )?nivell|anul|eliminada|copa catalunya|copa catalana clubs|special olympics|\bvs\b|waterpolo|figures|open water', re.I)
+
+
 def encaixa(nom, ini, cal):
-    """La competició del calendari (marcada fcn_vigila) que correspon a aquesta convocatòria, o None."""
+    """La competició del calendari (marcada fcn_vigila) que correspon a aquesta convocatòria, o None.
+    Cal que coincideixi el nom i, si la convocatòria porta data, que caigui dins les dates del calendari (±3 dies)."""
+    if NO_ES.search(_sa(nom)) or NO_ES.search(nom):
+        return None
     pn = _paraules(nom)
     millor = None
     for k in cal:
         if not k.get('fcn_vigila'):
             continue
-        pk = _paraules(k['nom'].split('·')[0]) | _paraules(k['nom'].split('·')[-1])
-        if not pk:
+        base = _paraules(k['nom'].split('·')[0])
+        pk = base | _paraules(k['nom'].split('·')[-1])
+        if not base:
             continue
-        comuns = len(pn & pk) / len(_paraules(k['nom'].split('·')[0]) or pk)
+        comuns = len(pn & pk) / len(base)
         if ini:
-            d = abs((dt.date.fromisoformat(ini) - dt.date.fromisoformat(k['inici'])).days)
-            if d > 10:
+            d0 = dt.date.fromisoformat(k['inici']) - dt.timedelta(days=3)
+            d1 = dt.date.fromisoformat(k.get('fi') or k['inici']) + dt.timedelta(days=3)
+            if not (d0 <= dt.date.fromisoformat(ini) <= d1):
                 continue
             ok = comuns >= 0.5
         else:
-            ok = comuns >= 0.8
+            ok = comuns >= 0.8 and len(base) >= 2          # sense data, el nom ha de ser prou clar
         if ok and (not millor or comuns > millor[0]):
             millor = (comuns, k)
     return millor[1] if millor else None
 
 
-def _avisa(text):
+ES_TROFEU = re.compile(r'trofeu|trofeo|\bct\.|campionat|copa catalana base|open|final|memorial|nedador compl', re.I)
+
+
+def _avisa(text, titol='📄 Nova competició a la FCN'):
+    """Telegram privat (admins) i notificació a la App CNN als ADMIN i TECNIC (mai als nedadors)."""
     try:
         import telegram
         env = telegram._llegeix_env()
@@ -127,6 +143,16 @@ def _avisa(text):
             telegram._api('sendMessage', {'chat_id': x, 'text': text})
     except Exception as e:
         print('  ! avís telegram', e)
+    try:
+        import marques
+        c = marques._env()
+        if c.get('APPS_URL') and c.get('TORRE_SECRET'):
+            cos = {'accio': 'ranquingTorre', 'secret': c['TORRE_SECRET'], 'nomesAdmin': True, 'rols': ['ADMIN', 'TECNIC'],
+                   'titol': titol, 'resum': text.replace('\n', ' · ')[:300], 'comp': 'fcn'}
+            req = urllib.request.Request(c['APPS_URL'], json.dumps(cos).encode(), {'Content-Type': 'text/plain;charset=utf-8'})
+            urllib.request.urlopen(req, timeout=120).read()
+    except Exception as e:
+        print('  ! avís app', e)
 
 
 def cerca(cfg, des_de=None, fins=None, forca=False):
@@ -139,7 +165,7 @@ def cerca(cfg, des_de=None, fins=None, forca=False):
         des_de = e.get('ultim', 6420) + 1 if e.get('ultim') else 6420          # el primer cop mira també enrere
         fins = ult + ENDAVANT
     desc = _load(DESC, {'convocatories': {}})
-    noves, buits = [], 0
+    noves, fora, buits = [], [], 0
     for idc in range(des_de, fins + 1):
         if str(idc) in desc['convocatories']:
             continue
@@ -162,10 +188,15 @@ def cerca(cfg, des_de=None, fins=None, forca=False):
                                            'trobada': dt.date.today().isoformat()}
         if k:
             noves.append((idc, nom, k))
+        elif ES_TROFEU.search(nom) and not NO_ES.search(nom) and (ini or '9') >= dt.date.today().isoformat() and e.get('ultim'):
+            fora.append((idc, nom, ini))
         print(f"  fcn {idc}: {nom} {ini or ''} → {k['nom'] if k else '—'}")
     e.update({'t': time.time(), 'ultim': ult})
     _save(ESTAT, e)
     _save(DESC, desc)
+    for idc, nom, ini in fora:                     # trofeus nous que no són al calendari del club: només a l'equip tècnic
+        _avisa(f"🏊 Nova competició a la FCN (no és al calendari del club): {nom}\n"
+               f"Si hi voleu anar, afegiu-la al calendari i la torre la seguirà.\nhttps://www.natacio.cat/convocation/?id={idc}")
     for idc, nom, k in noves:
         _avisa(f"📄 Nova convocatòria de la FCN: {nom}\n(n. {idc} · {k['inici']}) Ja és al visor: documents, rànquings i avisos.\n"
                f"https://www.natacio.cat/convocation/?id={idc}")
@@ -177,9 +208,11 @@ def competicions_descobertes(cfg):
     desc = _load(DESC, {'convocatories': {}})['convocatories']
     ja = {i for c in cfg.get('competicions', []) for i in c.get('fcn', [])}
     per_cal = {}
+    cal = cfg.get('calendari', [])
     for idc, x in desc.items():
-        if x.get('calendari') and int(idc) not in ja:
-            per_cal.setdefault(x['calendari'], []).append(int(idc))
+        k = encaixa(x.get('nom', ''), _data_nom(x.get('nom', ''))[0], cal)
+        if k and int(idc) not in ja:
+            per_cal.setdefault(k['nom'], []).append(int(idc))
     for k in cfg.get('calendari', []):
         ids = per_cal.get(k['nom'])
         if not ids:
