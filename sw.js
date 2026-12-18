@@ -1,6 +1,6 @@
 // Service worker: guarda la "carcassa" de l'app al mòbil perquè s'obri a l'instant,
 // fins i tot sense cobertura. Les dades (dades/*.json) sempre es demanen a la xarxa.
-const CACHE = 'cnn-comp-v6';
+const CACHE = 'cnn-comp-v7';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icones/logo-cap.png', 'icones/icon-192.png'];
 
 self.addEventListener('install', e => {
@@ -15,7 +15,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.pathname.includes('/dades/')) return;
             // dades: sempre de la xarxa (la pàgina ja en guarda còpia)
-  if (url.pathname.endsWith('.mp4')) return;               // el vídeo va directe (el mòbil el demana a trossos)
+  if (/\.(mp4|mp3)$/.test(url.pathname)) return;               // el vídeo va directe (el mòbil el demana a trossos)
   // carcassa: respon amb la còpia guardada i, mentrestant, la renova per a la propera vegada
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request);
