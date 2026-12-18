@@ -1,258 +1,319 @@
 {
-  "club": {
-    "nom": "C.N. Navàs",
-    "buscar": [
-      "Navàs",
-      "Navas"
-    ],
-    "pap_min": 20,
-    "cambra_min": 10,
-    "patrocinadors": [
-      "MST Immobiliària",
-      "Viscola",
-      "Estrella de Queralt",
-      "Ral d'Avinyó",
-      "Tall Fusta"
-    ],
-    "patrocinadors_ig": [
-      "@mstimmobiliaria",
-      "@viscolagrup",
-      "@estrelladequeralt",
-      "@raldavinyo",
-      "@tallfusta"
-    ]
-  },
-  "cada_segons": 120,
-  "competicions": [
-    {
-      "id": "trofeu-nadal-2026",
-      "nom": "VI Trofeu de Nadal Maria Riera",
-      "lloc": "Navàs",
-      "inici": "2026-12-19",
-      "fi": "2026-12-19",
-      "url_base": "https://live.swimrankings.net/12145/",
-      "activa": "auto",
-      "crono": "manual"
-    },
-    {
-      "id": "ds-reis-2027",
-      "nom": "DS Nedador Complet 2027 (Reis)",
-      "nom_avis": "DS Nedador Complet de Reis",
-      "lloc": "Igualada",
-      "inici": "2027-01-03",
-      "url_base": "https://competicions.natacio.cat/2027/DS2027/",
-      "activa": "auto",
-      "fi": "2027-01-04",
-      "nota": "Rànquings provisionals de la Federació",
-      "enllacos": [
-        {
-          "t": "Rànquing benjamí (provisional)",
-          "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
-        }
-      ],
-      "fcn": [
-        6491,
-        6490
-      ]
-    },
-    {
-      "id": "cchi-2627",
-      "nom": "Campionat Catalunya Hivern Infantil 2026/2027",
-      "lloc": "",
-      "inici": "2026-12-04",
-      "fi": "2026-12-06",
-      "url_base": "https://competicions.natacio.cat/2027/CCHI2627/",
-      "activa": "auto",
-      "medalles": "per_any"
-    },
-    {
-      "id": "cchj-2627",
-      "nom": "Campionat Catalunya Hivern Júnior 2026/2027",
-      "lloc": "CN Barcelona",
-      "inici": "2026-12-10",
-      "fi": "2026-12-13",
-      "url_base": "https://competicions.natacio.cat/2027/CCHJ2627/",
-      "activa": "auto",
-      "medalles": "per_any"
-    },
-    {
-      "id": "open-p25-2026",
-      "nom": "Cto. España Absoluto Open P25 2026",
-      "lloc": "Madrid",
-      "inici": "2026-11-12",
-      "fi": "2026-11-15",
-      "url_base": "https://campeonatos.rfen.es/26-27/OPEN_P25/",
-      "activa": false
-    }
+ "club": {
+  "nom": "C.N. Navàs",
+  "buscar": [
+   "Navàs",
+   "Navas"
   ],
-  "calendari": [
-    {
-      "inici": "2027-02-05",
-      "fi": "2027-02-07",
-      "nom": "Campionat de Catalunya d'Hivern Combinat Aleví",
-      "lloc": "CN Sabadell",
-      "piscina": 25,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-02-12",
-      "fi": "2027-02-14",
-      "nom": "Campionat d'Espanya per Comunitats Autònomes (FFAA) Infantil i Júnior",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-02-13",
-      "fi": "2027-02-14",
-      "nom": "Trofeu Alejandro López (CCT)",
-      "lloc": "CN Sant Andreu",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-03-12",
-      "fi": "2027-03-14",
-      "nom": "Campionat d'Espanya Infantil d'Hivern",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-03-19",
-      "fi": "2027-03-21",
-      "nom": "Open Internacional de Catalunya Absolut · Trofeu Ciutat de Terrassa (CCT)",
-      "lloc": "CN Terrassa",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-04-10",
-      "fi": "2027-04-11",
-      "nom": "Prova de nivell",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-04-24",
-      "fi": "2027-04-24",
-      "nom": "Trofeu Sant Jordi · Especial Relleus (CCT)",
-      "lloc": "CE Mediterrani",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-05-08",
-      "fi": "2027-05-08",
-      "nom": "Trofeu Ciutat de l'Hospitalet · Especial Velocitat (CCT)",
-      "lloc": "CN L'Hospitalet",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-05-22",
-      "fi": "2027-05-22",
-      "nom": "Copa Catalana Base Infantil",
-      "lloc": "CN Terrassa",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-05-23",
-      "fi": "2027-05-23",
-      "nom": "Copa Catalana Base Alevina",
-      "lloc": "CN Terrassa",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-06-05",
-      "fi": "2027-06-05",
-      "nom": "Trofeu Ciutat de Girona",
-      "lloc": "GEiEG",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-06-11",
-      "fi": "2027-06-13",
-      "nom": "Campionat de Catalunya d'Estiu Aleví",
-      "lloc": "CN Reus Ploms",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-06-18",
-      "fi": "2027-06-20",
-      "nom": "Final Territorial",
-      "lloc": "CN Reus Ploms",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-06-25",
-      "fi": "2027-06-27",
-      "nom": "Campionat de Catalunya d'Estiu Infantil",
-      "lloc": "Piscina Sylvia Fontana (Tarragona)",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-07-01",
-      "fi": "2027-07-04",
-      "nom": "Campionat de Catalunya d'Estiu Júnior · Trofeu Ciutat de Mataró (CCT)",
-      "lloc": "CN Mataró",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-07-08",
-      "fi": "2027-07-11",
-      "nom": "Campionat d'Espanya Aleví d'Estiu",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-07-11",
-      "fi": "2027-07-11",
-      "nom": "Final de Relleus",
-      "lloc": "CN Lleida",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    },
-    {
-      "inici": "2027-07-15",
-      "fi": "2027-07-18",
-      "nom": "Campionat d'Espanya Infantil d'Estiu",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-07-22",
-      "fi": "2027-07-25",
-      "nom": "Campionat d'Espanya Júnior d'Estiu",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
-    },
-    {
-      "inici": "2027-07-27",
-      "fi": "2027-07-29",
-      "nom": "Trofeu CN Sabadell (CCT)",
-      "lloc": "CN Sabadell",
-      "piscina": 50,
-      "nota": "Calendari provisional (pot canviar)",
-      "fcn_vigila": true
-    }
+  "pap_min": 20,
+  "cambra_min": 10,
+  "patrocinadors": [
+   "MST Immobiliària",
+   "Viscola",
+   "Estrella de Queralt",
+   "Ral d'Avinyó",
+   "Tall Fusta"
+  ],
+  "patrocinadors_ig": [
+   "@mstimmobiliaria",
+   "@viscolagrup",
+   "@estrelladequeralt",
+   "@raldavinyo",
+   "@tallfusta"
   ]
+ },
+ "cada_segons": 120,
+ "competicions": [
+  {
+   "id": "trofeu-nadal-2026",
+   "nom": "VI Trofeu de Nadal Maria Riera",
+   "lloc": "Navàs",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "url_base": "https://live.swimrankings.net/12145/",
+   "activa": "auto",
+   "crono": "manual"
+  },
+  {
+   "id": "ds-reis-2027",
+   "nom": "DS Nedador Complet 2027 (Reis)",
+   "nom_avis": "DS Nedador Complet de Reis",
+   "lloc": "Igualada",
+   "inici": "2027-01-03",
+   "url_base": "https://competicions.natacio.cat/2027/DS2027/",
+   "activa": "auto",
+   "fi": "2027-01-04",
+   "nota": "Rànquings provisionals de la Federació",
+   "enllacos": [
+    {
+     "t": "Rànquing benjamí (provisional)",
+     "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22801"
+    }
+   ],
+   "fcn": [
+    6491,
+    6490
+   ]
+  },
+  {
+   "id": "cchi-2627",
+   "nom": "Campionat Catalunya Hivern Infantil 2026/2027",
+   "lloc": "",
+   "inici": "2026-12-04",
+   "fi": "2026-12-06",
+   "url_base": "https://competicions.natacio.cat/2027/CCHI2627/",
+   "activa": "auto",
+   "medalles": "per_any"
+  },
+  {
+   "id": "cchj-2627",
+   "nom": "Campionat Catalunya Hivern Júnior 2026/2027",
+   "lloc": "CN Barcelona",
+   "inici": "2026-12-10",
+   "fi": "2026-12-13",
+   "url_base": "https://competicions.natacio.cat/2027/CCHJ2627/",
+   "activa": "auto",
+   "medalles": "per_any"
+  },
+  {
+   "id": "open-p25-2026",
+   "nom": "Cto. España Absoluto Open P25 2026",
+   "lloc": "Madrid",
+   "inici": "2026-11-12",
+   "fi": "2026-11-15",
+   "url_base": "https://campeonatos.rfen.es/26-27/OPEN_P25/",
+   "activa": false
+  }
+ ],
+ "calendari": [
+  {
+   "inici": "2027-02-05",
+   "fi": "2027-02-07",
+   "nom": "Campionat de Catalunya d'Hivern Combinat Aleví",
+   "lloc": "CN Sabadell",
+   "piscina": 25,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-02-12",
+   "fi": "2027-02-14",
+   "nom": "Campionat d'Espanya per Federacions Autonòmiques (FFAA) Infantil i Júnior",
+   "lloc": "Pontevedra · C.D. Rías do Sur",
+   "nota": "Normativa de la RFEN publicada",
+   "piscina": 50,
+   "rfen": {
+    "codi": "27-400"
+   },
+   "fitxa": {
+    "normativa": "https://cdn.rfen.es/sectionFiles/1791190101_1026.pdf",
+    "carrers": 10,
+    "relleus": "Sí (4x100 i 4x200 lliure, 4x100 estils)",
+    "acces": "Selecció de la Federació Catalana (màx. 12 per categoria i sexe)",
+    "marques": "12/12/2025 – 24/01/2027",
+    "termini": "2027-01-27"
+   }
+  },
+  {
+   "inici": "2027-02-13",
+   "fi": "2027-02-14",
+   "nom": "Trofeu Alejandro López (CCT)",
+   "lloc": "CN Sant Andreu",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-03-12",
+   "fi": "2027-03-14",
+   "nom": "Campionat d'Espanya Infantil d'Hivern",
+   "lloc": "Cadis · C.D. Ciudad de Cádiz",
+   "nota": "Normativa de la RFEN publicada",
+   "piscina": 50,
+   "rfen": {
+    "codi": "27-401"
+   },
+   "fitxa": {
+    "normativa": "https://cdn.rfen.es/sectionFiles/1794312221_8153.pdf",
+    "carrers": 10,
+    "relleus": "No",
+    "acces": "Mínima A (P50) o B (P25), màx. 5 proves",
+    "marques": "12/01/2026 – 21/02/2027",
+    "termini": "2027-02-24"
+   }
+  },
+  {
+   "inici": "2027-03-19",
+   "fi": "2027-03-21",
+   "nom": "Open Internacional de Catalunya Absolut · Trofeu Ciutat de Terrassa (CCT)",
+   "lloc": "CN Terrassa",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-04-10",
+   "fi": "2027-04-11",
+   "nom": "Prova de nivell",
+   "lloc": "per determinar",
+   "nota": "Calendari provisional (pot canviar)"
+  },
+  {
+   "inici": "2027-04-24",
+   "fi": "2027-04-24",
+   "nom": "Trofeu Sant Jordi · Especial Relleus (CCT)",
+   "lloc": "CE Mediterrani",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-05-08",
+   "fi": "2027-05-08",
+   "nom": "Trofeu Ciutat de l'Hospitalet · Especial Velocitat (CCT)",
+   "lloc": "CN L'Hospitalet",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-05-22",
+   "fi": "2027-05-22",
+   "nom": "Copa Catalana Base Infantil",
+   "lloc": "CN Terrassa",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-05-23",
+   "fi": "2027-05-23",
+   "nom": "Copa Catalana Base Alevina",
+   "lloc": "CN Terrassa",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-06-05",
+   "fi": "2027-06-05",
+   "nom": "Trofeu Ciutat de Girona",
+   "lloc": "GEiEG",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-06-11",
+   "fi": "2027-06-13",
+   "nom": "Campionat de Catalunya d'Estiu Aleví",
+   "lloc": "CN Reus Ploms",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-06-18",
+   "fi": "2027-06-20",
+   "nom": "Final Territorial",
+   "lloc": "CN Reus Ploms",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-06-25",
+   "fi": "2027-06-27",
+   "nom": "Campionat de Catalunya d'Estiu Infantil",
+   "lloc": "Piscina Sylvia Fontana (Tarragona)",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-07-01",
+   "fi": "2027-07-04",
+   "nom": "Campionat de Catalunya d'Estiu Júnior · Trofeu Ciutat de Mataró (CCT)",
+   "lloc": "CN Mataró",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-07-08",
+   "fi": "2027-07-11",
+   "nom": "Campionat d'Espanya Aleví d'Estiu",
+   "lloc": "per determinar",
+   "nota": "Normativa de la RFEN publicada",
+   "piscina": 50,
+   "rfen": {
+    "codi": "27-406"
+   },
+   "fitxa": {
+    "normativa": "https://cdn.rfen.es/sectionFiles/1794901079_5229.pdf",
+    "annex": "https://cdn.rfen.es/sectionFiles/1794829950_2432.pdf",
+    "carrers": "8 o 10",
+    "relleus": "Sí (4x100 i 4x200 lliure, 4x100 estils, 4x100 estils mixt)",
+    "acces": "Mínima A (P50) o B (P25), o per rànquing (annex)",
+    "marques": "08/05/2026 – 20/06/2027",
+    "termini": "2027-06-23"
+   }
+  },
+  {
+   "inici": "2027-07-11",
+   "fi": "2027-07-11",
+   "nom": "Final de Relleus",
+   "lloc": "CN Lleida",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  },
+  {
+   "inici": "2027-07-15",
+   "fi": "2027-07-18",
+   "nom": "Campionat d'Espanya Infantil d'Estiu",
+   "lloc": "Sabadell · CN Sabadell (Can Llong)",
+   "nota": "Normativa de la RFEN publicada",
+   "piscina": 50,
+   "rfen": {
+    "codi": "27-407"
+   },
+   "fitxa": {
+    "normativa": "https://cdn.rfen.es/sectionFiles/1793875335_6862.pdf",
+    "carrers": 10,
+    "relleus": "Sí (4x100 i 4x200 lliure, 4x100 estils, 4x100 estils mixt)",
+    "acces": "Mínima, màx. 5 proves",
+    "marques": "15/05/2026 – 27/06/2027",
+    "termini": "2027-06-30"
+   }
+  },
+  {
+   "inici": "2027-07-22",
+   "fi": "2027-07-25",
+   "nom": "Campionat d'Espanya Júnior d'Estiu",
+   "lloc": "Sabadell · CN Sabadell (Can Llong)",
+   "nota": "Normativa de la RFEN publicada",
+   "piscina": 50,
+   "rfen": {
+    "codi": "27-476"
+   },
+   "fitxa": {
+    "normativa": "https://cdn.rfen.es/sectionFiles/1793875405_5016.pdf",
+    "carrers": 10,
+    "relleus": "Sí, també mixtos",
+    "acces": "Mínima A (P50), màx. 5 proves",
+    "marques": "22/05/2026 – 04/07/2027",
+    "termini": "2027-07-07"
+   }
+  },
+  {
+   "inici": "2027-07-27",
+   "fi": "2027-07-29",
+   "nom": "Trofeu CN Sabadell (CCT)",
+   "lloc": "CN Sabadell",
+   "piscina": 50,
+   "nota": "Calendari provisional (pot canviar)",
+   "fcn_vigila": true
+  }
+ ]
 }

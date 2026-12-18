@@ -369,6 +369,11 @@ def main():
         fcn_descobreix.competicions_descobertes(cfg)
     except Exception as e:
         print('  ! fcn descobertes', e)
+    try:                                           # v27: competicions de la RFEN trobades soles
+        import rfen_descobreix
+        rfen_descobreix.competicions_descobertes(cfg)
+    except Exception as e:
+        print('  ! rfen descobertes', e)
     actives = [c for c in cfg['competicions'] if (c['id'] in a.comp if a.comp else es_activa(c))]
     if a.comp and not actives:
         print('No trobo', a.comp, 'a config.json')
@@ -409,6 +414,13 @@ def main():
                 index(cfg)
         except Exception as e:
             print('  ! fcn descobreix', e)
+        try:                                       # v27: normatives i pàgines noves de la RFEN
+            import rfen_descobreix
+            if rfen_descobreix.revisa(cfg):
+                rfen_descobreix.competicions_descobertes(cfg)
+                index(cfg)
+        except Exception as e:
+            print('  ! rfen descobreix', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:
