@@ -364,6 +364,11 @@ def main():
     cfg = load(os.path.join(ROOT, 'config.json'), None)
     for c in cfg['competicions']:
         fonts.aplica(c)
+    try:                                           # v26: convocatòries de la FCN trobades soles
+        import fcn_descobreix
+        fcn_descobreix.competicions_descobertes(cfg)
+    except Exception as e:
+        print('  ! fcn descobertes', e)
     actives = [c for c in cfg['competicions'] if (c['id'] in a.comp if a.comp else es_activa(c))]
     if a.comp and not actives:
         print('No trobo', a.comp, 'a config.json')
@@ -396,6 +401,14 @@ def main():
                 index(cfg)
         except Exception as e:
             print('  ! properes', e)
+    if not actives and not a.comp:                 # v26: cerca de convocatòries noves (2 cops al dia, mai en directe)
+        try:
+            import fcn_descobreix
+            if fcn_descobreix.cerca(cfg):
+                fcn_descobreix.competicions_descobertes(cfg)
+                index(cfg)
+        except Exception as e:
+            print('  ! fcn descobreix', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:

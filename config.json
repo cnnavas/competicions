@@ -87,11 +87,13 @@
   ],
   "calendari": [
     {
-      "inici": "2027-01-29",
-      "fi": "2027-01-31",
-      "nom": "Campionat de Catalunya d'Hivern Aleví (combinat)",
-      "lloc": "Sabadell",
-      "nota": "Calendari provisional (pot canviar)"
+      "inici": "2027-02-05",
+      "fi": "2027-02-07",
+      "nom": "Campionat de Catalunya d'Hivern Combinat Aleví",
+      "lloc": "CN Sabadell",
+      "piscina": 25,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-02-12",
@@ -99,6 +101,15 @@
       "nom": "Campionat d'Espanya per Comunitats Autònomes (FFAA) Infantil i Júnior",
       "lloc": "per determinar",
       "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-02-13",
+      "fi": "2027-02-14",
+      "nom": "Trofeu Alejandro López (CCT)",
+      "lloc": "CN Sant Andreu",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-03-12",
@@ -110,9 +121,11 @@
     {
       "inici": "2027-03-19",
       "fi": "2027-03-21",
-      "nom": "Open Internacional de Catalunya Absolut",
+      "nom": "Open Internacional de Catalunya Absolut · Trofeu Ciutat de Terrassa (CCT)",
       "lloc": "CN Terrassa",
-      "nota": "Calendari provisional (pot canviar)"
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-04-10",
@@ -122,46 +135,85 @@
       "nota": "Calendari provisional (pot canviar)"
     },
     {
+      "inici": "2027-04-24",
+      "fi": "2027-04-24",
+      "nom": "Trofeu Sant Jordi · Especial Relleus (CCT)",
+      "lloc": "CE Mediterrani",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
+    },
+    {
+      "inici": "2027-05-08",
+      "fi": "2027-05-08",
+      "nom": "Trofeu Ciutat de l'Hospitalet · Especial Velocitat (CCT)",
+      "lloc": "CN L'Hospitalet",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
+    },
+    {
       "inici": "2027-05-22",
       "fi": "2027-05-22",
-      "nom": "Copa Base Infantil",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Copa Catalana Base Infantil",
+      "lloc": "CN Terrassa",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-05-23",
       "fi": "2027-05-23",
-      "nom": "Copa Base Alevina",
-      "lloc": "per determinar",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Copa Catalana Base Alevina",
+      "lloc": "CN Terrassa",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
+    },
+    {
+      "inici": "2027-06-05",
+      "fi": "2027-06-05",
+      "nom": "Trofeu Ciutat de Girona",
+      "lloc": "GEiEG",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-06-11",
       "fi": "2027-06-13",
-      "nom": "Campionat de Catalunya Aleví d'Estiu",
-      "lloc": "Reus",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Campionat de Catalunya d'Estiu Aleví",
+      "lloc": "CN Reus Ploms",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-06-18",
       "fi": "2027-06-20",
-      "nom": "Final Territorial Benjamina",
-      "lloc": "Reus",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Final Territorial",
+      "lloc": "CN Reus Ploms",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-06-25",
       "fi": "2027-06-27",
-      "nom": "Campionat de Catalunya Infantil d'Estiu",
-      "lloc": "Tarragona",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Campionat de Catalunya d'Estiu Infantil",
+      "lloc": "Piscina Sylvia Fontana (Tarragona)",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
-      "inici": "2027-07-02",
+      "inici": "2027-07-01",
       "fi": "2027-07-04",
-      "nom": "Campionat de Catalunya Júnior d'Estiu",
-      "lloc": "Mataró",
-      "nota": "Calendari provisional (pot canviar)"
+      "nom": "Campionat de Catalunya d'Estiu Júnior · Trofeu Ciutat de Mataró (CCT)",
+      "lloc": "CN Mataró",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-07-08",
@@ -171,11 +223,13 @@
       "nota": "Calendari provisional (pot canviar)"
     },
     {
-      "inici": "2027-07-10",
-      "fi": "2027-07-10",
-      "nom": "Final de Relleus Prebenjamina i Benjamina",
-      "lloc": "Lleida",
-      "nota": "Calendari provisional (pot canviar)"
+      "inici": "2027-07-11",
+      "fi": "2027-07-11",
+      "nom": "Final de Relleus",
+      "lloc": "CN Lleida",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     },
     {
       "inici": "2027-07-15",
@@ -190,6 +244,15 @@
       "nom": "Campionat d'Espanya Júnior d'Estiu",
       "lloc": "per determinar",
       "nota": "Calendari provisional (pot canviar)"
+    },
+    {
+      "inici": "2027-07-27",
+      "fi": "2027-07-29",
+      "nom": "Trofeu CN Sabadell (CCT)",
+      "lloc": "CN Sabadell",
+      "piscina": 50,
+      "nota": "Calendari provisional (pot canviar)",
+      "fcn_vigila": true
     }
   ]
 }
