@@ -135,6 +135,17 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 #compsh .it.on{background:var(--y);color:#111} #compsh .it.on small{color:#333}
 #compsh .it .pt{width:10px;height:10px;border-radius:50%;background:#e53935;flex:none;box-shadow:0 0 0 4px rgba(229,57,53,.25)}
 #compsh .it .ic{width:18px;text-align:center;flex:none}
+/* v31: campionats de Catalunya i d'Espanya, amb la bandera a la dreta */
+.bd{flex:none;width:44px;height:30px;border-radius:6px;box-shadow:0 0 0 1px #0003}
+.bd.cat{background:repeating-linear-gradient(180deg,#fcdd09 0 calc(100%/9),#da121a calc(100%/9) calc(200%/9))}
+.bd.esp{background:url(icones/esp.png) 0 50%/cover}
+#compsh .it .bd{margin-left:auto}
+#compsh .it.cat{background:linear-gradient(90deg,#1f1f1f 40%,#4a3c08);box-shadow:inset 3px 0 #fcdd09}
+#compsh .it.esp{background:linear-gradient(90deg,#1f1f1f 40%,#5a1419);box-shadow:inset 3px 0 #c60b1e}
+#compsh .it.on.cat,#compsh .it.on.esp{background:var(--y)}
+#compb .bd{width:30px;height:20px;margin-left:8px}
+.fx.cat{border-color:#e0b400;background:linear-gradient(90deg,#fff 55%,#fff8d6)} .fx.esp{border-color:#c60b1e;background:linear-gradient(90deg,#fff 55%,#fde8ea)}
+.fx h3{display:flex;align-items:center;gap:8px}.fx h3 .bd{margin-left:auto}
 .mmp{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#dc2626;color:#fff;font:800 .62rem system-ui,sans-serif;letter-spacing:.04em;vertical-align:2px}
 .rnqc h3{margin:0;font-size:1rem}.rnqc .dt{color:#777;font-size:.75rem}.rnqc .prov{background:#fff3cd;color:#7a5600;border-radius:6px;padding:1px 6px;font-size:.7rem;vertical-align:2px}
 .rq-n{font-size:.8rem;color:#555;padding:3px 0}.rq{font-weight:700}.rq.ok{color:#1a7f37}.rq.no{color:#8a6d00}.rq.rn{color:#c0392b}
@@ -619,6 +630,9 @@ const datesC = c => { if(!c.inici) return ''; const f = c.fi || c.inici; if(f ==
   const a = dt(isoD(c.inici)), b = dt(isoD(f)); return `del ${a.getDate()}${a.getMonth() === b.getMonth() ? '' : (/^[aeiouà]/.test(MESOS[a.getMonth()]) ? " d'" : ' de ') + MESOS[a.getMonth()]} al ${diaLlarg(isoD(f)).replace(/^\S+ /, '')}`; };
 const linkHtml = l => l.filter(x => /^https:\/\//.test(x.u)).map(x =>
   `<a href="${esc(x.u)}" target="_blank" rel="noopener">${/sportity/i.test(x.t + x.u) ? '📱' : /previs|horari|horario/i.test(x.t) ? '🕒' : '📄'} ${esc(x.t)}</a>`).join('');
+// v31: tipus de competició per al color i la bandera
+const tipusC = c => { const n = c?.nom || ''; return /campionat\s+(de\s+)?catalunya|\bct\.?\s+catalunya|cto\.?\s+catalu/i.test(n) ? 'cat' : /espanya|españa/i.test(n) ? 'esp' : ''; };
+const bandera = c => { const t = tipusC(c); return t ? `<i class="bd ${t}" title="${t === 'cat' ? 'Campionat de Catalunya' : "Campionat d'Espanya"}"></i>` : ''; };
 const avuiISO = () => new Date().toLocaleDateString('sv');
 function pintaSelector(){
   const sel = document.getElementById('comp'), l = I?.competicions || [];
@@ -632,7 +646,8 @@ function pintaSelector(){
   const b = document.getElementById('compb'), act0 = l.find(c => c.id === C);
   b.hidden = l.length < 2;
   b.querySelector('span').textContent = act0 ? (act0.activa ? '● ' : '') + act0.nom : 'Tria la competició';
-  const it = c => `<button class="it${c.id === C ? ' on' : ''}" data-c="${esc(c.id)}">${c.activa ? '<i class="pt"></i>' : `<span class="ic">${c.pendent ? '🕒' : '🏊'}</span>`}<span>${esc(c.nom)}<small>${esc([c.lloc, datesC(c)].filter(Boolean).join(' · '))}</small></span></button>`;
+  b.querySelector('.bd')?.remove(); if(act0 && tipusC(act0)) b.querySelector('span').insertAdjacentHTML('afterend', bandera(act0));
+  const it = c => `<button class="it${c.id === C ? ' on' : ''} ${tipusC(c)}" data-c="${esc(c.id)}">${c.activa ? '<i class="pt"></i>' : `<span class="ic">${c.pendent ? '🕒' : '🏊'}</span>`}<span>${esc(c.nom)}<small>${esc([c.lloc, datesC(c)].filter(Boolean).join(' · '))}</small></span>${bandera(c)}</button>`;
   document.querySelector('#compsh .ll').innerHTML = (act.length ? `<h3>En directe</h3>${act.map(it).join('')}` : '')
     + (prop.length ? `<h3>Properes</h3>${prop.map(it).join('')}` : '') + (fet.length ? `<h3>Ja disputades</h3>${fet.map(it).join('')}` : '');
 }
@@ -649,7 +664,8 @@ function fitxaHtml(c){
   const f = c.fitxa; if(!f) return '';
   const fr = (ic, t, sub, cls) => `<div class="fr${cls ? ' ' + cls : ''}"><i>${ic}</i><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
   const r = [];
-  if(f.lloc) r.push(fr('📍', `<b>${esc(f.lloc)}</b>`, datesC(c)));
+  const ll = f.lloc || c.lloc || 'Per determinar';      // v30b: el lloc sempre dins la fitxa
+  r.push(fr('📍', `<b>${esc(ll)}</b>`, datesC(c)));
   if(f.piscina || f.carrers) r.push(fr('🏊', `Piscina <b>${f.piscina ? esc(f.piscina) + ' m' : ''}</b>${f.carrers ? ` · ${esc(f.carrers)} carrers` : ''}`));
   if(f.relleus) r.push(fr('🔁', `Relleus: <b>${esc(f.relleus)}</b>`));
   if(f.acces) r.push(fr('🎯', `Accés: <b>${esc(f.acces)}</b>`));
@@ -661,10 +677,10 @@ function fitxaHtml(c){
     r.push(fr('📝', `Inscripció fins al <b>${esc(isoD(f.termini))}</b>`, d > 0 ? `Falten ${d} dies` : d === 0 ? 'Avui és l’últim dia' : 'Termini tancat', d >= 0 && d <= 7 ? 'urg' : ''));
   }
   if(f.llista_prov || f.llista_def) r.push(fr('📋', 'Llistes de participants', [f.llista_prov ? 'provisional ' + isoD(f.llista_prov) : '', f.llista_def ? 'definitiva ' + isoD(f.llista_def) : ''].filter(Boolean).join(' · ')));
-  if(r.length < 2 && !f.normativa) return '';
+  if(r.length < 3 && !f.normativa) return '';
   const lk = [f.normativa ? `<a class="fd" href="${esc(f.normativa)}" target="_blank" rel="noopener">📄 Normativa</a>` : '',
     f.annex ? `<a class="fd" href="${esc(f.annex)}" target="_blank" rel="noopener">📄 Annex d’accés</a>` : ''].join('');
-  return `<div class="card rnqc fx"><h3>ℹ️ Fitxa de la competició</h3>${r.join('')}${lk}${f.auto ? '<p class="ok">Dades extretes de la normativa per la torre. En cas de dubte, mana la normativa.</p>' : ''}</div>`;
+  return `<div class="card rnqc fx ${tipusC(c)}"><h3>ℹ️ Fitxa de la competició${bandera(c)}</h3>${r.join('')}${lk}${f.auto ? '<p class="ok">Dades extretes de la normativa per la torre. En cas de dubte, mana la normativa.</p>' : ''}</div>`;
 }
 document.getElementById('lnk').addEventListener('click', ev => {
   if(!ev.target.closest('.fxb')) return;
