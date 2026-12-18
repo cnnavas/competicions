@@ -140,6 +140,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .rq-n{font-size:.8rem;color:#555;padding:3px 0}.rq{font-weight:700}.rq.ok{color:#1a7f37}.rq.no{color:#8a6d00}.rq.rn{color:#c0392b}
 .rq-pdf{display:inline-block;margin-top:10px;font-weight:700;color:#111}
 #rnq{margin:12px 0 0}
+.fx h3{margin:0 0 4px;font-size:1rem}.fx .fr{display:flex;gap:10px;padding:8px 0;border-top:1px solid #e4e4df;font-size:.9rem;line-height:1.3}.fx .fr:first-of-type{border-top:0}.fx .fr i{font-style:normal;width:1.4em;flex:none;text-align:center}.fx .fr small{display:block;color:#666;font-size:.75rem}.fx .fr.urg b{color:#b3261e}.fx a.fd{display:inline-block;margin:8px 8px 0 0;font:600 .8rem system-ui,sans-serif;color:#111;background:#f1c332;border-radius:999px;padding:6px 12px;text-decoration:none}.fx .ok{color:#777;font-size:.72rem;margin-top:8px}.lnk button.fxb{font:600 .78rem system-ui,sans-serif;color:#111;background:#fff;border:1.5px solid #f1c332;border-radius:999px;padding:4px 10px}#fxd{padding:0;width:min(94vw,430px);border:0;border-radius:16px}#fxd .card{margin:0;box-shadow:none}#fxd .btns{padding:0 14px 14px}
 .rq-doc{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid #e4e4df;color:#111;text-decoration:none}.rq-doc small{color:#666}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 .vbt{display:block;width:100%;margin:4px 0 14px;padding:13px;border:0;border-radius:12px;background:var(--k);color:var(--y);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
@@ -176,6 +177,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
   <div class="btns"><button value="cancel">Cancel·lar</button><button value="ok" class="pri">Desar</button></div>
 </form></dialog>
 <dialog id="vd"><video id="vv" controls playsinline preload="none" poster="promo.jpg"></video><form method="dialog"><div class="btns"><button value="ok" class="pri">Tancar</button></div></form></dialog>
+<dialog id="fxd"><div id="fxc"></div><form method="dialog"><div class="btns"><button value="ok" class="pri">Tancar</button></div></form></dialog>
 <dialog id="ring"><form method="dialog"><h3 id="rg-h"></h3><p id="rg-p"></p><div class="btns"><button value="ok" class="pri">D’acord</button></div></form></dialog>
 <script>
 // v20 · vídeo de presentació (sempre disponible al peu de la pàgina)
@@ -639,12 +641,35 @@ document.querySelector('#compsh .ll').onclick = ev => {
   const sel = document.getElementById('comp'); if(sel.value === x.dataset.c) return;
   sel.value = x.dataset.c; sel.dispatchEvent(new Event('change'));
 };
+// v28: fitxa de la competició (de la normativa): piscina, carrers, relleus, accés, marques vàlides, inscripció
+function fitxaHtml(c){
+  const f = c.fitxa; if(!f) return '';
+  const fr = (ic, t, sub, cls) => `<div class="fr${cls ? ' ' + cls : ''}"><i>${ic}</i><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
+  const r = [];
+  if(f.piscina || f.carrers) r.push(fr('🏊', `Piscina <b>${f.piscina ? esc(f.piscina) + ' m' : ''}</b>${f.carrers ? ` · ${esc(f.carrers)} carrers` : ''}`));
+  if(f.relleus) r.push(fr('🔁', `Relleus: <b>${esc(f.relleus)}</b>`));
+  if(f.acces) r.push(fr('🎯', `Accés: <b>${esc(f.acces)}</b>`));
+  if(f.marques) r.push(fr('⏱️', `Marques vàlides: <b>${esc(f.marques)}</b>`));
+  if(f.termini){
+    const d = Math.round((new Date(f.termini + 'T12:00') - new Date(avuiISO() + 'T12:00')) / 864e5);
+    r.push(fr('📝', `Inscripció fins al <b>${esc(isoD(f.termini))}</b>`, d > 0 ? `Falten ${d} dies` : d === 0 ? 'Avui és l’últim dia' : 'Termini tancat', d >= 0 && d <= 7 ? 'urg' : ''));
+  }
+  if(!r.length && !f.normativa) return '';
+  const lk = [f.normativa ? `<a class="fd" href="${esc(f.normativa)}" target="_blank" rel="noopener">📄 Normativa</a>` : '',
+    f.annex ? `<a class="fd" href="${esc(f.annex)}" target="_blank" rel="noopener">📄 Annex d’accés</a>` : ''].join('');
+  return `<div class="card rnqc fx"><h3>ℹ️ Fitxa de la competició</h3>${r.join('')}${lk}${f.auto ? '<p class="ok">Dades extretes de la normativa per la torre. En cas de dubte, mana la normativa.</p>' : ''}</div>`;
+}
+document.getElementById('lnk').addEventListener('click', ev => {
+  if(!ev.target.closest('.fxb')) return;
+  document.getElementById('fxc').innerHTML = fitxaHtml(compI());
+  document.getElementById('fxd').showModal();
+});
 function pintaPendent(){
   const c = compI();
   document.getElementById('title').textContent = c.nom || 'Competició';
   document.getElementById('sub').textContent = [c.lloc, datesC(c)].filter(Boolean).join(' · ');
   document.getElementById('lnk').innerHTML = linkHtml(c.enllacos || []);
-  out.innerHTML = `${c.nota ? `<p class="nota">⚠️ ${esc(c.nota)}</p>` : ''}<div id="rnq"></div><p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>`;
+  out.innerHTML = `${c.nota ? `<p class="nota">⚠️ ${esc(c.nota)}</p>` : ''}${fitxaHtml(c)}<div id="rnq"></div><p class="empty">🕒 Els resultats en línia estaran disponibles quan la Federació els publiqui (normalment una setmana abans de la competició).</p>`;
   pintaSelector();
   pintaRanquing(c.id);
 }
@@ -711,7 +736,7 @@ function pinta(){
   const ds = dies();
   document.getElementById('sub').textContent = [D.meet.place, ds.length ? (ds.length > 1 ? `del ${dt(ds[0]).getDate()} al ${diaLlarg(ds.at(-1)).replace(/^\S+ /, '')}` : diaLlarg(ds[0])) : ''].filter(Boolean).join(' · ');
   const ci = compI(), en = [...(D.enllacos || [])]; for(const x of ci.enllacos || []) if(!en.some(y => y.u === x.u)) en.push(x);
-  document.getElementById('lnk').innerHTML = linkHtml(en) + (ci.nota ? `<span class="nt">⚠️ ${esc(ci.nota)}</span>` : '');   // v10-11: previsió horària, Sportity, provisional…
+  document.getElementById('lnk').innerHTML = (fitxaHtml(ci) ? '<button class="fxb">ℹ️ Fitxa</button>' : '') + linkHtml(en) + (ci.nota ? `<span class="nt">⚠️ ${esc(ci.nota)}</span>` : '');   // v10-11: previsió horària, Sportity, provisional…
   pintaCerca(); pintaTabs();
   out.innerHTML = DAY === 'resum' ? vistaResum() : vistaDia(DAY);
   const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }

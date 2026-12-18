@@ -279,6 +279,34 @@ def ajunta(comp, club):
     }
 
 
+def _del_calendari(cfg, c):
+    """v28: l'entrada del calendari del club que correspon a aquesta competició (dates que es toquen i, si n'hi ha
+    més d'una, la de nom més semblant), o {}."""
+    ini, fi = c.get('inici', ''), c.get('fi') or c.get('inici', '')
+    paraules = lambda t: set(re.findall(r'[a-z]{4,}', unicodedata.normalize('NFKD', t.lower()).encode('ascii', 'ignore').decode()))
+    pc, millor = paraules(c.get('nom', '')), (0, {})
+    for k in cfg.get('calendari', []):
+        if ini and k.get('inici', '9') <= fi and (k.get('fi') or k.get('inici', '')) >= ini:
+            if k.get('nom') == c.get('nom'):
+                return k
+            n = len(pc & paraules(k.get('nom', '')))
+            if n > millor[0]:
+                millor = (n, k)
+    return millor[1]
+
+
+def _fitxa(cfg, c, k=None):
+    """v28: la fitxa de la competició (piscina, carrers, relleus, accés, marques vàlides, inscripció, normativa)."""
+    k = k if k is not None else _del_calendari(cfg, c)
+    f = dict(k.get('fitxa') or {})
+    f.update(c.get('fitxa') or {})
+    f.update(load(os.path.join(DADES, c['id'], 'fitxa.json'), {}) if c.get('id') else {})   # la que treu la torre de la normativa
+    pis = c.get('piscina') or k.get('piscina') or f.get('piscina')
+    if pis:
+        f['piscina'] = pis
+    return f or None
+
+
 def index(cfg):
     """dades/competicions.json: la llista que ensenya el selector de la pàgina (la més recent primer)."""
     llista = []
@@ -289,7 +317,8 @@ def index(cfg):
                        'inici': c.get('inici', ''), 'fi': c.get('fi') or c.get('inici', ''), 'activa': es_activa(c),
                        'updated': (r or {}).get('updated'), 'proves': len((r or {}).get('events', [])),
                        'medalles': c.get('medalles'), 'nota': c.get('nota'),
-                       'enllacos': (c.get('enllacos') or []) + load(os.path.join(DADES, c['id'], 'enllacos.json'), [])})
+                       'enllacos': (c.get('enllacos') or []) + load(os.path.join(DADES, c['id'], 'enllacos.json'), []),
+                       'fitxa': _fitxa(cfg, c)})
     # v11: les competicions del calendari del club que encara no són a config.json (sense resultats en línia)
     for k in cfg.get('calendari', []):
         ini, fi = k.get('inici', ''), k.get('fi') or k.get('inici', '')
@@ -297,7 +326,7 @@ def index(cfg):
             continue
         llista.append({'id': 'cal-' + ini + '-' + re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', k.get('nom', '').lower()).encode('ascii', 'ignore').decode())[:30].strip('-'), 'nom': k.get('nom', ''),
                        'lloc': k.get('lloc', ''), 'inici': ini, 'fi': fi, 'activa': False, 'pendent': True,
-                       'nota': k.get('nota'), 'enllacos': k.get('enllacos', [])})
+                       'nota': k.get('nota'), 'enllacos': k.get('enllacos', []), 'fitxa': _fitxa(cfg, {}, k)})
     llista.sort(key=lambda c: c['inici'], reverse=True)
     save(os.path.join(DADES, 'competicions.json'), {'club': cfg['club'], 'competicions': llista})
 
