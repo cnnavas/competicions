@@ -302,8 +302,10 @@ def _fitxa(cfg, c, k=None):
     f.update(c.get('fitxa') or {})
     f.update(load(os.path.join(DADES, c['id'], 'fitxa.json'), {}) if c.get('id') else {})   # la que treu la torre de la normativa
     lloc = c.get('lloc') or k.get('lloc')
+    if lloc and f.get('installacio') and f['installacio'].lower() not in lloc.lower():
+        lloc = f"{lloc} · {f['installacio']}"
     if lloc and lloc != 'per determinar':
-        f.setdefault('lloc', lloc)
+        f['lloc'] = lloc
     elif not f.get('lloc'):
         f['lloc'] = 'Per determinar'
     pis = c.get('piscina') or k.get('piscina') or f.get('piscina')
@@ -455,6 +457,12 @@ def main():
                 index(cfg)
         except Exception as e:
             print('  ! rfen descobreix', e)
+        try:                                       # v29: fitxa de les competicions de la FCN (de la normativa)
+            import fitxa_fcn
+            if fitxa_fcn.revisa(cfg):
+                index(cfg)
+        except Exception as e:
+            print('  ! fitxa fcn', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:

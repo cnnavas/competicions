@@ -651,10 +651,13 @@ function fitxaHtml(c){
   if(f.relleus) r.push(fr('🔁', `Relleus: <b>${esc(f.relleus)}</b>`));
   if(f.acces) r.push(fr('🎯', `Accés: <b>${esc(f.acces)}</b>`));
   if(f.marques) r.push(fr('⏱️', `Marques vàlides: <b>${esc(f.marques)}</b>`));
+  const quan = iso => { const d = Math.round((new Date(iso + 'T12:00') - new Date(avuiISO() + 'T12:00')) / 864e5); return [d, d > 0 ? `Falten ${d} dies` : d === 0 ? 'Avui' : 'Ja ha passat']; };
+  if(f.preinscripcio){ const [d, t] = quan(f.preinscripcio); r.push(fr('🗒️', `Preinscripció fins al <b>${esc(isoD(f.preinscripcio))}</b>`, t, d >= 0 && d <= 7 ? 'urg' : '')); }
   if(f.termini){
     const d = Math.round((new Date(f.termini + 'T12:00') - new Date(avuiISO() + 'T12:00')) / 864e5);
     r.push(fr('📝', `Inscripció fins al <b>${esc(isoD(f.termini))}</b>`, d > 0 ? `Falten ${d} dies` : d === 0 ? 'Avui és l’últim dia' : 'Termini tancat', d >= 0 && d <= 7 ? 'urg' : ''));
   }
+  if(f.llista_prov || f.llista_def) r.push(fr('📋', 'Llistes de participants', [f.llista_prov ? 'provisional ' + isoD(f.llista_prov) : '', f.llista_def ? 'definitiva ' + isoD(f.llista_def) : ''].filter(Boolean).join(' · ')));
   if(r.length < 2 && !f.normativa) return '';
   const lk = [f.normativa ? `<a class="fd" href="${esc(f.normativa)}" target="_blank" rel="noopener">📄 Normativa</a>` : '',
     f.annex ? `<a class="fd" href="${esc(f.annex)}" target="_blank" rel="noopener">📄 Annex d’accés</a>` : ''].join('');
