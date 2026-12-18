@@ -301,6 +301,11 @@ def _fitxa(cfg, c, k=None):
     f = dict(k.get('fitxa') or {})
     f.update(c.get('fitxa') or {})
     f.update(load(os.path.join(DADES, c['id'], 'fitxa.json'), {}) if c.get('id') else {})   # la que treu la torre de la normativa
+    lloc = c.get('lloc') or k.get('lloc')
+    if lloc and lloc != 'per determinar':
+        f.setdefault('lloc', lloc)
+    elif not f.get('lloc'):
+        f['lloc'] = 'Per determinar'
     pis = c.get('piscina') or k.get('piscina') or f.get('piscina')
     if pis:
         f['piscina'] = pis

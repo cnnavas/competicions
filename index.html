@@ -646,6 +646,7 @@ function fitxaHtml(c){
   const f = c.fitxa; if(!f) return '';
   const fr = (ic, t, sub, cls) => `<div class="fr${cls ? ' ' + cls : ''}"><i>${ic}</i><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></div>`;
   const r = [];
+  if(f.lloc) r.push(fr('📍', `<b>${esc(f.lloc)}</b>`, datesC(c)));
   if(f.piscina || f.carrers) r.push(fr('🏊', `Piscina <b>${f.piscina ? esc(f.piscina) + ' m' : ''}</b>${f.carrers ? ` · ${esc(f.carrers)} carrers` : ''}`));
   if(f.relleus) r.push(fr('🔁', `Relleus: <b>${esc(f.relleus)}</b>`));
   if(f.acces) r.push(fr('🎯', `Accés: <b>${esc(f.acces)}</b>`));
@@ -654,7 +655,7 @@ function fitxaHtml(c){
     const d = Math.round((new Date(f.termini + 'T12:00') - new Date(avuiISO() + 'T12:00')) / 864e5);
     r.push(fr('📝', `Inscripció fins al <b>${esc(isoD(f.termini))}</b>`, d > 0 ? `Falten ${d} dies` : d === 0 ? 'Avui és l’últim dia' : 'Termini tancat', d >= 0 && d <= 7 ? 'urg' : ''));
   }
-  if(!r.length && !f.normativa) return '';
+  if(r.length < 2 && !f.normativa) return '';
   const lk = [f.normativa ? `<a class="fd" href="${esc(f.normativa)}" target="_blank" rel="noopener">📄 Normativa</a>` : '',
     f.annex ? `<a class="fd" href="${esc(f.annex)}" target="_blank" rel="noopener">📄 Annex d’accés</a>` : ''].join('');
   return `<div class="card rnqc fx"><h3>ℹ️ Fitxa de la competició</h3>${r.join('')}${lk}${f.auto ? '<p class="ok">Dades extretes de la normativa per la torre. En cas de dubte, mana la normativa.</p>' : ''}</div>`;
