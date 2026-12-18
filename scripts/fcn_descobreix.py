@@ -100,7 +100,7 @@ def _dates(m):
     return ini, fi or ini
 
 
-NO_ES = re.compile(r'm[aà]ster|etapa|lliga|proves? (de )?nivell|anul|eliminada|copa catalunya|copa catalana clubs|special olympics|\bvs\b|waterpolo|figures|open water', re.I)
+NO_ES = re.compile(r'm[aà]ster|etapa|lliga|proves nivell rfen|anul|eliminada|copa catalunya|copa catalana clubs|special olympics|\bvs\b|waterpolo|figures|open water', re.I)
 
 
 def encaixa(nom, ini, cal):
@@ -113,6 +113,8 @@ def encaixa(nom, ini, cal):
     for k in cal:
         if not k.get('fcn_vigila'):
             continue
+        if ('repesca' in _sa(nom)) != ('repesca' in _sa(k['nom'])):
+            continue                                   # la repesca és una altra competició
         base = _paraules(k['nom'].split('·')[0])
         pk = base | _paraules(k['nom'].split('·')[-1])
         if not base:

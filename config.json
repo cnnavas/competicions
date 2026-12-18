@@ -154,9 +154,10 @@
   {
    "inici": "2027-04-10",
    "fi": "2027-04-11",
-   "nom": "Prova de nivell",
-   "lloc": "per determinar",
-   "nota": "Calendari provisional (pot canviar)"
+   "nom": "Prova de nivell · 1a jornada",
+   "lloc": "CN Manresa",
+   "nota": "Instruccions tècniques publicades per la FCN",
+   "fcn_vigila": true
   },
   {
    "inici": "2027-04-24",
