@@ -67,9 +67,18 @@ def consulta(idc):
     return d.get('messageData') or {}
 
 
+def _data_nom(nom):
+    """«… - CN Igualada (3-01-2027)» o «(5/02/2027 - 7/02/2027)» → (inici, fi)"""
+    ds = re.findall(r'(\d{1,2})[-/.](\d{1,2})[-/.](\d{4})', nom or '')
+    isos = [f'{a}-{int(m):02d}-{int(d):02d}' for d, m, a in ds]
+    return (isos[0], isos[-1]) if isos else (None, None)
+
+
 def _dates(m):
-    """Busca dates (aaaa-mm-dd) en qualsevol camp de la convocatòria que sembli d'inici o de fi."""
-    ini = fi = None
+    """Dates de la convocatòria: primer les del nom («(3-01-2027)»), després qualsevol camp d'inici o de fi."""
+    ini, fi = _data_nom(m.get('competitionName') or m.get('name') or '')
+    if ini:
+        return ini, fi
     for k, v in m.items():
         if not isinstance(v, str):
             continue
@@ -192,6 +201,9 @@ if __name__ == '__main__':
         print(json.dumps({k: (v if not isinstance(v, (list, dict)) else f'[{len(v)}]') for k, v in m.items()}, ensure_ascii=False, indent=1))
         print('Dates trobades:', _dates(m))
         print('Encaixa amb:', (encaixa(m.get('competitionName', ''), _dates(m)[0], cfg.get('calendari', [])) or {}).get('nom'))
+        for k in ('convocations', 'gddocuments'):
+            for x in (m.get(k) or [])[:2]:
+                print(k, json.dumps(x, ensure_ascii=False)[:400])
     elif a[:1] == ['--ara']:
         cerca(cfg, forca=True)
     elif a[:1] == ['--rang'] and len(a) == 3:
