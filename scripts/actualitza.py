@@ -469,6 +469,11 @@ def main():
             push()
         return
     estats = {c['id']: load(os.path.join(DADES, c['id'], 'estat.json'), {}) for c in actives}
+    if a.push:                                     # v31d: publica ja la llista i les fitxes (abans només es publicava si canviaven els resultats)
+        try:
+            push()
+        except Exception as e:
+            print('  ! push inicial', e)
     fi, ronda = time.time() + a.minuts * 60, 0
     nou_mmp = False
     if marques:                                    # v13: marques de Temps (com a molt un cop per hora)
