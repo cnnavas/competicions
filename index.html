@@ -631,7 +631,7 @@ const datesC = c => { if(!c.inici) return ''; const f = c.fi || c.inici; if(f ==
 const linkHtml = l => l.filter(x => /^https:\/\//.test(x.u)).map(x =>
   `<a href="${esc(x.u)}" target="_blank" rel="noopener">${/sportity/i.test(x.t + x.u) ? '📱' : /previs|horari|horario/i.test(x.t) ? '🕒' : '📄'} ${esc(x.t)}</a>`).join('');
 // v31: tipus de competició per al color i la bandera
-const tipusC = c => { const n = c?.nom || ''; return /campionat\s+(de\s+)?catalunya|\bct\.?\s+catalunya|cto\.?\s+catalu/i.test(n) ? 'cat' : /espanya|españa/i.test(n) ? 'esp' : ''; };
+const tipusC = c => { const n = c?.nom || ''; return /campionat\s+(de\s+)?catalunya|\bct\.?\s+catalunya|cto\.?\s+catalu|final\s+territorial/i.test(n) ? 'cat' : /espanya|españa/i.test(n) ? 'esp' : ''; };
 const bandera = c => { const t = tipusC(c); return t ? `<i class="bd ${t}" title="${t === 'cat' ? 'Campionat de Catalunya' : "Campionat d'Espanya"}"></i>` : ''; };
 const avuiISO = () => new Date().toLocaleDateString('sv');
 function pintaSelector(){

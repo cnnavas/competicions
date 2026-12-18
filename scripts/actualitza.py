@@ -329,7 +329,7 @@ def index(cfg):
     # v11: les competicions del calendari del club que encara no són a config.json (sense resultats en línia)
     for k in cfg.get('calendari', []):
         ini, fi = k.get('inici', ''), k.get('fi') or k.get('inici', '')
-        if not ini or any(ini <= (c.get('fi') or c.get('inici', '')) and fi >= c.get('inici', '9') for c in cfg['competicions']):
+        if not ini or any(_del_calendari(cfg, c) is k for c in cfg['competicions']):   # v31b: ja hi és com a competició
             continue
         llista.append({'id': 'cal-' + ini + '-' + re.sub(r'[^a-z0-9]+', '-', unicodedata.normalize('NFKD', k.get('nom', '').lower()).encode('ascii', 'ignore').decode())[:30].strip('-'), 'nom': k.get('nom', ''),
                        'lloc': k.get('lloc', ''), 'inici': ini, 'fi': fi, 'activa': False, 'pendent': True,
