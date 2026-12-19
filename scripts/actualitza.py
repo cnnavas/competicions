@@ -463,6 +463,11 @@ def main():
                 index(cfg)
         except Exception as e:
             print('  ! fitxa fcn', e)
+    try:                                           # v32: ordre dels relleus indicat pel club
+        import relleus
+        relleus.revisa(cfg, 0)
+    except Exception as e:
+        print('  ! relleus', e)
     if not actives:
         print('Cap competició activa a config.json')
         if a.push:
@@ -516,6 +521,11 @@ def main():
                 hi_ha = properes(cfg, {c['id'] for c in actives}) or hi_ha
             except Exception as e:
                 print('  ! properes', e)
+        try:                                       # v32: ordre dels relleus (com a molt cada 2 minuts)
+            import relleus
+            hi_ha = relleus.revisa(cfg) or hi_ha
+        except Exception as e:
+            print('  ! relleus', e)
         if hi_ha:
             index(cfg)
             if a.push:
