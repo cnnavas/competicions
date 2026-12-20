@@ -34,9 +34,40 @@ START = re.compile(
     r'(?P<time>' + TIME + r'|NT)\b(?:\s+(?P<pool>(?:25|50)[mM])\b)?')
 HEAT = re.compile(r'^\s*(?:Sèrie|Serie)\s+(?P<n>\d+)\s+de\s+(?P<of>\d+)')
 # relleus: "1. C.N. Sabadell 1      C.N. Sabadell     4:19.25"  i a sota els 4 rellevistes
-RELAY = re.compile(r'^\s*(?:(?P<place>\d+)\.|(?P<st>' + STATUS + r'))\s+(?P<team>\S.*?)\s{2,}(?P<club>\S.*?)(?:\s+(?P<time>' + TIME + r'))?\s*$')
+RELAY = re.compile(r'^\s*(?:(?P<place>\d+)\.|(?P<st>' + STATUS + r'))\s+(?P<team>\S.*?)\s{2,}(?P<club>\S.*?)(?:\s+(?P<time>' + TIME + r'))?(?:\s+(?P<pts>\d{1,4}|\d+,\d{2}))?\s*$')
 MEMBER = re.compile(r'([^\d,]+,[^\d]+?)\s*(\d{2})\s+(' + TIME + r')\s+(' + TIME + r')')
 SPLIT = re.compile(r'(\d+)m:\s*(' + TIME + r')')
+# v33: "2. GONZALEZ CODINA, Carla 10  C.N. Navas   1:11.45   401   32.27   39.18" (punts sense decimals i els parcials de 50 en 50 a la mateixa línia)
+ROW2 = re.compile(
+    r'^\s*(?:(?P<place>\d+)\.|(?P<st>' + STATUS + r'))?\s*'
+    r'(?P<name>[^\d,]+,[^\d]*?)\s*(?P<year>\d{2})\s+(?P<club>.+?)\s+(?P<time>' + TIME + r')'
+    r'(?:\s+(?P<pts>\d+,\d{2}|\d{1,4}|-))?(?P<laps>(?:\s+' + TIME + r')*)\s*$')
+# v33: postes d'un relleu sense noms: "      ,        29.00       ,        29.27"
+LEGS = re.compile(r'^\s*,\s+(' + TIME + r')(?:\s+,\s+(' + TIME + r'))?\s*$')
+# v33: motiu de la desqualificació: "DVI - DESQ VIRATGE IRREGULAR, ..."
+DSQ_MOTIU = re.compile(r'^\s*[A-Z]{2,4}\s+-\s+(DESQ.*|DESC.*)$')
+# v33: any enganxat al nom o partit: "Rafaela1 3" → "Rafaela 13", "B.0 9" → "B. 09"
+ANY_PARTIT = re.compile(r'([A-Za-zÀ-ÿ.])(\d) (\d)(?=\s)')
+
+
+def _parcials(laps, temps, dist):
+    """Llista de parcials acumulats {d, t} a partir dels temps de la línia (de 50 en 50)."""
+    vals = [secs(x) for x in laps]
+    tf = secs(temps)
+    if not vals or tf is None:
+        return []
+    if abs(sum(vals) - tf) < 0.06 or (len(vals) * 50 < (dist or 0) and vals[-1] < tf and all(v < 80 for v in vals)):
+        acc, out = 0, []                              # temps de cada 50 (no acumulats)
+        for i, v in enumerate(vals):
+            acc += v
+            out.append({'d': 50 * (i + 1), 't': fmt_t(acc)})
+        return out
+    return [{'d': 50 * (i + 1), 't': x} for i, x in enumerate(laps)]   # ja acumulats
+
+
+def fmt_t(x):
+    m, s = divmod(round(x * 100) / 100, 60)
+    return f'{int(m)}:{s:05.2f}' if m else f'{s:.2f}'
 GROUP = re.compile(r'^\s*(Final\s+[A-D]|.*\banys\b.*|Júnior.*|Infantil.*|Aleví.*|Absolut.*|Open|Sènior.*)\s*$', re.I)
 SKIP = ('Splash Meet Manager', 'Mínima', 'Minima', 'Classificació', 'Clasificación', 'MME ', 'MMC ', 'Millor Marca', 'Mejor Marca', 'Rècord', 'Récord',
         'European Record', 'World Record', 'CR ', 'RC ', 'Pàgina', 'Página', 'ANY', 'Punts:', 'Puntos:')
@@ -118,6 +149,11 @@ def parse(text, kind=None, file=None):
         if m:
             group = _group(ev, f"Sèrie {m['n']} de {m['of']}")
             continue
+        line = ANY_PARTIT.sub(r'\1 \2\3', line)
+        m = DSQ_MOTIU.match(line)
+        if m and last is not None and last.get('status'):
+            last['motiu'] = m[1].strip()
+            continue
 
         if SPLIT.search(line) and not ROW.match(line):
             if last is not None:
@@ -132,6 +168,10 @@ def parse(text, kind=None, file=None):
                 last = {'place': int(m['place']) if m['place'] else None, 'status': m['st'],
                         'name': m['team'].strip(), 'year': '', 'club': m['club'].strip(), 'time': m['time'], 'members': []}
                 group['rows'].append(last)
+                continue
+            ml = LEGS.match(line)
+            if ml and last is not None:               # v33: temps de cada posta, sense noms
+                last.setdefault('postes', []).extend(t for t in ml.groups() if t)
                 continue
             mm = MEMBER.findall(line)
             if mm and last is not None:
@@ -149,6 +189,20 @@ def parse(text, kind=None, file=None):
                 group['rows'].append(last)
                 continue
         else:
+            m2 = ROW2.match(line)
+            if m2 and not ev['relay']:
+                group = group or _group(ev, '')
+                prev = group['rows'][-1] if group['rows'] else None
+                place = int(m2['place']) if m2['place'] else (None if m2['st'] or not prev else prev.get('place'))
+                last = {'place': place, 'status': m2['st'], 'name': clean_name(m2['name']),
+                        'year': m2['year'], 'club': m2['club'].strip(), 'time': m2['time']}
+                if m2['pts'] and m2['pts'] != '-':
+                    last['pts'] = int(m2['pts'].split(',')[0])
+                laps = re.findall(TIME, m2['laps'] or '')
+                if laps:
+                    last['splits'] = _parcials(laps, m2['time'], ev['distance'])
+                group['rows'].append(last)
+                continue
             m = ROW.match(line)
             if not m or not (m['place'] or m['st'] or m['time']):
                 r2 = ROW_RFEN.match(line)

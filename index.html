@@ -436,7 +436,12 @@ function filaProva(e, i){
   const badges = `${e.final ? '<span class="tag f">Final</span>' : ''}${e.relay ? '<span class="tag rl">Relleu</span>' : ''}${res ? (part.provisional ? '<span class="tag pv">Provisional</span>' : '<span class="tag">Resultats</span>') : part.entry ? '<span class="tag l">Inscrits</span>' : '<span class="tag l">Sortida</span>'}`;
   let who = '';
   if(me.length){
-    who = '<div class="who">' + me.map(({g, r, leg}) => {
+    // v33: la mateixa natació classificada en diverses categories (Absoluta i Infantil): una sola targeta
+    if(res){
+      const vist = new Map();
+      for(const x of me){ if(x.leg) continue; const k = (x.r.time || '') + '|' + (x.r.status || ''); if(vist.has(k)){ vist.get(k).cats.push(x); x.dup = true; } else { x.cats = [x]; vist.set(k, x); } }
+    }
+    who = '<div class="who">' + me.filter(x => !x.dup).map(({g, r, leg, cats}) => {
       const ser = fl(g) ? 'Final ' + fl(g) : 'Sèrie ' + (sl(g) || '');
       if(!res && part.entry){
         const ts = X.serie.get(g);
@@ -448,8 +453,10 @@ function filaProva(e, i){
       }
       if(leg) return `<span class="w pp">${esc(r.name)} · ${r.status ? esc(r.status) : ord(r.place)} · el seu tram <b>${esc(leg.leg || '–')}</b></span><span class="w">Temps de l'equip <b>${esc(r.time || '–')}</b></span>`;
       const ins = X.entry.get(`${e.num}|${r.name}`)?.t, mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, pf = X.final.get(r);
-      return `<span class="w pp">${esc(g.label)}${r.lane != null ? ' · carrer ' + esc(r.lane) : ''} · ${r.status ? esc(r.status) : ord(r.place)}${pf ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}</span>
-        <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${MMPB(r)}${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}</span>`;
+      const cl = (cats || [{g, r}]).map(c => `${esc(c.g.label || 'Classificació')} · ${c.r.status ? esc(c.r.status) : '<b>' + ord(c.r.place) + '</b>'}`).join(' &nbsp;|&nbsp; ');
+      const spx = (r.splits || []).length ? `<span class="w">Parcials ${[...r.splits].sort((a, b) => a.d - b.d).map(x => `${x.d} m <b>${esc(x.t)}</b>`).join(' · ')}</span>` : '';
+      return `<span class="w pp">${cl}${r.lane != null ? ' · carrer ' + esc(r.lane) : ''}${pf ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}</span>
+        <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${MMPB(r)}${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}${r.pts ? ` · ${r.pts} punts` : ''}</span>${spx}${r.motiu ? `<span class="w">⚠️ ${esc(r.motiu)}</span>` : ''}`;
     }).join('') + '</div>';
   } else if(club.length && !SEL){
     who = `<div class="who"><span class="w">${[...new Set(club)].map(n => esc(nom(n).split(' ')[0])).join(', ')}</span></div>`;
@@ -475,7 +482,9 @@ function taula(e){
         const mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, ins = X.entry.get(`${e.num}|${r.name}`)?.t;
         dr = (mt ? `<small>${dif(r.time, mt)} vs matí</small>` : '') + (ins ? `<small>${dif(r.time, ins)} vs inscr.</small>` : '');
       } else if(!res && r.pool) dr = `<small>${esc(r.pool)}</small>`;
-      const nmCell = r.members
+      const nmCell = r.members && !r.members.length && r.postes?.length
+        ? `${esc(r.name)}<span class="mem">Postes: ${r.postes.map(t => '<b>' + esc(t) + '</b>').join(' · ')}</span>`
+        : r.members
         ? `${esc(r.name)}${r.members.map(m => `<span class="mem">${SEL === m.name ? '<b>' : ''}${esc(nom(m.name))}${SEL === m.name ? '</b>' : ''}${m.leg ? ' · <b>' + esc(m.leg) + '</b>' : ''}</span>`).join('')}${r.manual ? '<span class="tag man">ordre indicat pel club</span>' : ''}`
         : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · <span class="abr${esClub(r.club) ? ' cnn' : ''}">${esc(abrev(r.club))}</span>${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
@@ -533,6 +542,7 @@ function cardPunts(){
   }
   return h ? `<div class="card pt"><h3>🏆 Puntuació</h3>${h}</div>` : '';
 }
+const uniq = its => new Set(its.map(i => i.ix)).size;   // v33: proves diferents (no cada classificació per categoria)
 function vistaResum(){
   const s = SW[SEL];
   // v16: les proves del nedador com al dia (targetes verdes), separades per dia i matí/tarda, com a dieres
@@ -553,7 +563,7 @@ function vistaResum(){
     const md = [0, 0, 0, 0]; for(const i of res) if(!i.leg && X.medal.get(i.r)) md[X.medal.get(i.r) - 1]++;
     const fav = FAV.includes(s.name);
     return `<div class="card"><div class="who-h">${escut(s.club)}<div><b>${esc(nom(s.name))}</b><small>${esc(s.year)} · ${esc(s.club)}</small></div></div>
-      <div class="stats"><div>${its.filter(i => !i.leg && !i.e.final).length}<small>Proves</small></div><div>${its.filter(i => i.e.final).length}<small>Finals</small></div><div>${its.filter(i => i.leg).length}<small>Relleus</small></div></div>
+      <div class="stats"><div>${uniq(its.filter(i => !i.leg && !i.e.final))}<small>Proves</small></div><div>${uniq(its.filter(i => i.e.final))}<small>Finals</small></div><div>${uniq(its.filter(i => i.leg))}<small>Relleus</small></div></div>
       ${md.some(Boolean) ? `<div class="stats s4" style="margin-top:6px"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>` : ''}
       ${(m => m ? `<div class="pt-f club" style="margin-top:6px"><b class="pos gran">${ordn(m.pos)}</b><span><b>${esc(m.club)}</b><small>${fmtP(m.punts)} punts · equips · de ${D.punts.equips.total} clubs</small></span></div>` : '')(D.punts?.equips?.llista.find(x => esClub(x.club)))}
       ${(r => r ? `<div class="pt-f club" style="margin-top:6px">${posMed(r.pos)}<span><b>RudolFCN ${r.sx === 'F' ? 'femení' : 'masculí'}</b><small>${esc(r.prova)} · ${esc(r.temps)}</small></span><span class="k">${r.punts} punts</span></div>` : '')(rudDe(s.name))}
@@ -568,7 +578,7 @@ function vistaResum(){
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
     <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
     <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}
-    <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${x.items.length} proves${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
+    <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${uniq(x.items)} ${uniq(x.items) === 1 ? 'prova' : 'proves'}${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
 
 /* ============================================================================
@@ -763,7 +773,7 @@ function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
   if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
-  aplicaRelleus();
+  aplicaRelleus(); unificaNoms();
   calcula(); indexa();
   if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador
     const w = norm(SEL).split(/\s+/).filter(Boolean), cand = w.length ? Object.values(SW).filter(s => w.every(x => s.key.includes(x))) : [];
@@ -899,6 +909,21 @@ function relleusDe(c){   // el publicat + el que l'admin acaba de desar (fins qu
   for(const k in l) if(!o[k] || (l[k].t || '') > (o[k].t || '')) o[k] = l[k];
   return o;
 }
+// v33: la mateixa persona amb el nom escurçat ("COMERMA GALIANO, J.") → el nom sencer, si coincideixen cognoms, inicial, any i club
+function unificaNoms(){
+  const files = D.events.filter(e => !e.relay).flatMap(e => [e.results, e.start, e.entry].filter(Boolean).flatMap(p => p.groups.flatMap(g => g.rows)));
+  const sencers = {};
+  for(const r of files){
+    const [cog, nm = ''] = r.name.split(',').map(x => x.trim());
+    if(nm.replace(/\./g, '').length > 1) (sencers[`${norm(cog)}|${r.year}|${norm(abrev(r.club))}`] ??= new Set()).add(r.name);
+  }
+  for(const r of files){
+    const [cog, nm = ''] = r.name.split(',').map(x => x.trim());
+    if(nm.replace(/\./g, '').length > 1) continue;
+    const c = [...(sencers[`${norm(cog)}|${r.year}|${norm(abrev(r.club))}`] || [])].filter(n => norm(n.split(',')[1] || '').startsWith(norm(nm.replace(/\./g, ''))));
+    if(c.length === 1) r.name = c[0];
+  }
+}
 function aplicaRelleus(){
   const R = relleusDe(D.id || C);
   for(const e of D.events){
@@ -918,7 +943,7 @@ function aplicaRelleus(){
         }
         if(!row.orig) row.orig = row.members || null;
         if(noms.length){
-          row.members = noms.map((n, i) => ({name: n, year: '', leg: (row.orig || [])[i]?.leg || (row.orig || [])[i]?.split || '', split: ''}));
+          row.members = noms.map((n, i) => ({name: n, year: '', leg: row.postes?.[i] || (row.orig || [])[i]?.leg || (row.orig || [])[i]?.split || '', split: ''}));
           row.manual = true;
         } else { row.members = row.orig; row.manual = false; }
       }
