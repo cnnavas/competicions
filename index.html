@@ -277,10 +277,13 @@ let FAV = store.get('cnn_fav') || [];
 let SEL = ruta().sw;                                         // nedador buscat
 let DAY = null;                                              // dia triat o 'resum'
 const OPEN = new Set(), SPL = new Set();
+// v36-v39: estat de la barra, l'horari, els noms dels relleus i Temps (declarats aquí perquè el primer pinta() ja els fa servir)
+let CANON = null, PB = null, HX = new Set(), TV = {};
 // v32: ordre dels relleus (mode admin)
 let PG_ADMIN = null;
 const DISP = store.get('cnn_disp') || (() => { const d = Math.random().toString(36).slice(2, 12); store.set('cnn_disp', d); return d; })();
 const APPS = 'https://script.google.com/macros/s/AKfycbx3JnxOjB4wb-N9VKIznsVGRFttcha17HE4NzJBsaHIofNJT-EXS8-plOUnqHVkFkIQ/exec';
+const crida = async cos => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000); try{ const r = await fetch(APPS, {method: 'POST', body: JSON.stringify(cos), headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ac.signal}); return await r.json(); } finally { clearTimeout(tm); } };
 let ADMIN = store.get('cnn_admin') || '', RL = {}, RL_LOCAL = store.get('cnn_rl_local') || {}, RL_NOMS = [];
 
 let AV = store.get('cnn_avisos') || {pap:0, cam:0, pro:null};
@@ -470,7 +473,6 @@ function cerca(t){
 const dies = () => [...new Set(D.events.map(e => (e.start || e.results).date).filter(Boolean))].sort((a, b) => dt(a) - dt(b));
 const horaEv = e => { const p = e.start || e.results; return X.serie.get(e.start?.groups[0]) || data(p.date, p.hour); };
 // v37: barra del programa del dia: una casella per prova (amb el número), verd = feta, taronja = ara, gris = pendent
-let PB = null, HX = new Set();
 const pgProva = () => { const c = progres()?.confirmada; if(!c) return null; const [n, sr] = String(c.prova).split('/s'); return {num: n, serie: sr ? +sr : null, t: c.t}; };
 // v38: competició en directe (la torre la dona per acabada quan surten els resultats complets o ha passat el dia)
 const enDirecte = () => !!SIM || !!compI()?.activa;
@@ -1032,7 +1034,6 @@ if('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navi
 //  · Mode admin: obre el visor amb «?admin» i escriu el codi (només el Jaime i l'equip tècnic el tenen).
 //  · Es desa al servidor de la App CNN (pestanya RELLEUS) i la torre el publica per a tothom (dades/<id>/relleus.json).
 // ===========================================================================
-const crida = async cos => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000); try{ const r = await fetch(APPS, {method: 'POST', body: JSON.stringify(cos), headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ac.signal}); return await r.json(); } finally { clearTimeout(tm); } };
 async function carregaRelleus(c){
   try{ const r = await fetch(`dades/${encodeURIComponent(c)}/relleus.json`, {cache: 'no-cache'}); const d = r.ok ? await r.json() : {};
     if(c === C && JSON.stringify(d) !== JSON.stringify(RL)){ RL = d; if(D) pinta(); } }catch(e){}
@@ -1094,7 +1095,6 @@ function bannerProgres(d){
 }
 
 // v37: (admin) donar per bons els resultats i passar-los a Temps › RESULTATS, com a molt aviat l'endemà de la competició
-let TV = {};
 function cardTemps(){ try{ return cardTemps_(); }catch(e){ return ''; } }
 function cardTemps_(){
   const id = D.id || C, ci = compI(), fi = ci.fi || ci.inici || (dies().at(-1) ? dies().at(-1).split('/').reverse().join('-') : '');
@@ -1155,7 +1155,6 @@ function obreClassif(clau){
   document.getElementById('rld').showModal();
 }
 // v39: el nom escrit a mà en un relleu («Aritz Del Corral Lara») → el mateix nedador dels resultats («DEL CORRAL LARA, Aritz»)
-let CANON = null;
 function canonNom(n){
   if(!CANON){
     CANON = {};
