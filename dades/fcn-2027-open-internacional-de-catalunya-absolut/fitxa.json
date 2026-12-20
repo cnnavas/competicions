@@ -1,12 +1,5 @@
 {
- "piscina": 50,
- "carrers": 10,
- "marques": "01/10/2025 – 28/02/2027",
- "termini": "2027-03-04",
- "llista_prov": "2027-03-08",
- "llista_def": "2027-03-11",
- "relleus": "Sí",
- "acces": "Marca mínima, màx. 8 proves",
- "normativa": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22832",
+ "acces": "Marca mínima",
+ "normativa": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22786",
  "auto": true
 }

@@ -1063,6 +1063,286 @@
    "fi": "2026-10-10",
    "calendari": null,
    "trobada": "2026-12-18"
+  },
+  "6572": {
+   "nom": "Copa Catalana Absoluta - 4a Divisió - CN Vallirana (18/10/2026)",
+   "inici": "2026-10-18",
+   "fi": "2026-10-18",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6573": {
+   "nom": "2a J. Lliga Infantil + Trofeu Ciutat d'Igualada - CN Igualada (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6574": {
+   "nom": "1a Jorn. Copa Cat. Open Figures Categ. I-II i Equip Tèc. Categ. III - CN Calella (31-01-27)",
+   "inici": "2027-01-31",
+   "fi": "2027-01-31",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6575": {
+   "nom": "2a Jorn. Copa Cat. Open Rutina Lliure Categ. I-II-III - Lloc PDT (20-03-2027)",
+   "inici": "2027-03-20",
+   "fi": "2027-03-20",
+   "calendari": "Open Internacional de Catalunya Absolut · Trofeu Ciutat de Terrassa (CCT)",
+   "trobada": "2026-12-20"
+  },
+  "6576": {
+   "nom": "3a Jorn. Copa Cat. Open Combos-Duet Categ. I-II-III - Lloc PDT (13-06-2027)",
+   "inici": "2027-06-13",
+   "fi": "2027-06-13",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6577": {
+   "nom": "Ct. Catalunya Fig. Inf.-Rut. Tèc. Jr - CN Granollers (14-11-2026 - 11:15h)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6578": {
+   "nom": "Ct. Catalunya Fig. Inf.-Rut. Tèc. Jr - CN Granollers (14-11-2026 - 9:00h i 15:30h)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6579": {
+   "nom": "1a Jornada Ct. Catalunya Benjamí Nivell I-II-III - CN Calella (31-01-2027)",
+   "inici": "2027-01-31",
+   "fi": "2027-01-31",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6580": {
+   "nom": "Ct. Cat. Ale-Inf-Jr Hivern - CN Manresa (13 i 14-02-2027)",
+   "inici": "2027-02-14",
+   "fi": "2027-02-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6581": {
+   "nom": "Ct. Catalunya Júnior i Sènior Hivern - CN Granollers (20-02-2027)",
+   "inici": "2027-02-20",
+   "fi": "2027-02-20",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6582": {
+   "nom": "2a Jornada Ct. Catalunya Benjamí Nivell I-II-III - Lloc PDT (20-03-2027)",
+   "inici": "2027-03-20",
+   "fi": "2027-03-20",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6583": {
+   "nom": "1a Jorn. Ct. Cat. Escoles-Equip Lliure - Lloc PDT (20-03-2027)",
+   "inici": "2027-03-20",
+   "fi": "2027-03-20",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6584": {
+   "nom": "Ct. Cat. Infantil-Absolut Estiu - Lloc PDT (12-06-2027)",
+   "inici": "2027-06-12",
+   "fi": "2027-06-12",
+   "calendari": "Campionat de Catalunya d'Estiu Aleví",
+   "trobada": "2026-12-20"
+  },
+  "6585": {
+   "nom": "Ct. Cat. Aleví-Júnior Estiu - CN Lleida (19-06-2027)",
+   "inici": "2027-06-19",
+   "fi": "2027-06-19",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6586": {
+   "nom": "3a Jorn. Ct. Catalunya Benjamí Nivell I-II-III - CN Lleida (20-06-2027)",
+   "inici": "2027-06-20",
+   "fi": "2027-06-20",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6587": {
+   "nom": "2a Jorn. Ct. Cat. Escoles-Rut. Combinada - CN Lleida (20-06-2027)",
+   "inici": "2027-06-20",
+   "fi": "2027-06-20",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6588": {
+   "nom": "1a Jorn. Lliga Figures Ale-Inf - CN Calella (7-11-2026 - 15:20h)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6589": {
+   "nom": "2a Jorn. Lliga Figures Ale-Inf - CN Granollers (23-01-2027 - Matí)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6590": {
+   "nom": "3a Jorn. Lliga Figures Ale-Inf - CN Sabadell (10-04-2027)",
+   "inici": "2027-04-10",
+   "fi": "2027-04-10",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6591": {
+   "nom": "4a Jorn. Lliga Figures Ale-Inf - Lloc PDT (5-06-2027)",
+   "inici": "2027-06-05",
+   "fi": "2027-06-05",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6592": {
+   "nom": "Jornada Rutines Tècniques Júnior - Lloc PDT (5-06-2027)",
+   "inici": "2027-06-05",
+   "fi": "2027-06-05",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6593": {
+   "nom": "Campionat Catalunya Hivern ABS I GE - CAR Sant Cugat (12 i 13-03-2027)",
+   "inici": "2027-03-13",
+   "fi": "2027-03-13",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6594": {
+   "nom": "Campionat Catalunya Estiu ABS I GE - CAR Sant Cugat (4 i 5-06-2027)",
+   "inici": "2027-06-05",
+   "fi": "2027-06-05",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6595": {
+   "nom": "1a Jornada Lliga Catalana Abs-Categories - CAR Sant Cugat (29 i 30-01-2027)",
+   "inici": "2027-01-30",
+   "fi": "2027-01-30",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6596": {
+   "nom": "1a Jornada Lliga Catalana Escoles - CAR Sant Cugat (30-01-2027)",
+   "inici": "2027-01-30",
+   "fi": "2027-01-30",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6597": {
+   "nom": "2a Jornada Lliga Catalana Escoles - CAR Sant Cugat (13-03-2027)",
+   "inici": "2027-03-13",
+   "fi": "2027-03-13",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6598": {
+   "nom": "2a Jornada Lliga Catalana Abs-Categories - CAR Sant Cugat (30-04 i 1-05-2027)",
+   "inici": "2027-05-01",
+   "fi": "2027-05-01",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6599": {
+   "nom": "3a Jornada Lliga Catalana Escoles - CAR Sant Cugat (1-05-2027)",
+   "inici": "2027-05-01",
+   "fi": "2027-05-01",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6600": {
+   "nom": "4a Jornada Lliga Catalana Escoles - CAR Sant Cugat (4 i 5-06-2027)",
+   "inici": "2027-06-05",
+   "fi": "2027-06-05",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6601": {
+   "nom": "2a J. Lliga Preb/Benj - CN Sant Feliu (08/11/2026)",
+   "inici": "2026-11-08",
+   "fi": "2026-11-08",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6602": {
+   "nom": "ETAPA 17 - Trofeu l'Escala Empúries (11-04-2027)",
+   "inici": "2027-04-11",
+   "fi": "2027-04-11",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6603": {
+   "nom": "2a J. Lliga Preb/benj - CN El Prat (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6604": {
+   "nom": "2a J. Lliga Infantil + Trofeu Absolut - CN Barcelona (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6605": {
+   "nom": "2a J. Lliga Preb/benj - CN Cervera (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6606": {
+   "nom": "2a J. Lliga infantil + Trofeu - CN Cornellà (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6607": {
+   "nom": "2a J. Lliga Aleví - CN Banyoles (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6608": {
+   "nom": "2a J. Lliga Preb/Benj - CN Olot (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6609": {
+   "nom": "2a J. Lliga Infantil + Trofeu Jún/Abs - CN Martorell (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6610": {
+   "nom": "2a J. Lliga Aleví - CN Atlètic Barceloneta (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6611": {
+   "nom": "3a J. Lliga Preb/Benj - CN Igualada (21/11/2026)",
+   "inici": "2026-11-21",
+   "fi": "2026-11-21",
+   "calendari": null,
+   "trobada": "2026-12-20"
   }
  }
 }
