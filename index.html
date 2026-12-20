@@ -918,7 +918,7 @@ function pinta(){
   if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
   if(SIM) for(const e of D.events){ const pt = e.start || e.entry; if(pt?.hour && e.results && data(pt.date, pt.hour) > new Date()){ e.start ??= e.entry; delete e.results; } }
-  aplicaRelleus(); aplicaClassif(); unificaNoms();
+  CANON = null; unificaNoms(); aplicaRelleus(); aplicaClassif();
   calcula(); indexa();
   if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador
     const w = norm(SEL).split(/\s+/).filter(Boolean), cand = w.length ? Object.values(SW).filter(s => w.every(x => s.key.includes(x))) : [];
@@ -1154,6 +1154,22 @@ function obreClassif(clau){
   };
   document.getElementById('rld').showModal();
 }
+// v39: el nom escrit a mà en un relleu («Aritz Del Corral Lara») → el mateix nedador dels resultats («DEL CORRAL LARA, Aritz»)
+let CANON = null;
+function canonNom(n){
+  if(!CANON){
+    CANON = {};
+    for(const e of D.events) if(!e.relay) for(const p of [e.results, e.start, e.entry].filter(Boolean)) for(const g of p.groups) for(const r of g.rows){
+      const k = norm(nom(r.name)).replace(/\s+/g, ' ').trim();
+      if(!CANON[k] || (r.name.split(',')[1] || '').trim().length > (CANON[k].name.split(',')[1] || '').trim().length) CANON[k] = {name: r.name, year: r.year || ''};
+    }
+  }
+  const k = norm(nom(n)).replace(/\s+/g, ' ').trim();
+  if(CANON[k]) return CANON[k];
+  const w = k.split(' ');                                   // per si només han escrit nom i primer cognom
+  const c = Object.entries(CANON).filter(([kk]) => w.every(x => kk.split(' ').includes(x)));
+  return c.length === 1 ? c[0][1] : {name: n, year: ''};
+}
 function aplicaRelleus(){
   const R = relleusDe(D.id || C);
   for(const e of D.events){
@@ -1173,7 +1189,7 @@ function aplicaRelleus(){
         }
         if(!row.orig) row.orig = row.members || null;
         if(noms.length){
-          row.members = noms.map((n, i) => ({name: n, year: '', leg: row.postes?.[i] || (row.orig || [])[i]?.leg || (row.orig || [])[i]?.split || '', split: ''}));
+          row.members = noms.map((n, i) => ({name: canonNom(n).name, year: canonNom(n).year, leg: row.postes?.[i] || (row.orig || [])[i]?.leg || (row.orig || [])[i]?.split || '', split: ''}));
           row.manual = true;
         } else { row.members = row.orig; row.manual = false; }
       }
