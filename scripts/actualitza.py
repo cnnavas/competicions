@@ -134,6 +134,8 @@ def llegeix(comp, nom, url, estat, carpeta):
     return True
 
 
+# v38: PDF amb tots els resultats de la competició (quan l'organització el penja, la competició s'ha acabat)
+TOTALS_RE = re.compile(r'result\w*[\s_-]*(complet|total|tots|all|final|globa)|resultats?[\s_-]+(complets|totals|finals)|ResultList_?All|ResultsBook|resum[\s_-]+resultats', re.I)
 ENLLAC_RE = re.compile(r'previsi|horari|horario|cronograma|programa|sportity', re.I)
 
 
@@ -187,7 +189,7 @@ def llegeix_punts(urls, club, carpeta):
 
 def busca_enllacos(comp, carpeta, club=None):
     """v10: busca a la pàgina de la competició (FCN / RFEN) enllaços a la previsió horària, l'horari o Sportity."""
-    trobats, punts = [], []
+    trobats, punts, totals = [], [], []
     for pag in [comp.get('url_base'), comp.get('pagina')]:
         if not pag:
             continue
@@ -200,6 +202,11 @@ def busca_enllacos(comp, carpeta, club=None):
             continue
         for href, txt in re.findall(r'<a\b[^>]*href=["\']([^"\'#]+)["\'][^>]*>(.*?)</a>', html, re.I | re.S):
             t = re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', txt)).strip()
+            if href.lower().endswith('.pdf') and (TOTALS_RE.search(href) or TOTALS_RE.search(t)) and not PUNTS_RE.search(href):
+                tu = urllib.parse.urljoin(pag, href)
+                if tu not in totals:
+                    totals.append(tu)
+                continue
             if PUNTS_RE.search(href):
                 pu = urllib.parse.urljoin(pag, href)
                 if pu not in punts:
@@ -211,6 +218,10 @@ def busca_enllacos(comp, carpeta, club=None):
                     trobats.append({'t': (t or u.rsplit('/', 1)[-1])[:60], 'u': u})
     trobats = trobats[:8]
     canvi = llegeix_punts(punts, club or {}, carpeta) if punts else False
+    if totals and totals != load(os.path.join(carpeta, 'totals.json'), None):
+        save(os.path.join(carpeta, 'totals.json'), totals)
+        print('  ✓ resultats complets:', ', '.join(totals))
+        canvi = True
     abans = load(os.path.join(carpeta, 'enllacos.json'), None)
     if trobats == abans:
         return canvi
@@ -242,6 +253,11 @@ def passada(comp, estat, ronda, club=None):
                 canvis += llegeix(comp, nom, base + nom + '.pdf', estat, carpeta)
                 algun = algun or not (st.get('missing') or st.get('err'))
             buit = 0 if algun else buit + 1
+    tots = load(os.path.join(carpeta, 'totals.json'), []) or []
+    for url in tots:                               # v38: el PDF amb tots els resultats completa les proves que no en tenien
+        if llegeix(comp, 'Totals_' + re.sub(r'[^\w.-]', '_', url.rsplit('/', 1)[-1].removesuffix('.pdf')), url, estat, carpeta):
+            canvis += 1
+            save(os.path.join(carpeta, 'acabada.json'), {'per': 'resultats complets', 'url': url, 'quan': dt.datetime.now().isoformat(timespec='seconds')})
     for url in comp.get('fitxers', []):
         canvis += llegeix(comp, url.rsplit('/', 1)[-1].removesuffix('.pdf'), url, estat, carpeta)
     return canvis
@@ -348,6 +364,13 @@ def es_activa(c, avui=None):
     a = c.get('activa', 'auto')
     if a != 'auto':
         return bool(a)
+    if c.get('id') and os.path.exists(os.path.join(DADES, c['id'], 'acabada.json')):
+        return False                                   # v38: ja tenim els resultats complets
+    if c.get('inici') and (avui or dt.date.today()) > dt.date.fromisoformat(c.get('fi') or c['inici']):
+        r = load(os.path.join(DADES, c.get('id', '-'), 'resultats.json'), {})
+        evs = r.get('events') or []
+        if evs and all(e.get('results') for e in evs):
+            return False                               # v38: l'endemà, si totes les proves ja tenen resultats
     if not c.get('inici'):
         return False
     avui = avui or dt.date.today()

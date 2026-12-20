@@ -103,7 +103,7 @@ td.m{width:28px;padding-left:0}
 .who-h{display:flex;gap:10px;align-items:center;margin-bottom:10px} .who-h b{font-size:1.15rem} .who-h small{display:block;color:var(--mut)}
 .lst button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:9px 2px;min-height:48px}
 .lst button:first-child{border-top:0} .lst small{display:block;color:var(--mut);font-size:.78rem} .lst .k{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums}
-.ret{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:50px;background:var(--ok);color:#fff} .ret.tard{background:var(--ko)}
+.ret{font-size:.72rem;font-weight:800;padding:3px 9px;border-radius:50px;background:var(--ok);color:#fff} .ret.tard{background:#f39c12;color:#111} .ret.avan{background:var(--ko)}
 .empty{text-align:center;color:var(--mut);padding:36px 10px}
 .note{background:#fff;border-left:4px solid var(--y);padding:10px 14px;border-radius:8px;font-size:.85rem;margin:10px 0}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--k);color:var(--y);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;z-index:30}
@@ -376,7 +376,7 @@ function calcula(){
   }
   // v35: la prova que el club ha confirmat que s'està nedant ara manda sobre el retard calculat
   X.encurs = null;
-  const pg = progres()?.confirmada;
+  const pg = enDirecte() ? progres()?.confirmada : null;
   if(pg){
     const [pn, psr] = String(pg.prova).split('/s');
     const e = evs.find(x => x.num === pn && !x.final && x.start?.hour) || evs.find(x => x.num === pn && x.start?.hour);
@@ -472,6 +472,8 @@ const horaEv = e => { const p = e.start || e.results; return X.serie.get(e.start
 // v37: barra del programa del dia: una casella per prova (amb el número), verd = feta, taronja = ara, gris = pendent
 let PB = null, HX = new Set();
 const pgProva = () => { const c = progres()?.confirmada; if(!c) return null; const [n, sr] = String(c.prova).split('/s'); return {num: n, serie: sr ? +sr : null, t: c.t}; };
+// v38: competició en directe (la torre la dona per acabada quan surten els resultats complets o ha passat el dia)
+const enDirecte = () => !!SIM || !!compI()?.activa;
 function estatEv(e){
   if(e.results && !e.results.manual) return 'feta';
   if(X.encurs === e.num && !e.final) return 'ara';
@@ -492,7 +494,7 @@ function barraProgres(evs, d){
   let algunaAra = evs.some(({e}) => estatEv(e) === 'ara');
   const segs = evs.map(({e, i}) => {
     let st = estatEv(e);
-    if(!algunaAra && st === 'pend' && d === avuiS() && horaEv(e) <= new Date()){ st = 'ara'; algunaAra = true; }   // estimada
+    if(!algunaAra && st === 'pend' && d === avuiS() && enDirecte() && horaEv(e) <= new Date()){ st = 'ara'; algunaAra = true; }   // estimada
     return `<button class="pb-s ${st}${PB === i ? ' sel' : ''}" data-pb="${i}">${esc(e.num)}${e.final ? 'F' : ''}</button>`;
   }).join('');
   const fetes = evs.filter(({e}) => estatEv(e) === 'feta').length;
@@ -513,7 +515,7 @@ function vistaHorari(){
     const items = l.map(x => ({t: horaEv(x.e), x}));
     const t0 = items[0].t, t1 = items.at(-1).t;
     for(let q = new Date(Math.ceil(t0 / 9e5) * 9e5); q <= t1; q = new Date(+q + 9e5)) items.push({t: q, tick: true});
-    if(d === avuiS() && ara >= t0 && ara <= new Date(+t1 + 30 * 6e4)) items.push({t: ara, now: true});
+    if(d === avuiS() && enDirecte() && ara >= t0 && ara <= new Date(+t1 + 30 * 6e4)) items.push({t: ara, now: true});
     items.sort((a, b) => (a.t - b.t) || (a.tick ? -1 : b.tick ? 1 : a.now ? 1 : -1));
     let prev = null;
     for(const it of items){
@@ -525,7 +527,7 @@ function vistaHorari(){
       const obert = HX.has(i), sa = est === 'ara' ? serieAra(e) : null;
       html += `<div class="tl-p ${est}${cnn ? ' cnn' : ''}" ${st}><button class="tl-b" data-hx="${i}"><span class="h">${est === 'feta' ? '✓' : '~' + hhmm(it.t)}</span><i></i><span class="tx"><b>Prova ${esc(e.num)}</b> · ${esc(sexe(e))} ${esc(prova(e))}${e.final ? ' · final' : ''}${ss.length ? `<small>${sa ? `● sèrie ${sa} de ${ss.length}` : `${ss.length} sèrie${ss.length > 1 ? 's' : ''}`}</small>` : ''}</span></button>`;
       if(obert){
-        html += `<div class="tl-s">${ss.length && est !== 'feta' ? ss.map(({g, i: j, t}) => `<div class="tl-sr${sa === j + 1 ? ' ara' : ''}${g.rows.some(r => esClub(r.club)) ? ' cnn' : ''}"><span>~${t ? hhmm(t) : '–'}</span><span>${esc(g.label || 'Sèrie ' + (j + 1))}</span>${d === avuiS() ? `<button data-pg="${esc(e.num)}/s${j + 1}">${ADMIN ? '▶ Ara' : '📣 Ara'}</button>` : ''}</div>`).join('') : ''}
+        html += `<div class="tl-s">${ss.length && est !== 'feta' ? ss.map(({g, i: j, t}) => `<div class="tl-sr${sa === j + 1 ? ' ara' : ''}${g.rows.some(r => esClub(r.club)) ? ' cnn' : ''}"><span>~${t ? hhmm(t) : '–'}</span><span>${esc(g.label || 'Sèrie ' + (j + 1))}</span>${d === avuiS() && enDirecte() ? `<button data-pg="${esc(e.num)}/s${j + 1}">${ADMIN ? '▶ Ara' : '📣 Ara'}</button>` : ''}</div>`).join('') : ''}
           <button class="rlb" data-go="${i}">Veure la prova ›</button></div>`;
       }
       html += '</div>';
@@ -539,10 +541,10 @@ function vistaDia(d){
     .sort((a, b) => (data((a.e.start || a.e.results).date, (a.e.start || a.e.results).hour) - data((b.e.start || b.e.results).date, (b.e.start || b.e.results).hour)) || a.i - b.i);
   const s = SW[SEL], nx = propera(s);
   let html = nx && nx.date === d ? fitxa(nx) : '';
-  const ret = X.retard[d];
-  html += bannerProgres(d);
+  const ret = enDirecte() ? X.retard[d] : null;
+  html += enDirecte() ? bannerProgres(d) : '';
   html += barraProgres(evs, d);
-  if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ''}">${ret.manual ? '📣 ' : ''}${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
+  if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ret.min <= -3 ? ' avan' : ''}">${ret.manual ? '📣 ' : ''}${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
   for(const [nomS, l] of [['Matí', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] < 14)], ['Tarda', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] >= 14)]]){
     if(!l.length) continue;
     const ini = horaEv(l[0].e), ult = l.at(-1).e, fi = ult.start ? new Date((X.serie.get(ult.start.groups.at(-1)) || horaEv(ult)).getTime() + (PER_SERIE[ult.distance] || 3) * 60000) : null;
@@ -623,7 +625,7 @@ function taula(e){
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
-  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.results && (e.start || e.entry)?.date === avuiS() && X.encurs !== e.num ? `<button class="rlb" data-pg="${esc(e.num)}">${ADMIN ? '▶ Marcar: ara es neda aquesta prova' : '📣 Ara s’està nedant aquesta prova'}</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
+  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.results && enDirecte() && (e.start || e.entry)?.date === avuiS() && X.encurs !== e.num ? `<button class="rlb" data-pg="${esc(e.num)}">${ADMIN ? '▶ Marcar: ara es neda aquesta prova' : '📣 Ara s’està nedant aquesta prova'}</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
 // v33c: parcials amb el temps final al final (si el PDF només porta els primers)
 function splitsDe(e, r){
@@ -1030,7 +1032,7 @@ if('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navi
 //  · Mode admin: obre el visor amb «?admin» i escriu el codi (només el Jaime i l'equip tècnic el tenen).
 //  · Es desa al servidor de la App CNN (pestanya RELLEUS) i la torre el publica per a tothom (dades/<id>/relleus.json).
 // ===========================================================================
-const crida = async cos => { const r = await fetch(APPS, {method: 'POST', body: JSON.stringify(cos), headers: {'Content-Type': 'text/plain;charset=utf-8'}}); return r.json(); };
+const crida = async cos => { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 20000); try{ const r = await fetch(APPS, {method: 'POST', body: JSON.stringify(cos), headers: {'Content-Type': 'text/plain;charset=utf-8'}, signal: ac.signal}); return await r.json(); } finally { clearTimeout(tm); } };
 async function carregaRelleus(c){
   try{ const r = await fetch(`dades/${encodeURIComponent(c)}/relleus.json`, {cache: 'no-cache'}); const d = r.ok ? await r.json() : {};
     if(c === C && JSON.stringify(d) !== JSON.stringify(RL)){ RL = d; if(D) pinta(); } }catch(e){}
@@ -1065,7 +1067,7 @@ async function proposa(num){
   const k = 'cnn_prop_' + C + '_' + num;
   if(store.get(k)){ toast('Ja ho has indicat. Gràcies!'); return; }
   try{
-    const r = await crida({accio: 'progresVisor', op: ADMIN ? 'confirma' : 'proposa', codi: ADMIN || undefined, comp: D.id || C, prova: num, disp: DISP});
+    const r = await crida({accio: 'progresVisor', op: ADMIN ? 'confirma' : 'proposa', codi: ADMIN || undefined, comp: D.id || C, prova: num, disp: DISP, t: SIM ? new Date().toISOString() : undefined});
     if(!r.ok) throw new Error(r.error);
     store.set(k, 1);
     if(r.progres) PG_ADMIN = r.progres;
@@ -1074,7 +1076,7 @@ async function proposa(num){
   }catch(e){ toast('No s’ha pogut enviar. Torna-ho a provar.'); }
 }
 async function decideix(num, op){
-  try{ const r = await crida({accio: 'progresVisor', op, codi: ADMIN, comp: D.id || C, prova: num}); if(r.ok){ PG_ADMIN = r.progres; toast(op === 'confirma' ? 'Confirmat ✅' : 'Descartat'); pinta(); } }catch(e){ toast('Sense connexió'); }
+  try{ const r = await crida({accio: 'progresVisor', op, codi: ADMIN, comp: D.id || C, prova: num, t: SIM ? new Date().toISOString() : undefined}); if(r.ok){ PG_ADMIN = r.progres; toast(op === 'confirma' ? 'Confirmat ✅' : 'Descartat'); pinta(); } }catch(e){ toast('Sense connexió'); }
 }
 async function llegeixProgres(){
   if(!ADMIN || !C || !D) return;
@@ -1093,7 +1095,8 @@ function bannerProgres(d){
 
 // v37: (admin) donar per bons els resultats i passar-los a Temps › RESULTATS, com a molt aviat l'endemà de la competició
 let TV = {};
-function cardTemps(){
+function cardTemps(){ try{ return cardTemps_(); }catch(e){ return ''; } }
+function cardTemps_(){
   const id = D.id || C, ci = compI(), fi = ci.fi || ci.inici || (dies().at(-1) ? dies().at(-1).split('/').reverse().join('-') : '');
   const potser = fi && avuiISO() > fi, x = TV[id];
   if(!x){ TV[id] = {carregant: true}; crida({accio: 'tempsVisor', op: 'estat', codi: ADMIN, comp: id}).then(r => { TV[id] = r.ok ? r : {error: r.error}; pinta(); }).catch(() => { TV[id] = {error: 'xarxa'}; pinta(); }); }
