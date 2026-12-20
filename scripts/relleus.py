@@ -21,7 +21,28 @@ DADES = os.path.join(ROOT, 'dades')
 _ultim = [0]
 
 
-def revisa(cfg, cada=120):
+_avisades = set()
+
+
+def _avisa_propostes(comp, pg):
+    """Telegram privat a l'admin quan algú proposa per quina prova va la competició (una vegada per proposta)."""
+    for x in pg.get('pendents') or []:
+        k = f"{comp}|{x['prova']}|{x['t']}"
+        if k in _avisades:
+            continue
+        _avisades.add(k)
+        try:
+            import telegram, acces
+            env = telegram._llegeix_env()
+            txt = (f"📣 {x['n']} persona/es diuen que ara es neda la prova {x['prova']} ({comp}).\n"
+                   f"Confirma-ho al visor en mode administrador: {acces.BASE}?admin#{comp}")
+            for a in [i.strip() for i in env.get('TELEGRAM_ADMIN', '').split(',') if i.strip()]:
+                telegram._api('sendMessage', {'chat_id': a, 'text': txt})
+        except Exception as e:
+            print('  ! avís proposta', e)
+
+
+def revisa(cfg, cada=40):
     """Retorna True si algun relleus.json ha canviat."""
     if time.time() - _ultim[0] < cada:
         return False
@@ -48,6 +69,10 @@ def revisa(cfg, cada=120):
         nou = dict(tots.get(comp) or {})
         if cls.get(comp):
             nou['_classif'] = cls[comp]                # v34: classificacions manuals (proves sense resultats a la web)
+        pg = (d.get('progres') or {}).get(comp)
+        if pg and (pg.get('confirmada') or pg.get('pendents')):
+            nou['_progres'] = pg                       # v35: per quina prova va la competició
+            _avisa_propostes(comp, pg)
         try:
             vell = json.load(open(p, encoding='utf-8'))
         except Exception:

@@ -156,6 +156,10 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 .vbt{display:block;width:100%;margin:4px 0 14px;padding:13px;border:0;border-radius:12px;background:var(--k);color:var(--y);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
 #vd{padding:10px;background:#000;width:min(94vw,430px)} #vd video{display:block;width:100%;max-height:76vh;border-radius:10px;background:#000} #vd .btns{margin-top:10px}
+/* v35: seguiment de la competició */
+.tag.ara{background:#1e8e3e;color:#fff}.pgb{margin:8px 4px 0;padding:10px 12px;border-radius:12px;background:#e6f4ea;font-size:.85rem}.pgb small{color:#555}
+.pgb.pend{background:#fff3c4;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pgb.pend span{margin-left:auto;display:flex;gap:6px}
+.pgb button{font:600 .8rem system-ui,sans-serif;border:0;border-radius:999px;padding:6px 10px;background:#fff}
 /* v32: ordre dels relleus (admin) */
 .rlb{display:block;margin:8px auto 4px;font:600 .82rem system-ui,sans-serif;background:#fff;border:1.5px dashed #c99a00;color:#111;border-radius:999px;padding:7px 14px}
 .mem.man{color:#7a5d00}.tag.man{background:#fff3c4;color:#7a5d00}
@@ -249,6 +253,8 @@ let SEL = ruta().sw;                                         // nedador buscat
 let DAY = null;                                              // dia triat o 'resum'
 const OPEN = new Set(), SPL = new Set();
 // v32: ordre dels relleus (mode admin)
+let PG_ADMIN = null;
+const DISP = store.get('cnn_disp') || (() => { const d = Math.random().toString(36).slice(2, 12); store.set('cnn_disp', d); return d; })();
 const APPS = 'https://script.google.com/macros/s/AKfycbx3JnxOjB4wb-N9VKIznsVGRFttcha17HE4NzJBsaHIofNJT-EXS8-plOUnqHVkFkIQ/exec';
 let ADMIN = store.get('cnn_admin') || '', RL = {}, RL_LOCAL = store.get('cnn_rl_local') || {}, RL_NOMS = [];
 
@@ -343,6 +349,18 @@ function calcula(){
     const r = X.retard[e.start.date];
     if(!r || t0 > r.t0) X.retard[e.start.date] = {t0, min: Math.max(-30, Math.min(120, (t1 - t0) / 60000))};
   }
+  // v35: la prova que el club ha confirmat que s'està nedant ara manda sobre el retard calculat
+  X.encurs = null;
+  const pg = progres()?.confirmada;
+  if(pg){
+    const e = evs.find(x => x.num === String(pg.prova) && !x.final && x.start?.hour) || evs.find(x => x.num === String(pg.prova) && x.start?.hour);
+    const tc = new Date(pg.t);
+    if(e && data(e.start.date, e.start.hour).toDateString() === tc.toDateString()){
+      const t0 = data(e.start.date, e.start.hour), r = X.retard[e.start.date];
+      if(!r || t0 >= r.t0) X.retard[e.start.date] = {t0, min: Math.max(-30, Math.min(180, (tc - t0) / 60000)), manual: true};
+      if(!e.results) X.encurs = e.num;
+    }
+  }
   const inicis = evs.filter(e => e.start?.hour).map(e => data(e.start.date, e.start.hour)).sort((a, b) => a - b);
   for(const e of evs){
     const s = e.start;
@@ -429,7 +447,8 @@ function vistaDia(d){
   const s = SW[SEL], nx = propera(s);
   let html = nx && nx.date === d ? fitxa(nx) : '';
   const ret = X.retard[d];
-  if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ''}">${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
+  html += bannerProgres(d);
+  if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ''}">${ret.manual ? '📣 ' : ''}${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
   for(const [nomS, l] of [['Matí', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] < 14)], ['Tarda', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] >= 14)]]){
     if(!l.length) continue;
     const ini = horaEv(l[0].e), ult = l.at(-1).e, fi = ult.start ? new Date((X.serie.get(ult.start.groups.at(-1)) || horaEv(ult)).getTime() + (PER_SERIE[ult.distance] || 3) * 60000) : null;
@@ -452,7 +471,7 @@ function filaProva(e, i){
   const t = res ? data(part.date, e.start?.hour || part.hour) : horaEv(e);
   const ng = part.groups.length, nn = part.groups.reduce((a, g) => a + g.rows.length, 0);
   const est = !ng ? '' : e.final ? `${ng} final${ng > 1 ? 's' : ''}` : res ? `${nn} ${e.relay ? 'equips' : 'nedadors'}` : part.entry ? `${nn} inscrits` : `${ng} sèrie${ng > 1 ? 's' : ''}`;
-  const badges = `${e.final ? '<span class="tag f">Final</span>' : ''}${e.relay ? '<span class="tag rl">Relleu</span>' : ''}${res ? (part.provisional ? '<span class="tag pv">Provisional</span>' : '<span class="tag">Resultats</span>') : part.entry ? '<span class="tag l">Inscrits</span>' : '<span class="tag l">Sortida</span>'}`;
+  const badges = `${X.encurs === e.num && !e.final ? '<span class="tag ara">● Ara</span>' : ''}${e.final ? '<span class="tag f">Final</span>' : ''}${e.relay ? '<span class="tag rl">Relleu</span>' : ''}${res ? (part.provisional ? '<span class="tag pv">Provisional</span>' : '<span class="tag">Resultats</span>') : part.entry ? '<span class="tag l">Inscrits</span>' : '<span class="tag l">Sortida</span>'}`;
   let who = '';
   if(me.length){
     // v33: la mateixa natació classificada en diverses categories (Absoluta i Infantil): una sola targeta
@@ -510,7 +529,7 @@ function taula(e){
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
-  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
+  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.results && (e.start || e.entry)?.date === avuiS() && X.encurs !== e.num ? `<button class="rlb" data-pg="${esc(e.num)}">${ADMIN ? '▶ Marcar: ara es neda aquesta prova' : '📣 Ara s’està nedant aquesta prova'}</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
 // v33c: parcials amb el temps final al final (si el PDF només porta els primers)
 function splitsDe(e, r){
@@ -568,6 +587,7 @@ function cardPunts(){
   }
   return h ? `<div class="card pt"><h3>🏆 Puntuació</h3>${h}</div>` : '';
 }
+const nMMP = () => new Set(D.events.flatMap(e => e.results ? e.results.groups.flatMap(g => g.rows.filter(r => r.mmp && esClub(r.club)).map(r => e.num + (e.final ? 'F' : '') + '|' + r.name)) : [])).size;   // v35
 const uniq = its => new Set(its.map(i => i.ix)).size;   // v33: proves diferents (no cada classificació per categoria)
 function vistaResum(){
   const s = SW[SEL];
@@ -603,6 +623,7 @@ function vistaResum(){
   const md = [0, 0, 0, 0]; for(const [r, p] of X.medal) if(esClub(r.club)) md[p - 1]++;
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
     <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
+    ${(n => n ? `<div class="stats" style="margin-top:6px"><div><span class="mmp">MMP</span> ${n}<small>millors marques personals</small></div></div>` : '')(nMMP())}
     <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}
     <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${uniq(x.items)} ${uniq(x.items) === 1 ? 'prova' : 'proves'}${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
@@ -871,6 +892,9 @@ out.onclick = ev => {
   if(b.id === 'avisos'){ obreAvisos(); return; }
   if(b.dataset.rl){ obreRelleus(b.dataset.rl); return; }
   if(b.dataset.cl){ obreClassif(b.dataset.cl); return; }
+  if(b.dataset.pg){ proposa(b.dataset.pg); return; }
+  if(b.dataset.pgok){ decideix(b.dataset.pgok, 'confirma'); return; }
+  if(b.dataset.pgno){ decideix(b.dataset.pgno, 'descarta'); return; }
   if(b.dataset.ev != null){ const i = +b.dataset.ev; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); return; }
   if(b.dataset.fav){ const n = b.dataset.fav; FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : [...FAV, n]; store.set('cnn_fav', FAV); toast(FAV.includes(n) ? 'Ara el segueixes: el tindràs sempre a dalt' : 'Ja no el segueixes'); pinta(); return; }
   if(b.dataset.cal){ ics(b.dataset.cal); return; }
@@ -933,6 +957,41 @@ function unificaNoms(){
     if(c.length === 1) r.name = c[0];
   }
 }
+// v35: per quina prova va la competició (propostes de qualsevol i confirmació de l'admin)
+function progres(){
+  const a = PG_ADMIN, b = RL?._progres;
+  if(!a) return b || null; if(!b) return a;
+  return (a.confirmada?.t || '') >= (b.confirmada?.t || '') ? a : b;
+}
+async function proposa(num){
+  const k = 'cnn_prop_' + C + '_' + num;
+  if(store.get(k)){ toast('Ja ho has indicat. Gràcies!'); return; }
+  try{
+    const r = await crida({accio: 'progresVisor', op: ADMIN ? 'confirma' : 'proposa', codi: ADMIN || undefined, comp: D.id || C, prova: num, disp: DISP});
+    if(!r.ok) throw new Error(r.error);
+    store.set(k, 1);
+    if(r.progres) PG_ADMIN = r.progres;
+    toast(ADMIN ? `Prova ${num} marcada en curs ✅ Les hores i alarmes s'ajusten per a tothom` : r.estat === 'auto' ? 'Confirmat per diverses persones ✅' : 'Gràcies! Ho hem enviat als tècnics perquè ho confirmin');
+    pinta();
+  }catch(e){ toast('No s’ha pogut enviar. Torna-ho a provar.'); }
+}
+async function decideix(num, op){
+  try{ const r = await crida({accio: 'progresVisor', op, codi: ADMIN, comp: D.id || C, prova: num}); if(r.ok){ PG_ADMIN = r.progres; toast(op === 'confirma' ? 'Confirmat ✅' : 'Descartat'); pinta(); } }catch(e){ toast('Sense connexió'); }
+}
+async function llegeixProgres(){
+  if(!ADMIN || !C || !D) return;
+  try{ const r = await crida({accio: 'progresVisor', op: 'llista', codi: ADMIN, comp: D.id || C}); if(r.ok && JSON.stringify(r.progres) !== JSON.stringify(PG_ADMIN)){ PG_ADMIN = r.progres; pinta(); } }catch(e){}
+}
+setInterval(() => { if(!document.hidden) llegeixProgres(); }, 30000);
+function bannerProgres(d){
+  const pg = progres(); if(!pg || d !== avuiS()) return '';
+  let h = '';
+  if(pg.confirmada) h += `<div class="pgb">▶ Ara es neda la <b>prova ${esc(pg.confirmada.prova)}</b> <small>(${hhmm(new Date(pg.confirmada.t))})</small></div>`;
+  if(ADMIN) for(const x of pg.pendents || []) h += `<div class="pgb pend">📣 ${x.n} ${x.n === 1 ? 'persona diu' : 'persones diuen'} que va per la <b>prova ${esc(x.prova)}</b> <small>(${hhmm(new Date(x.t))})</small>
+    <span><button data-pgok="${esc(x.prova)}">✅ Confirmar</button><button data-pgno="${esc(x.prova)}">✖</button></span></div>`;
+  return h;
+}
+
 // v34: classificació manual (proves que no tenen resultats a la web, p. ex. eliminatòries)
 function aplicaClassif(){
   const id = D.id || C, CL = {...(RL?._classif || {}), ...(RL_LOCAL[id]?._classif || {})};
