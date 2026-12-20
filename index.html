@@ -156,6 +156,25 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 .vbt{display:block;width:100%;margin:4px 0 14px;padding:13px;border:0;border-radius:12px;background:var(--k);color:var(--y);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
 #vd{padding:10px;background:#000;width:min(94vw,430px)} #vd video{display:block;width:100%;max-height:76vh;border-radius:10px;background:#000} #vd .btns{margin-top:10px}
+/* v36: barra del programa i previsió horària */
+.pb{margin:10px 4px 0;background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px #0001}.pb-t{display:flex;justify-content:space-between;align-items:baseline;font-size:.85rem}.pb-t small{color:#666}
+.pb-b{display:flex;gap:4px;margin:8px 0 6px;flex-wrap:wrap}.pb-s{flex:0 0 calc((100% - 36px) / 10);height:28px;border:0;padding:0;border-radius:6px;background:#e2e2dd;color:#555;font:700 .68rem system-ui,sans-serif;cursor:pointer}
+.pb-s.feta{background:#1e8e3e;color:#fff}.pb-s.ara{background:#f39c12;color:#111;box-shadow:0 0 0 2px #111 inset}.pb-s.sel{outline:2px solid #111;outline-offset:1px}
+.pb-i{font-size:.8rem}.pb-i.mut{color:#888}.pb-i button{border:0;background:var(--k);color:var(--y);border-radius:999px;padding:3px 10px;font:600 .75rem system-ui,sans-serif;margin-left:4px}
+.hr-c h3{margin:0 0 4px}.hr-c .mut{font-size:.75rem;color:#666;margin:0 0 6px}.hr-p{display:flex;gap:10px;width:100%;text-align:left;border:0;background:none;padding:8px 2px;border-top:1px solid #eee;font:inherit;font-size:.88rem;cursor:pointer}
+.hr-p .h,.hr-f .h{width:52px;flex:none;font-weight:700}.hr-p.feta{color:#888}.hr-p.feta .h{color:#1e8e3e}.hr-p.ara{background:#fff3c4;border-radius:8px}
+.hr-f{display:flex;gap:10px;padding:2px 2px 2px 14px;font-size:.78rem;color:#555}.hr-f.cnn{background:#fff8d6;color:#111;font-weight:600}
+/* v37: línia de temps de l'horari */
+.tl{position:relative;padding-left:0;margin:4px 0 10px}.tl::before{content:'';position:absolute;left:61px;top:0;bottom:0;width:3px;background:#e2e2dd;border-radius:2px}
+.tl-k{position:relative;height:14px;font-size:.68rem;color:#999}.tl-k span{position:absolute;left:0;top:0;width:52px;text-align:right}.tl-k::after{content:'';position:absolute;left:58px;top:7px;width:9px;height:1px;background:#bbb}
+.tl-ara{position:relative;height:16px}.tl-ara::after{content:'';position:absolute;left:50px;right:0;top:7px;height:2px;background:#d93025}.tl-ara span{position:absolute;left:0;top:-1px;font:800 .62rem system-ui,sans-serif;color:#d93025;background:#fff;padding-right:2px}
+.tl-p{position:relative}.tl-b{display:flex;align-items:flex-start;gap:0;width:100%;text-align:left;border:0;background:none;padding:6px 0;font:inherit;font-size:.86rem;cursor:pointer}
+.tl-b .h{width:52px;flex:none;text-align:right;font-weight:700;font-size:.8rem;padding-top:1px}.tl-b i{flex:none;width:13px;height:13px;border-radius:50%;background:#bbb;margin:3px 3px 0 3px;border:2px solid #fff;box-shadow:0 0 0 1px #ccc;z-index:1}
+.tl-b .tx{flex:1;padding-left:8px}.tl-b .tx small{display:block;color:#666;font-size:.72rem}
+.tl-p.feta{color:#999}.tl-p.feta .h{color:#1e8e3e}.tl-p.feta i{background:#1e8e3e}.tl-p.ara i{background:#f39c12;box-shadow:0 0 0 3px #f39c1255}.tl-p.ara .tx{font-weight:700}
+.tl-p.cnn .tx{background:#fff8d6;border-radius:8px;padding:2px 8px}
+.tl-s{margin:0 0 6px 72px;font-size:.78rem}.tl-sr{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px}.tl-sr span:first-child{width:42px;font-weight:700}
+.tl-sr.cnn{background:#fff8d6}.tl-sr.ara{background:#f39c12;color:#111;font-weight:700}.tl-sr button{margin-left:auto;border:0;border-radius:999px;padding:3px 9px;font:600 .72rem system-ui,sans-serif;background:var(--k);color:var(--y)}
 /* v35: seguiment de la competició */
 .tag.ara{background:#1e8e3e;color:#fff}.pgb{margin:8px 4px 0;padding:10px 12px;border-radius:12px;background:#e6f4ea;font-size:.85rem}.pgb small{color:#555}
 .pgb.pend{background:#fff3c4;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.pgb.pend span{margin-left:auto;display:flex;gap:6px}
@@ -194,7 +213,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
   <dt>Final A?</dt><dd>Possible final segons la posició a la preliminar. Sense «?» quan ja surt a la llista oficial de la final.</dd>
   <dt>BX · DSQ</dt><dd>Baixa (no s’ha presentat) · Desqualificat.</dd>
   <dt>MMP</dt><dd>Millor marca personal.</dd>
-</dl></details></footer>
+</dl></details><p id="admout" hidden style="text-align:center;margin:10px 0"><button type="button" class="rlb" id="admx">Sortir del mode administrador</button></p></footer>
 <div id="toast" hidden></div>
 <dialog id="av"><form method="dialog">
   <h3>Els meus avisos</h3>
@@ -223,6 +242,12 @@ const QS = new URLSearchParams(location.search);
 if(QS.get('a')){ store.set('cnn_vtok', QS.get('a')); }
 const TOKEN = (() => { try{ return localStorage.getItem('cnn_token') || store.get('cnn_vtok'); }catch(e){ return null; } })();
 const PUB = TOKEN ? null : QS.get('c'), PUBK = QS.get('k') || '';
+// v36: simulació per provar el seguiment sense competició en directe: ?sim=2026-12-19T17:45 (només amb sessió del club)
+const SIM = TOKEN && QS.get('sim') ? new Date(QS.get('sim')) : null;
+if(SIM && !isNaN(SIM)){
+  const RD = Date, off = SIM - RD.now();
+  window.Date = class extends RD { constructor(...a){ a.length ? super(...a) : super(RD.now() + off); } static now(){ return RD.now() + off; } };
+}
 if(QS.get('a')) history.replaceState(null, '', location.pathname + location.hash);
 function bloqueja(txt){
   if(document.getElementById('lock')) return;
@@ -353,10 +378,13 @@ function calcula(){
   X.encurs = null;
   const pg = progres()?.confirmada;
   if(pg){
-    const e = evs.find(x => x.num === String(pg.prova) && !x.final && x.start?.hour) || evs.find(x => x.num === String(pg.prova) && x.start?.hour);
+    const [pn, psr] = String(pg.prova).split('/s');
+    const e = evs.find(x => x.num === pn && !x.final && x.start?.hour) || evs.find(x => x.num === pn && x.start?.hour);
     const tc = new Date(pg.t);
     if(e && data(e.start.date, e.start.hour).toDateString() === tc.toDateString()){
-      const t0 = data(e.start.date, e.start.hour), r = X.retard[e.start.date];
+      const tb = data(e.start.date, e.start.hour), nxt = evs.filter(x => x.start?.hour).map(x => data(x.start.date, x.start.hour)).filter(t => t > tb && t.toDateString() === tb.toDateString()).sort((a, b) => a - b)[0];
+      const perS = Math.max(0.6, Math.min(25, nxt ? (nxt - tb) / 60000 / (e.start.groups.length || 1) : PER_SERIE[e.distance] || 3));
+      const t0 = new Date(+tb + (psr ? (+psr - 1) * perS : 0) * 60000), r = X.retard[e.start.date];
       if(!r || t0 >= r.t0) X.retard[e.start.date] = {t0, min: Math.max(-30, Math.min(180, (tc - t0) / 60000)), manual: true};
       if(!e.results) X.encurs = e.num;
     }
@@ -441,6 +469,71 @@ function cerca(t){
    ============================================================================ */
 const dies = () => [...new Set(D.events.map(e => (e.start || e.results).date).filter(Boolean))].sort((a, b) => dt(a) - dt(b));
 const horaEv = e => { const p = e.start || e.results; return X.serie.get(e.start?.groups[0]) || data(p.date, p.hour); };
+// v37: barra del programa del dia: una casella per prova (amb el número), verd = feta, taronja = ara, gris = pendent
+let PB = null, HX = new Set();
+const pgProva = () => { const c = progres()?.confirmada; if(!c) return null; const [n, sr] = String(c.prova).split('/s'); return {num: n, serie: sr ? +sr : null, t: c.t}; };
+function estatEv(e){
+  if(e.results && !e.results.manual) return 'feta';
+  if(X.encurs === e.num && !e.final) return 'ara';
+  return 'pend';
+}
+function seriesEv(e){ return (e.start?.groups || []).map((g, i) => ({g, i, t: X.serie.get(g)})); }
+function serieAra(e){
+  const p = pgProva(); if(p && p.num === e.num && p.serie) return p.serie;
+  const ss = seriesEv(e), ara = new Date(), c = [...ss].reverse().find(x => x.t && x.t <= ara);
+  return c ? c.i + 1 : null;
+}
+function infoEv(e){
+  const st = estatEv(e), ss = seriesEv(e), sa = st === 'ara' ? serieAra(e) : null;
+  return `<b>Prova ${esc(e.num)}</b> · ${esc(sexe(e))} ${esc(prova(e))}${ss.length ? ` · ${sa ? `sèrie ${sa} de ${ss.length}` : `${ss.length} sèrie${ss.length > 1 ? 's' : ''}`}` : ''} · ${st === 'feta' ? '✓ feta' : st === 'ara' ? '● ara' : '~' + hhmm(horaEv(e))}`;
+}
+function barraProgres(evs, d){
+  if(evs.length < 2) return '';
+  let algunaAra = evs.some(({e}) => estatEv(e) === 'ara');
+  const segs = evs.map(({e, i}) => {
+    let st = estatEv(e);
+    if(!algunaAra && st === 'pend' && d === avuiS() && horaEv(e) <= new Date()){ st = 'ara'; algunaAra = true; }   // estimada
+    return `<button class="pb-s ${st}${PB === i ? ' sel' : ''}" data-pb="${i}">${esc(e.num)}${e.final ? 'F' : ''}</button>`;
+  }).join('');
+  const fetes = evs.filter(({e}) => estatEv(e) === 'feta').length;
+  const sel = PB != null && evs.find(x => x.i === PB);
+  return `<div class="pb"><div class="pb-t"><b>Programa</b><small>${fetes} de ${evs.length} proves fetes</small></div><div class="pb-b">${segs}</div>
+    ${sel ? `<div class="pb-i">${infoEv(sel.e)} <button data-go="${sel.i}">Veure-la ›</button></div>` : '<div class="pb-i mut">Toca una prova per veure quina és</div>'}</div>`;
+}
+// v37: previsió horària amb línia de temps vertical: hores (cada 15 min), les proves al seu lloc i on som ara
+function vistaHorari(){
+  const evs = D.events.map((e, i) => ({e, i})).filter(({e}) => e.start || e.results).sort((a, b) => (horaEv(a.e) - horaEv(b.e)) || a.i - b.i);
+  const ses = {};
+  for(const x of evs){ const d = (x.e.start || x.e.results).date, k = d + (horaEv(x.e).getHours() < 14 ? 'M' : 'T'); (ses[k] ??= {d, mati: k.endsWith('M'), l: []}).l.push(x); }
+  const ara = new Date(), PX = 2.2;                      // píxels per minut entre elements
+  let html = '<div class="card hr-c"><h3>🕒 Previsió horària</h3><p class="mut">Hora estimada de cada prova, corregida amb el retard real. Toca una prova per veure’n les sèries. En groc, les del club.</p>';
+  for(const k of Object.keys(ses)){
+    const {d, mati, l} = ses[k];
+    html += `<div class="ses">${esc(diaLlarg(d))} · ${mati ? 'Matí' : 'Tarda'}</div><div class="tl">`;
+    const items = l.map(x => ({t: horaEv(x.e), x}));
+    const t0 = items[0].t, t1 = items.at(-1).t;
+    for(let q = new Date(Math.ceil(t0 / 9e5) * 9e5); q <= t1; q = new Date(+q + 9e5)) items.push({t: q, tick: true});
+    if(d === avuiS() && ara >= t0 && ara <= new Date(+t1 + 30 * 6e4)) items.push({t: ara, now: true});
+    items.sort((a, b) => (a.t - b.t) || (a.tick ? -1 : b.tick ? 1 : a.now ? 1 : -1));
+    let prev = null;
+    for(const it of items){
+      const gap = prev ? Math.max(0, Math.min(60, (it.t - prev) / 6e4 * PX)) : 0; prev = it.t;
+      const st = `style="margin-top:${gap.toFixed(0)}px"`;
+      if(it.tick){ html += `<div class="tl-k" ${st}><span>${hhmm(it.t)}</span></div>`; continue; }
+      if(it.now){ html += `<div class="tl-ara" ${st}><span>ARA ${hhmm(it.t)}</span></div>`; continue; }
+      const {e, i} = it.x, est = estatEv(e), ss = seriesEv(e), cnn = (e.results || e.start).groups.some(g => g.rows.some(r => esClub(r.club)));
+      const obert = HX.has(i), sa = est === 'ara' ? serieAra(e) : null;
+      html += `<div class="tl-p ${est}${cnn ? ' cnn' : ''}" ${st}><button class="tl-b" data-hx="${i}"><span class="h">${est === 'feta' ? '✓' : '~' + hhmm(it.t)}</span><i></i><span class="tx"><b>Prova ${esc(e.num)}</b> · ${esc(sexe(e))} ${esc(prova(e))}${e.final ? ' · final' : ''}${ss.length ? `<small>${sa ? `● sèrie ${sa} de ${ss.length}` : `${ss.length} sèrie${ss.length > 1 ? 's' : ''}`}</small>` : ''}</span></button>`;
+      if(obert){
+        html += `<div class="tl-s">${ss.length && est !== 'feta' ? ss.map(({g, i: j, t}) => `<div class="tl-sr${sa === j + 1 ? ' ara' : ''}${g.rows.some(r => esClub(r.club)) ? ' cnn' : ''}"><span>~${t ? hhmm(t) : '–'}</span><span>${esc(g.label || 'Sèrie ' + (j + 1))}</span>${d === avuiS() ? `<button data-pg="${esc(e.num)}/s${j + 1}">${ADMIN ? '▶ Ara' : '📣 Ara'}</button>` : ''}</div>`).join('') : ''}
+          <button class="rlb" data-go="${i}">Veure la prova ›</button></div>`;
+      }
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+  return html + '</div>';
+}
 function vistaDia(d){
   const evs = D.events.map((e, i) => ({e, i})).filter(({e}) => (e.start || e.results).date === d)
     .sort((a, b) => (data((a.e.start || a.e.results).date, (a.e.start || a.e.results).hour) - data((b.e.start || b.e.results).date, (b.e.start || b.e.results).hour)) || a.i - b.i);
@@ -448,6 +541,7 @@ function vistaDia(d){
   let html = nx && nx.date === d ? fitxa(nx) : '';
   const ret = X.retard[d];
   html += bannerProgres(d);
+  html += barraProgres(evs, d);
   if(ret && d === avuiS()) html += `<div style="margin:8px 4px 0"><span class="ret${ret.min >= 3 ? ' tard' : ''}">${ret.manual ? '📣 ' : ''}${Math.abs(ret.min) < 3 ? 'La competició va en hora' : ret.min > 0 ? `Va amb retard: +${Math.round(ret.min)} min` : `Va avançada ${Math.round(-ret.min)} min`}</span></div>`;
   for(const [nomS, l] of [['Matí', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] < 14)], ['Tarda', evs.filter(({e}) => +((e.start || e.results).hour || '0').split(':')[0] >= 14)]]){
     if(!l.length) continue;
@@ -624,7 +718,7 @@ function vistaResum(){
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
     <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
     ${(n => n ? `<div class="stats" style="margin-top:6px"><div><span class="mmp">MMP</span> ${n}<small>millors marques personals</small></div></div>` : '')(nMMP())}
-    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}
+    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}${ADMIN ? cardTemps() : ''}
     <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${uniq(x.items)} ${uniq(x.items) === 1 ? 'prova' : 'proves'}${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
 
@@ -802,7 +896,8 @@ function pintaTabs(){
   for(const x of Object.values(SW)) if(s ? x === s : x.cnn) for(const i of x.items) cnt[i.date] = (cnt[i.date] || 0) + 1;
   const tot = s ? s.items.length : Object.values(SW).filter(x => x.cnn).length;
   document.getElementById('tabs').innerHTML = ds.map(d => `<button data-d="${esc(d)}" class="${d === DAY ? 'on' : ''}${s ? ' sb' : ''}">${esc(diaNom(d))}${cnt[d] ? `<b>${cnt[d]}</b>` : ''}</button>`).join('')
-    + `<button data-d="resum" class="${DAY === 'resum' ? 'on' : ''}${s ? ' sb' : ''}">Resum${tot ? `<b>${tot}</b>` : ''}</button>`;
+    + `<button data-d="resum" class="${DAY === 'resum' ? 'on' : ''}${s ? ' sb' : ''}">Resum${tot ? `<b>${tot}</b>` : ''}</button>`
+    + `<button data-d="horari" class="${DAY === 'horari' ? 'on' : ''}">Horari</button>`;
   document.querySelector('#tabs .on')?.scrollIntoView({inline:'center', block:'nearest'});
   const nx = propera(s);
   document.getElementById('extra').innerHTML = (nx ? `<button class="nxt" data-go="${nx.ix}">~${hhmm(nx.when)} · ${esc(diaNom(nx.date).slice(0, 3))} · ${nx.part.entry ? '' : (fl(nx.g) ? 'Final ' + esc(fl(nx.g)) : 'Sèrie ' + esc(sl(nx.g) || '')) + ' · C' + esc(nx.r.lane ?? '') + ' · '}${esc(prova(nx.e))}</button>` : '')
@@ -820,6 +915,7 @@ function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
   if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
+  if(SIM) for(const e of D.events){ const pt = e.start || e.entry; if(pt?.hour && e.results && data(pt.date, pt.hour) > new Date()){ e.start ??= e.entry; delete e.results; } }
   aplicaRelleus(); aplicaClassif(); unificaNoms();
   calcula(); indexa();
   if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador
@@ -828,14 +924,14 @@ function pinta(){
     SEL = t ? t.name : '';
     if(t){ store.set('cnn_sel_' + C, SEL); history.replaceState(null, '', '#' + encodeURIComponent(C) + '/' + encodeURIComponent(SEL)); }
   }
-  if(DAY === null || (DAY !== 'resum' && !dies().includes(DAY))) DAY = triaDia();
+  if(DAY === null || (DAY !== 'resum' && DAY !== 'horari' && !dies().includes(DAY))) DAY = triaDia();
   document.getElementById('title').textContent = D.meet.name || 'Competició';
   const ds = dies();
   document.getElementById('sub').textContent = [D.meet.place, ds.length ? (ds.length > 1 ? `del ${dt(ds[0]).getDate()} al ${diaLlarg(ds.at(-1)).replace(/^\S+ /, '')}` : diaLlarg(ds[0])) : ''].filter(Boolean).join(' · ');
   const ci = compI(), en = [...(D.enllacos || [])]; for(const x of ci.enllacos || []) if(!en.some(y => y.u === x.u)) en.push(x);
   document.getElementById('lnk').innerHTML = (fitxaHtml(ci) ? '<button class="fxb">ℹ️ Fitxa</button>' : '') + linkHtml(en) + (ci.nota ? `<span class="nt">⚠️ ${esc(ci.nota)}</span>` : '');   // v10-11: previsió horària, Sportity, provisional…
   pintaCerca(); pintaTabs();
-  out.innerHTML = DAY === 'resum' ? vistaResum() : vistaDia(DAY);
+  out.innerHTML = DAY === 'resum' ? vistaResum() : DAY === 'horari' ? vistaHorari() : vistaDia(DAY);
   const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }
   pintaHora();
 }
@@ -892,6 +988,8 @@ out.onclick = ev => {
   if(b.id === 'avisos'){ obreAvisos(); return; }
   if(b.dataset.rl){ obreRelleus(b.dataset.rl); return; }
   if(b.dataset.cl){ obreClassif(b.dataset.cl); return; }
+  if(b.dataset.hx != null){ const k = +b.dataset.hx; HX.has(k) ? HX.delete(k) : HX.add(k); pinta(); return; }
+  if(b.dataset.pb != null && b.classList.contains('pb-s')){ PB = PB === +b.dataset.pb ? null : +b.dataset.pb; pinta(); return; }
   if(b.dataset.pg){ proposa(b.dataset.pg); return; }
   if(b.dataset.pgok){ decideix(b.dataset.pgok, 'confirma'); return; }
   if(b.dataset.pgno){ decideix(b.dataset.pgno, 'descarta'); return; }
@@ -971,7 +1069,7 @@ async function proposa(num){
     if(!r.ok) throw new Error(r.error);
     store.set(k, 1);
     if(r.progres) PG_ADMIN = r.progres;
-    toast(ADMIN ? `Prova ${num} marcada en curs ✅ Les hores i alarmes s'ajusten per a tothom` : r.estat === 'auto' ? 'Confirmat per diverses persones ✅' : 'Gràcies! Ho hem enviat als tècnics perquè ho confirmin');
+    toast(ADMIN ? `${String(num).replace('/s', ' · sèrie ')} marcada en curs ✅ Les hores i alarmes s'ajusten per a tothom` : r.estat === 'auto' ? 'Confirmat per diverses persones ✅' : 'Gràcies! Ho hem enviat als tècnics perquè ho confirmin');
     pinta();
   }catch(e){ toast('No s’ha pogut enviar. Torna-ho a provar.'); }
 }
@@ -986,11 +1084,33 @@ setInterval(() => { if(!document.hidden) llegeixProgres(); }, 30000);
 function bannerProgres(d){
   const pg = progres(); if(!pg || d !== avuiS()) return '';
   let h = '';
-  if(pg.confirmada) h += `<div class="pgb">▶ Ara es neda la <b>prova ${esc(pg.confirmada.prova)}</b> <small>(${hhmm(new Date(pg.confirmada.t))})</small></div>`;
-  if(ADMIN) for(const x of pg.pendents || []) h += `<div class="pgb pend">📣 ${x.n} ${x.n === 1 ? 'persona diu' : 'persones diuen'} que va per la <b>prova ${esc(x.prova)}</b> <small>(${hhmm(new Date(x.t))})</small>
+  const tx = p => { const [n, sr] = String(p).split('/s'); return `prova ${esc(n)}${sr ? ` · sèrie ${esc(sr)}` : ''}`; };
+  if(pg.confirmada) h += `<div class="pgb">▶ Ara es neda la <b>${tx(pg.confirmada.prova)}</b> <small>(${hhmm(new Date(pg.confirmada.t))})</small></div>`;
+  if(ADMIN) for(const x of pg.pendents || []) h += `<div class="pgb pend">📣 ${x.n} ${x.n === 1 ? 'persona diu' : 'persones diuen'} que va per la <b>${tx(x.prova)}</b> <small>(${hhmm(new Date(x.t))})</small>
     <span><button data-pgok="${esc(x.prova)}">✅ Confirmar</button><button data-pgno="${esc(x.prova)}">✖</button></span></div>`;
   return h;
 }
+
+// v37: (admin) donar per bons els resultats i passar-los a Temps › RESULTATS, com a molt aviat l'endemà de la competició
+let TV = {};
+function cardTemps(){
+  const id = D.id || C, ci = compI(), fi = ci.fi || ci.inici || (dies().at(-1) ? dies().at(-1).split('/').reverse().join('-') : '');
+  const potser = fi && avuiISO() > fi, x = TV[id];
+  if(!x){ TV[id] = {carregant: true}; crida({accio: 'tempsVisor', op: 'estat', codi: ADMIN, comp: id}).then(r => { TV[id] = r.ok ? r : {error: r.error}; pinta(); }).catch(() => { TV[id] = {error: 'xarxa'}; pinta(); }); }
+  const det = !x || x.carregant ? 'Comprovant…' : x.error ? 'No s’ha pogut consultar.' :
+    `${x.pendents} files pendents de revisar (${x.marcades} marcades) · ${x.jaHiSon} ja hi eren · ${x.importades} ja passades`;
+  return `<div class="card"><h3 style="margin:0 0 4px">📥 Resultats a Temps</h3><p style="font-size:.8rem;color:#555;margin:0 0 8px">${esc(det)}</p>
+    ${potser ? `<button class="rlb" id="tvok"${x?.marcades ? '' : ' disabled'}>✅ Donar per bons i passar-los a Temps</button><p style="font-size:.72rem;color:#777;margin:6px 0 0">Passa les files marcades de RESULTATS_VISOR. Les que vulguis treure, desmarca-les abans al full.</p>`
+      : `<p style="font-size:.78rem;margin:0">Es podrà fer a partir del ${esc(fi ? isoD(new Date(new Date(fi + 'T12:00').getTime() + 864e5).toLocaleDateString('sv')) : '–')} (l’endemà de la competició), quan els resultats ja siguin definitius.</p>`}</div>`;
+}
+document.addEventListener('click', async ev => {
+  if(ev.target.id !== 'tvok') return;
+  const id = D.id || C, x = TV[id];
+  if(!confirm(`Passo ${x?.marcades || 0} files a Temps › RESULTATS?`)) return;
+  ev.target.disabled = true; ev.target.textContent = 'Passant…';
+  try{ const r = await crida({accio: 'tempsVisor', op: 'passa', codi: ADMIN, comp: id}); toast(r.ok ? `Fet ✅ ${r.passades} files a Temps` : 'No s’ha pogut fer'); }catch(e){ toast('Sense connexió'); }
+  delete TV[id]; pinta();
+});
 
 // v34: classificació manual (proves que no tenen resultats a la web, p. ex. eliminatòries)
 function aplicaClassif(){
@@ -1103,7 +1223,7 @@ async function entraAdmin(){
   try{
     const r = await crida({accio: 'relleuVisor', op: 'llista', codi: codi.trim()});
     if(!r.ok){ toast('Codi incorrecte'); return; }
-    ADMIN = codi.trim(); store.set('cnn_admin', ADMIN); RL_NOMS = r.noms || []; omplNoms(); toast('Mode administrador activat ✏️'); if(D) pinta();
+    ADMIN = codi.trim(); store.set('cnn_admin', ADMIN); document.getElementById('admout').hidden = false; RL_NOMS = r.noms || []; omplNoms(); toast('Mode administrador activat ✏️'); if(D) pinta();
   }catch(e){ toast('Sense connexió amb el servidor'); }
 }
 function omplNoms(){
@@ -1120,6 +1240,9 @@ document.getElementById('upd').addEventListener('click', async () => {
   await carrega(); await carregaRelleus(C);
   toast(D?.updated && D.updated !== abans ? 'Dades noves carregades ✅' : 'Ja tens les últimes dades que ha publicat la torre');
 });
+// v36: sortir del mode administrador (el codi deixa de quedar guardat en aquest mòbil)
+document.getElementById('admout').hidden = !ADMIN;
+document.getElementById('admx').onclick = () => { ADMIN = ''; store.set('cnn_admin', ''); document.getElementById('admout').hidden = true; toast('Has sortit del mode administrador'); pinta(); };
 }
 </script>
 </body></html>
