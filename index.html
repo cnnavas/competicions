@@ -20,7 +20,7 @@ header{background:var(--k);color:#fff;padding:calc(12px + env(safe-area-inset-to
 .top{display:flex;align-items:flex-start;gap:10px}
 h1{margin:0;font-size:.98rem;line-height:1.2;text-transform:uppercase}
 .sub{color:#cfcfcf;font-size:.8rem;margin-top:3px}
-.upd{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--y);margin-top:4px}
+.upd{display:inline-flex;align-items:center;gap:6px;font-size:.75rem;color:var(--y);margin-top:4px;cursor:pointer;background:none;border:0;padding:4px 0;font-family:inherit}.upd::after{content:'↻';font-size:.9rem;margin-left:2px}
 .upd i{width:7px;height:7px;border-radius:50%;background:var(--y)} .upd.old i{background:#888} .upd.live i{animation:pul 1.6s infinite}
 @keyframes pul{50%{opacity:.25}} @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 #comp{display:none!important;width:100%;margin-top:8px;font:600 .8rem system-ui,sans-serif;padding:6px 8px;border-radius:8px;border:1.5px solid #555;background:var(--k);color:#fff}
@@ -170,7 +170,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
   <h1 id="title">CN Navàs · Competicions</h1><div class="sub" id="sub"></div><div id="lnk" class="lnk"></div>
-  <div class="upd old" id="upd"><i></i><span>Carregant…</span></div>
+  <button type="button" class="upd old" id="upd" title="Toca per actualitzar"><i></i><span>Carregant…</span></button>
   <select id="comp" aria-label="Competició" hidden></select>
   <button id="compb" type="button" hidden><span></span><b>▾</b></button>
   <div class="cerca"><input id="q" type="search" placeholder="Busca un nedador o nedadora…" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" aria-label="Busca un nedador">
@@ -454,7 +454,8 @@ function filaProva(e, i){
       if(leg) return `<span class="w pp">${esc(r.name)} · ${r.status ? esc(r.status) : ord(r.place)} · el seu tram <b>${esc(leg.leg || '–')}</b></span><span class="w">Temps de l'equip <b>${esc(r.time || '–')}</b></span>`;
       const ins = X.entry.get(`${e.num}|${r.name}`)?.t, mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, pf = X.final.get(r);
       const cl = (cats || [{g, r}]).map(c => `${esc(c.g.label || 'Classificació')} · ${c.r.status ? esc(c.r.status) : '<b>' + ord(c.r.place) + '</b>'}`).join(' &nbsp;|&nbsp; ');
-      const spx = (r.splits || []).length ? `<span class="w">Parcials ${[...r.splits].sort((a, b) => a.d - b.d).map(x => `${x.d} m <b>${esc(x.t)}</b>`).join(' · ')}</span>` : '';
+      const sx = splitsDe(e, r), hx = sx.find(x => x.d === e.distance / 2);
+      const spx = sx.length > 1 ? `<span class="w">Parcials ${sx.map(x => `${x.d} m <b>${esc(x.t)}</b>`).join(' · ')}${hx && r.time ? ` · 1a meitat <b>${esc(hx.t)}</b> · 2a meitat <b>${fmt(secs(r.time) - secs(hx.t))}</b>` : ''}</span>` : '';
       return `<span class="w pp">${cl}${r.lane != null ? ' · carrer ' + esc(r.lane) : ''}${pf ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}</span>
         <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${MMPB(r)}${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}${r.pts ? ` · ${r.pts} punts` : ''}</span>${spx}${r.motiu ? `<span class="w">⚠️ ${esc(r.motiu)}</span>` : ''}`;
     }).join('') + '</div>';
@@ -465,7 +466,7 @@ function filaProva(e, i){
   return `<div class="ev${me.length ? ' me' : club.length ? ' club' : ''}${OPEN.has(i) ? ' open' : ''}" id="ev-${i}">
     <button class="eh" data-ev="${i}"><span class="h">${res ? '' : '~'}${hhmm(t)}</span>
       <span class="nm">${badges}<br>${sexe(e)} ${esc(prova(e))}<small>Prova ${esc(e.num)}${est ? ' · ' + esc(est) : ''}</small></span>
-      <span class="r">${med ? MED(med) : ''}${club.length ? `<span class="cn">${club.length} CNN</span>` : ''}<span class="ar">⌄</span></span>${who}</button>
+      <span class="r">${med ? MED(med) : ''}${club.length ? `<span class="cn">${new Set(club).size} CNN</span>` : ''}<span class="ar">⌄</span></span>${who}</button>
     ${OPEN.has(i) ? taula(e) : ''}</div>`;
 }
 function taula(e){
@@ -476,7 +477,7 @@ function taula(e){
       const noms = r.members ? r.members.map(m => m.name) : [r.name];
       const cls = SEL && noms.includes(SEL) ? 'me' : esClub(r.club) ? 'club' : '';
       const med = X.medal.get(r), pf = res && X.final.get(r);
-      const k = `${e.num}${e.final ? 'F' : ''}|${r.name}`, spl = res && (r.splits || []).length > 1;
+      const k = `${e.num}${e.final ? 'F' : ''}|${r.name}`, spl = res && splitsDe(e, r).length > 1;
       let dr = '';
       if(res && r.time && !r.members){
         const mt = e.final ? X.mati.get(`${e.num}|${r.name}`) : null, ins = X.entry.get(`${e.num}|${r.name}`)?.t;
@@ -492,14 +493,20 @@ function taula(e){
     }).join('');
   }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
+// v33c: parcials amb el temps final al final (si el PDF només porta els primers)
+function splitsDe(e, r){
+  const sp = [...(r.splits || [])].sort((a, b) => a.d - b.d).filter((x, i, a) => !i || x.d !== a[i - 1].d);
+  if(sp.length && r.time && e.distance && sp.at(-1).d < e.distance) sp.push({d: e.distance, t: r.time});
+  return sp;
+}
 function parcials(e, r){
-  let sp = [...r.splits].sort((a, b) => a.d - b.d).filter((x, i, a) => !i || x.d !== a[i - 1].d);
+  let sp = splitsDe(e, r);
   if(e.distance > 50 && sp.some(x => x.d % 50 === 0)) sp = sp.filter(x => x.d % 50 === 0);
   const cum = sp.map(x => secs(x.t)), tr = cum.map((c, i) => c - (i ? cum[i - 1] : 0));
-  const mn = Math.min(...tr), mx = Math.max(...tr), mig = Math.floor(sp.length / 2);
+  const mn = Math.min(...tr), mx = Math.max(...tr), iMig = sp.findIndex(x => x.d === e.distance / 2), mig = iMig >= 0 ? iMig + 1 : Math.floor(sp.length / 2);
   const p1 = cum[mig - 1], p2 = cum.at(-1) - p1;
   return `<div class="spl"><div class="bars">${tr.map(t => `<i class="${t === mn ? 'f' : t === mx ? 's' : ''}" style="height:${Math.round(40 + 60 * (t - mn * .9) / ((mx - mn * .9) || 1))}%"></i>`).join('')}</div>
-    <table>${sp.map((x, i) => `<tr><td>${x.d} m</td><td class="t">${esc(x.t)}</td><td class="t ${tr[i] === mn ? 'up' : tr[i] === mx ? 'dn' : ''}">${fmt(tr[i])}</td></tr>`).join('')}</table>
+    <table>${sp.map((x, i) => `<tr><td>${x.d} m${i && x.d - sp[i - 1].d !== sp[0].d ? ` <small>(${sp[i - 1].d}–${x.d})</small>` : ''}</td><td class="t">${esc(x.t)}</td><td class="t ${tr[i] === mn ? 'up' : tr[i] === mx ? 'dn' : ''}">${fmt(tr[i])}</td></tr>`).join('')}</table>
     ${sp.length >= 2 && mig >= 1 ? `<div>1a meitat ${fmt(p1)} · 2a meitat ${fmt(p2)} (${fmtDiff(p2 - p1)})</div>` : ''}</div>`;
 }
 // la propera prova del nedador buscat, en gran
@@ -920,7 +927,7 @@ function unificaNoms(){
   for(const r of files){
     const [cog, nm = ''] = r.name.split(',').map(x => x.trim());
     if(nm.replace(/\./g, '').length > 1) continue;
-    const c = [...(sencers[`${norm(cog)}|${r.year}|${norm(abrev(r.club))}`] || [])].filter(n => norm(n.split(',')[1] || '').startsWith(norm(nm.replace(/\./g, ''))));
+    const c = [...(sencers[`${norm(cog)}|${r.year}|${norm(abrev(r.club))}`] || [])].filter(n => norm((n.split(',')[1] || '').trim()).startsWith(norm(nm.replace(/\./g, '')).trim()));
     if(c.length === 1) r.name = c[0];
   }
 }
@@ -1006,6 +1013,13 @@ function omplNoms(){
 }
 if(new URLSearchParams(location.search).has('admin')) entraAdmin();
 else if(ADMIN) crida({accio: 'relleuVisor', op: 'llista', codi: ADMIN}).then(r => { if(r.ok){ RL_NOMS = r.noms || []; omplNoms(); } else { ADMIN = ''; store.set('cnn_admin', ''); if(D) pinta(); } }).catch(() => {});
+// v33b: tocar «Actualitzat…» força a tornar a demanar les dades
+document.getElementById('upd').addEventListener('click', async () => {
+  const abans = D?.updated;
+  toast('Comprovant si hi ha dades noves…');
+  await carrega(); await carregaRelleus(C);
+  toast(D?.updated && D.updated !== abans ? 'Dades noves carregades ✅' : 'Ja tens les últimes dades que ha publicat la torre');
+});
 }
 </script>
 </body></html>
