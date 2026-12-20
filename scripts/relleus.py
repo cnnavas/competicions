@@ -42,9 +42,12 @@ def revisa(cfg, cada=120):
     ids = {x['id'] for x in cfg.get('competicions', [])}
     canvi = False
     tots = d.get('relleus') or {}
+    cls = d.get('classif') or {}
     for comp in ids:
         p = os.path.join(DADES, comp, 'relleus.json')
-        nou = tots.get(comp) or {}
+        nou = dict(tots.get(comp) or {})
+        if cls.get(comp):
+            nou['_classif'] = cls[comp]                # v34: classificacions manuals (proves sense resultats a la web)
         try:
             vell = json.load(open(p, encoding='utf-8'))
         except Exception:

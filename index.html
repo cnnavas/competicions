@@ -166,6 +166,9 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 #rld .nota{font-size:.75rem;color:#666;margin:6px 0 0}#rld .btns{display:flex;gap:8px;justify-content:flex-end;padding:0 14px 14px}
 #rld .btns button{font:600 .9rem system-ui,sans-serif;border-radius:999px;padding:8px 16px;border:0}#rld .btns .pri{background:var(--y);color:#111}#rld .btns button:not(.pri){background:#eee;color:#111}
 #mus{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;width:44px;height:44px;border-radius:50%;border:2px solid var(--y);background:var(--k);color:#fff;font-size:1.2rem;box-shadow:0 2px 8px #0005;cursor:pointer}#mus.on{background:var(--y);color:#111}
+#lock{position:fixed;inset:0;z-index:999;background:var(--k);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+#lock img{width:96px}#lock h2{margin:0;color:var(--y)}#lock p{margin:0;max-width:320px;color:#ddd;line-height:1.4}
+#lock a{background:var(--y);color:#111;font-weight:800;border-radius:999px;padding:13px 22px;text-decoration:none}
 </style></head><body>
 <header><div class="in">
   <img id="logo" src="icones/logo-cap.png" alt="CN Navàs">
@@ -179,10 +182,8 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 </div></header>
 <div class="bar"><div class="in"><div id="tabs"></div><div id="extra"></div></div></div>
 <main class="in" id="out"></main>
-<button id="mus" type="button" aria-label="Música de fons" title="Música de fons">🔈</button>
-<audio id="musa" src="musica/fons.mp3" loop preload="none"></audio>
 <div id="compsh" hidden><div class="fons"></div><div class="pan" role="dialog" aria-label="Tria la competició"><div class="tir"></div><h2>Competicions</h2><div class="ll"></div></div></div>
-<footer class="in"><button id="vbt" class="vbt" type="button">▶ Mira el vídeo: tot el que pots fer amb aquesta app</button><details><summary>Què vol dir…?</summary><dl>
+<footer class="in"><details><summary>Què vol dir…?</summary><dl>
   <dt>Colors</dt><dd>En groc, els nedadors del teu club. En verd, el nedador que has buscat.</dd>
   <dt>Hora amb «~»</dt><dd>Hora estimada de la sèrie: surt de l’horari i es corregeix sola amb el retard real.</dd>
   <dt>PAP · Cambra de sortida</dt><dd>L’activació abans de nedar (20 min abans de la sèrie) i quan cal presentar-se a la cambra (10 min abans).</dd>
@@ -199,27 +200,45 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
   <label for="av-pro">Avís de la sèrie</label><select id="av-pro"></select>
   <div class="btns"><button value="cancel">Cancel·lar</button><button value="ok" class="pri">Desar</button></div>
 </form></dialog>
-<dialog id="vd"><video id="vv" controls playsinline preload="none" poster="promo.jpg"></video><form method="dialog"><div class="btns"><button value="ok" class="pri">Tancar</button></div></form></dialog>
 <dialog id="fxd"><div id="fxc"></div><form method="dialog"><div class="btns"><button value="ok" class="pri">Tancar</button></div></form></dialog>
 <dialog id="rld"><div class="card" id="rlc"></div><div class="btns"><button type="button" id="rlx">Cancel·lar</button><button type="button" class="pri" id="rlok">Desar</button></div></dialog>
 <datalist id="rlnoms"></datalist>
 <dialog id="ring"><form method="dialog"><h3 id="rg-h"></h3><p id="rg-p"></p><div class="btns"><button value="ok" class="pri">D’acord</button></div></form></dialog>
 <script>
-// v20 · vídeo de presentació (sempre disponible al peu de la pàgina)
-document.addEventListener('DOMContentLoaded', () => {
-  const vd = document.getElementById('vd'), vv = document.getElementById('vv');
-  document.getElementById('vbt').onclick = () => { if (!vv.getAttribute('src')) vv.src = 'promo.mp4'; vd.showModal(); vv.play().catch(() => {}); };
-  vd.addEventListener('close', () => vv.pause());
-});
 {
 /* ============================================================================
    1. Estat i dades: primer el que hi ha guardat al mòbil (instantani), després la xarxa
    ============================================================================ */
 const store = {get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
                set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+// v34: el visor és només per al club. S'obre (1) amb la sessió de la App CNN (cnn_token, mateix domini),
+// (2) des de la App CNN amb ?a=…, o (3) amb l'enllaç d'una competició concreta (?c=…&k=…, el del Telegram):
+//     aleshores només es veu aquella competició, sense selector.
+const QS = new URLSearchParams(location.search);
+if(QS.get('a')){ store.set('cnn_vtok', QS.get('a')); }
+const TOKEN = (() => { try{ return localStorage.getItem('cnn_token') || store.get('cnn_vtok'); }catch(e){ return null; } })();
+const PUB = TOKEN ? null : QS.get('c'), PUBK = QS.get('k') || '';
+if(QS.get('a')) history.replaceState(null, '', location.pathname + location.hash);
+function bloqueja(txt){
+  if(document.getElementById('lock')) return;
+  const d = document.createElement('div'); d.id = 'lock';
+  d.innerHTML = `<img src="icones/icon-192.png" alt=""><h2>Només per al club</h2><p>${txt}</p><a href="https://cnnavas.github.io/app/">Obrir la App CNN</a>`;
+  document.body.appendChild(d);
+}
+if(!TOKEN && !PUB) bloqueja('Aquest visor és per als nedadors i les famílies del CN Navàs. Entra-hi des de la App CNN amb el teu codi.');
+if(PUB){
+  (async () => {
+    try{
+      const l = await (await fetch('dades/public.json', {cache: 'no-cache'})).json();
+      const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(PUBK)))].map(b => b.toString(16).padStart(2, '0')).join('');
+      if(!PUBK || l[PUB] !== h) bloqueja('Aquest enllaç no és vàlid. Entra des de la App CNN amb el teu codi.');
+    }catch(e){ bloqueja('No s’ha pogut comprovar l’enllaç. Torna-ho a provar o entra des de la App CNN.'); }
+  })();
+}
 const ruta = () => { const h = decodeURIComponent(location.hash.slice(1)).split('/'); return {c: h[0] || null, sw: h.slice(1).join('/') || ''}; };
 let I = store.get('cnn_idx') || null;                       // llista de competicions
-let C = ruta().c || store.get('cnn_comp') || null;          // competició triada
+let C = PUB || ruta().c || store.get('cnn_comp') || null;          // competició triada (v34: amb l'enllaç públic, només aquella)
 let D = (C && store.get('cnn_res_' + C)) || null;            // dades de la competició
 if(D && D.id && D.id !== C) D = null;                       // v21: una còpia d'una altra competició no val
 const MMPB = r => r && r.mmp ? '<span class="mmp">MMP</span>' : '';   // v13: millor marca personal (només la marca, mai el temps anterior)
@@ -240,7 +259,7 @@ let X = null, SW = {};
 async function carrega(){
   try{
     const ri = await fetch('dades/competicions.json', {cache:'no-cache'});
-    if(ri.ok){ I = await ri.json(); store.set('cnn_idx', I); pintaSelector(); }
+    if(ri.ok){ I = await ri.json(); if(PUB) I.competicions = I.competicions.filter(c => c.id === PUB); else store.set('cnn_idx', I); pintaSelector(); }
     if(!C && I?.competicions?.length) C = (I.competicions.find(c => c.activa) || I.competicions.filter(c => c.updated).sort((x, y) => y.updated.localeCompare(x.updated))[0] || I.competicions[0]).id;
     if(!C) return;
     const c = C;                                               // v21: si mentrestant canvien de competició, no barregem dades
@@ -491,7 +510,7 @@ function taula(e){
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
-  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
+  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
 // v33c: parcials amb el temps final al final (si el PDF només porta els primers)
 function splitsDe(e, r){
@@ -780,7 +799,7 @@ function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
   if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
-  aplicaRelleus(); unificaNoms();
+  aplicaRelleus(); aplicaClassif(); unificaNoms();
   calcula(); indexa();
   if(SEL && !SW[SEL]){                           // v10: des de la App CNN arriba «Nom Cognoms»: es busca el nedador
     const w = norm(SEL).split(/\s+/).filter(Boolean), cand = w.length ? Object.values(SW).filter(s => w.every(x => s.key.includes(x))) : [];
@@ -851,6 +870,7 @@ out.onclick = ev => {
   const b = ev.target.closest('button, [data-k], [data-sw], [data-go]'); if(!b) return;
   if(b.id === 'avisos'){ obreAvisos(); return; }
   if(b.dataset.rl){ obreRelleus(b.dataset.rl); return; }
+  if(b.dataset.cl){ obreClassif(b.dataset.cl); return; }
   if(b.dataset.ev != null){ const i = +b.dataset.ev; OPEN.has(i) ? OPEN.delete(i) : OPEN.add(i); pinta(); return; }
   if(b.dataset.fav){ const n = b.dataset.fav; FAV = FAV.includes(n) ? FAV.filter(x => x !== n) : [...FAV, n]; store.set('cnn_fav', FAV); toast(FAV.includes(n) ? 'Ara el segueixes: el tindràs sempre a dalt' : 'Ja no el segueixes'); pinta(); return; }
   if(b.dataset.cal){ ics(b.dataset.cal); return; }
@@ -866,6 +886,7 @@ out.onclick = ev => {
 };
 addEventListener('hashchange', () => {
   const r = ruta();
+  if(PUB && r.c && r.c !== PUB){ history.replaceState(null, '', '#' + encodeURIComponent(PUB)); return; }
   if(r.c && r.c !== C){ C = r.c; store.set('cnn_comp', C); D = store.get('cnn_res_' + C); if(D && D.id && D.id !== C) D = null; pintaSelector(); carrega(); }
   if(r.sw !== SEL){ SEL = r.sw; DAY = null; }
   pinta();
@@ -881,25 +902,6 @@ setInterval(revisaAvisos, 20000); revisaAvisos();
 document.addEventListener('visibilitychange', () => { if(!document.hidden) carrega(); });
 if('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-// v30: música de fons (composta pel Jaime), apagada per defecte i a volum baix; el visor recorda si la vols
-(() => {
-  const b = document.getElementById('mus'), a = document.getElementById('musa');
-  a.volume = 0.18;
-  const posa = on => { b.classList.toggle('on', on); b.textContent = on ? '🔊' : '🔈'; store.set('cnn_musica', on); };
-  const engega = () => a.play().then(() => posa(true)).catch(() => posa(false));
-  b.onclick = () => a.paused ? engega() : (a.pause(), posa(false));
-  if(store.get('cnn_musica')){                       // el mòbil no deixa sonar sense tocar res: arrenca al primer toc
-    b.textContent = '🔊'; b.classList.add('on');
-    const u = ev => { if(ev.target !== b && a.paused) engega(); };
-    document.addEventListener('pointerdown', u, {once: true, capture: true});
-  }
-  // els avisos de «et toca nedar» i el vídeo s'han de sentir bé: la música s'atura i torna després
-  for(const id of ['ring', 'vd']){
-    const d = document.getElementById(id); if(!d) continue;
-    new MutationObserver(() => { if(d.open && !a.paused){ a.pause(); d.dataset.mus = 1; } else if(!d.open && d.dataset.mus){ delete d.dataset.mus; a.play().catch(() => {}); } }).observe(d, {attributes: true, attributeFilter: ['open']});
-  }
-  document.addEventListener('visibilitychange', () => { if(document.hidden && !a.paused){ a.pause(); a.dataset.bg = 1; } else if(!document.hidden && a.dataset.bg){ delete a.dataset.bg; a.play().catch(() => {}); } });
-})();
 
 // ===========================================================================
 // v32: ordre dels relleus indicat pel club (quan els resultats en línia no el porten)
@@ -930,6 +932,45 @@ function unificaNoms(){
     const c = [...(sencers[`${norm(cog)}|${r.year}|${norm(abrev(r.club))}`] || [])].filter(n => norm((n.split(',')[1] || '').trim()).startsWith(norm(nm.replace(/\./g, '')).trim()));
     if(c.length === 1) r.name = c[0];
   }
+}
+// v34: classificació manual (proves que no tenen resultats a la web, p. ex. eliminatòries)
+function aplicaClassif(){
+  const id = D.id || C, CL = {...(RL?._classif || {}), ...(RL_LOCAL[id]?._classif || {})};
+  for(const e of D.events){
+    if(e.relay) continue;
+    const k = `${e.num}|${e.final ? 'F' : ''}`, fl = CL[k];
+    if(e.results && !e.results.manual) continue;
+    if(!fl || !fl.length){ if(e.results?.manual) delete e.results; continue; }
+    const font = [e.start, e.entry].filter(Boolean).flatMap(p => p.groups.flatMap(g => g.rows));
+    const rows = fl.map(f => { const o = font.find(r => norm(nom(r.name)) === norm(nom(f.nom)) || norm(r.name) === norm(f.nom));
+      return {place: +f.pos || null, status: null, name: o ? o.name : f.nom, year: o?.year || '', club: o?.club || '', time: f.temps || null}; });
+    const pt = e.start || e.entry || {};
+    e.results = {date: pt.date, hour: pt.hour, manual: true, groups: [{label: 'Classificació indicada pel club', rows}]};
+  }
+}
+function obreClassif(clau){
+  const [num, f] = clau.split('|'), e = D.events.find(x => x.num === num && (x.final ? 'F' : '') === f);
+  if(!e) return;
+  const noms = [...new Set([e.start, e.entry].filter(Boolean).flatMap(p => p.groups.flatMap(g => g.rows)).map(r => nom(r.name)))].sort((a, b) => a.localeCompare(b));
+  document.getElementById('rlnoms').innerHTML = noms.map(n => `<option value="${esc(n)}">`).join('');
+  const ara = e.results?.manual ? e.results.groups[0].rows : [];
+  const n = Math.max(8, ara.length + 2);
+  document.getElementById('rlc').innerHTML = `<h3>🏁 ${esc(sexe(e))} ${esc(prova(e))}</h3>
+    <p class="nota">Classificació d'una prova que no té resultats a la web. Escriu o tria el nom (pot ser de qualsevol club) i, si el saps, el temps. Deixa-ho tot en blanc per esborrar-la.</p>
+    <div id="rleqs">${Array.from({length: n}, (_, i) => `<label><span>${i + 1}r</span><input class="cn" list="rlnoms" autocomplete="off" value="${esc(ara[i] ? nom(ara[i].name) : '')}" placeholder="Nom"><input class="ct" inputmode="decimal" style="flex:0 0 86px" value="${esc(ara[i]?.time || '')}" placeholder="Temps"></label>`).join('')}</div>`;
+  document.getElementById('rlok').onclick = async () => {
+    const bt = document.getElementById('rlok'); bt.disabled = true; bt.textContent = 'Desant…';
+    const files = [...document.querySelectorAll('#rleqs label')].map((l, i) => ({pos: i + 1, nom: l.querySelector('.cn').value.trim(), temps: l.querySelector('.ct').value.trim()})).filter(x => x.nom);
+    try{
+      const r = await crida({accio: 'relleuVisor', op: 'classif', codi: ADMIN, comp: D.id || C, prova: num, final: f, files});
+      if(!r.ok) throw new Error(r.error || 'error');
+      const id = D.id || C; ((RL_LOCAL[id] ??= {})._classif ??= {})[`${num}|${f}`] = files;
+      store.set('cnn_rl_local', RL_LOCAL);
+      document.getElementById('rld').close(); toast('Desat ✅ En un parell de minuts ho veurà tothom'); pinta();
+    }catch(err){ toast(err.message === 'codi' ? 'Codi d’administrador incorrecte' : 'No s’ha pogut desar. Torna-ho a provar.'); }
+    bt.disabled = false; bt.textContent = 'Desar';
+  };
+  document.getElementById('rld').showModal();
 }
 function aplicaRelleus(){
   const R = relleusDe(D.id || C);
@@ -1011,7 +1052,7 @@ function omplNoms(){
   const tots = [...new Set([...RL_NOMS, ...club.map(nom)])].sort((a, b) => a.localeCompare(b));
   document.getElementById('rlnoms').innerHTML = tots.map(n => `<option value="${esc(n)}">`).join('');
 }
-if(new URLSearchParams(location.search).has('admin')) entraAdmin();
+if(new URLSearchParams(location.search).has('admin') && TOKEN) entraAdmin();
 else if(ADMIN) crida({accio: 'relleuVisor', op: 'llista', codi: ADMIN}).then(r => { if(r.ok){ RL_NOMS = r.noms || []; omplNoms(); } else { ADMIN = ''; store.set('cnn_admin', ''); if(D) pinta(); } }).catch(() => {});
 // v33b: tocar «Actualitzat…» força a tornar a demanar les dades
 document.getElementById('upd').addEventListener('click', async () => {

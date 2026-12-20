@@ -316,6 +316,11 @@ def _fitxa(cfg, c, k=None):
 
 def index(cfg):
     """dades/competicions.json: la llista que ensenya el selector de la pàgina (la més recent primer)."""
+    try:                                           # v34: claus dels enllaços d'una sola competició
+        import acces
+        acces.publica(cfg, DADES)
+    except Exception as e:
+        print('  ! accés', e)
     llista = []
     for c in cfg['competicions']:
         r = load(os.path.join(DADES, c['id'], 'resultats.json'), None)

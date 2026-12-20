@@ -314,7 +314,11 @@ def missatges(comp, res, club, ara=None):
     tots = sorted({n for s in ss for n in s['nedadors']})
     curt = noms_curts(tots)
     nom, lloc = res.get('meet', {}).get('name') or comp.get('nom', ''), res.get('meet', {}).get('place') or comp.get('lloc', '')
-    url = VISOR + comp['id']
+    try:                                           # v34: enllaç que només obre aquesta competició
+        import acces
+        url = acces.enllac(comp['id'])
+    except Exception:
+        url = VISOR + comp['id']
     out = []
     # v24 · previa: 2 dies abans (de 18 a 22 h) o, si no ha pogut ser, l'endemà de 9 a 22 h
     amb = [x for x in ss if x['nedadors']]
