@@ -62,6 +62,11 @@ def _data_iso(d):
         return ''
 
 
+def _net(t):
+    import unicodedata
+    return ' '.join(unicodedata.normalize('NFKD', str(t).lower()).encode('ascii', 'ignore').decode().split())
+
+
 def files(c, res, club, dades=None):
     """Llista de files: {data, comp, piscina, crono, nadador, ll, prova, estat, s, temps, parcials[], obs, clau}"""
     d = dades if dades is not None else marques._llegeix()
@@ -85,6 +90,23 @@ def files(c, res, club, dades=None):
             return f"{pn} {cog.title()}", ''
         return nom_fcn.title(), ''
 
+    # v40: l'ordre dels relleus que el club indica al visor (dades/<id>/relleus.json) quan el PDF no porta els noms
+    try:
+        manual = json.load(open(os.path.join(DADES, c['id'], 'relleus.json'), encoding='utf-8'))
+    except Exception:
+        manual = {}
+    canon = {}
+    for e0 in res.get('events', []):
+        if e0.get('relay'):
+            continue
+        for part in ('results', 'start', 'entry'):
+            for g0 in (e0.get(part) or {}).get('groups', []):
+                for x0 in g0.get('rows', []):
+                    nm = x0.get('name', '')
+                    if ',' in nm:
+                        cog, pn = [t.strip() for t in nm.split(',', 1)]
+                        canon.setdefault(_net(f"{pn} {cog}"), (nm, x0.get('year', '')))
+
     for e in res.get('events', []):
         r = e.get('results')
         if not r or r.get('provisional'):
@@ -104,7 +126,17 @@ def files(c, res, club, dades=None):
                     t_rel = x.get('time') or x.get('status') or ''
                     ord_eq = f"equip {telegram.ord_txt(x['place'], 'M')} ({t_rel})" if x.get('place') else f"equip ({t_rel})"
                     nom_rel = f"relleu {e.get('legs') or 4}x{e['distance']} {e.get('style', '')}"
-                    for i, m in enumerate(x.get('members') or []):
+                    membres = x.get('members') or []
+                    mk = manual.get(f"{e['num']}|{'F' if e.get('final') else ''}|{x.get('name', '')}")
+                    if mk and any(mk.get('noms') or []):
+                        postes = x.get('postes') or []
+                        membres = []
+                        for j, n in enumerate(mk['noms']):
+                            if not n:
+                                continue
+                            nf, an = canon.get(_net(n), (n, ''))
+                            membres.append({'name': nf, 'year': an, 'leg': postes[j] if j < len(postes) else None})
+                    for i, m in enumerate(membres):
                         nom, ll = nedador(m.get('name', ''), m.get('year'))
                         estil = ESTILS_RELLEU[i] if e.get('style') == 'Estils' and i < 4 else e.get('style', '')
                         s = secs(m.get('leg'))
