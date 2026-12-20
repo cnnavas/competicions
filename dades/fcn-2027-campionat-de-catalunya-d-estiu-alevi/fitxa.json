@@ -1,5 +1,11 @@
 {
- "acces": "Marca mínima",
- "normativa": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22817",
+ "piscina": 50,
+ "carrers": 10,
+ "termini": "2027-06-01",
+ "llista_prov": "2027-06-02",
+ "llista_def": "2027-06-04",
+ "relleus": "Sí",
+ "acces": "Per rànquing, màx. 4 proves",
+ "normativa": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22849",
  "auto": true
 }

@@ -1343,6 +1343,97 @@
    "fi": "2026-11-21",
    "calendari": null,
    "trobada": "2026-12-20"
+  },
+  "6612": {
+   "nom": "3a J. Lliga Preb/Benj + Trofeu Ciutat d'Amposta - CN Amposta (05/12/2026)",
+   "inici": "2026-12-05",
+   "fi": "2026-12-05",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6613": {
+   "nom": "ETAPA 16 - Trofeu Màster Ciutat d'Esplugues (10-04-2027)",
+   "inici": "2027-04-10",
+   "fi": "2027-04-10",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6614": {
+   "nom": "Supercopa Femenina - Iberdrola 26/27",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6615": {
+   "nom": "Supercopa Masculina - 26-27",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6616": {
+   "nom": "Trofeu Sant Narcís \"Promeses\" - GEiEG (24/10/2026)",
+   "inici": "2026-10-24",
+   "fi": "2026-10-24",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6617": {
+   "nom": "1a J. Lliga Preb/Benj - CN Mediterrani (17/10/2026)",
+   "inici": "2026-10-17",
+   "fi": "2026-10-17",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6618": {
+   "nom": "1a J. Lliga Preb/Benj - GEiEG (17/10/2026)",
+   "inici": "2026-10-17",
+   "fi": "2026-10-17",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6619": {
+   "nom": "1a J. Lliga Infantil + Trofeu Absolut i Júnior - CN L'Hospitalet (11/10/2026)",
+   "inici": "2026-10-11",
+   "fi": "2026-10-11",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6620": {
+   "nom": "1a J. Lliga Infantil Tarraswim - CN Vila-seca (10/10/2026)",
+   "inici": "2026-10-10",
+   "fi": "2026-10-10",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6621": {
+   "nom": "2a J. Lliga Preb/Benj/Ale - CN Rubí (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6622": {
+   "nom": "1a J. Lliga Infantil + Trofeu Absolut i Júnior - CN Premià (24/10/2026)",
+   "inici": "2026-10-24",
+   "fi": "2026-10-24",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6623": {
+   "nom": "2a J. Lliga Infantil + Trofeu Absolut i Júnior - CN Premià (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
+  },
+  "6624": {
+   "nom": "2a J. Lliga Preb/Benj - CN L'Hospitalet (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-20"
   }
  }
 }
