@@ -258,9 +258,41 @@ def passada(comp, estat, ronda, club=None):
         if llegeix(comp, 'Totals_' + re.sub(r'[^\w.-]', '_', url.rsplit('/', 1)[-1].removesuffix('.pdf')), url, estat, carpeta):
             canvis += 1
             save(os.path.join(carpeta, 'acabada.json'), {'per': 'resultats complets', 'url': url, 'quan': dt.datetime.now().isoformat(timespec='seconds')})
+    if comp.get('url_base'):                       # v41: PDF de progressió (els penja l'organització en acabar)
+        canvis += llegeix_progressio(comp, comp['url_base'].rstrip('/') + '/', estat, carpeta)
     for url in comp.get('fitxers', []):
         canvis += llegeix(comp, url.rsplit('/', 1)[-1].removesuffix('.pdf'), url, estat, carpeta)
     return canvis
+
+
+def llegeix_progressio(comp, base, estat, carpeta):
+    """ProgressionDetails.pdf i ProgressionSummary.pdf → dades/<id>/progressio.json. Quan hi són, la competició s'ha acabat."""
+    import progressio
+    pg = load(os.path.join(carpeta, 'progressio.json'), {}) or {}
+    canvi = False
+    for nom, clau, fn in (('ProgressionDetails', 'detall', progressio.detall), ('ProgressionSummary', 'sumari', progressio.sumari)):
+        st = estat.setdefault(nom, {})
+        if st.get('missing') and st['missing'] > 2 and int(time.time()) % 600 > 30:
+            continue                                   # mentre no hi és, es mira de tant en tant
+        try:
+            data = fetch(base + nom + '.pdf', st)
+        except Exception as e:
+            print('  !', nom, e)
+            continue
+        if not data:
+            continue
+        with tempfile.NamedTemporaryFile(suffix='.pdf') as f:
+            f.write(data)
+            f.flush()
+            txt = subprocess.run(['pdftotext', '-layout', '-enc', 'UTF-8', f.name, '-'], capture_output=True).stdout.decode('utf-8', 'replace')
+        pg[clau] = fn(txt)
+        canvi = True
+        print(f'  ✓ {nom}: {len(pg[clau])} línies')
+    if canvi:
+        save(os.path.join(carpeta, 'progressio.json'), pg)
+        if pg.get('detall'):
+            save(os.path.join(carpeta, 'acabada.json'), {'per': 'resum de progressió', 'quan': dt.datetime.now().isoformat(timespec='seconds')})
+    return 1 if canvi else 0
 
 
 def ajunta(comp, club):
@@ -281,7 +313,15 @@ def ajunta(comp, club):
             else:
                 dest['results'] = dict(info, provisional=e['provisional'])
     ordre = sorted(events.values(), key=lambda e: (int(e['num']), e['final']))
+    pg = load(os.path.join(DADES, comp['id'], 'progressio.json'), None)
+    if pg and pg.get('detall'):                    # v41: proves sense resultats (eliminatòries…) des del resum de progressió
+        try:
+            import progressio
+            progressio.omple({'events': ordre}, pg['detall'])
+        except Exception as e:
+            print('  ! progressió', e)
     return {
+        'progressio': (pg or {}).get('sumari'),
         'id': comp['id'],
         'meet': {'name': comp.get('nom') or meet.get('name', ''), 'place': comp.get('lloc') or meet.get('place', '')},
         'club': club,

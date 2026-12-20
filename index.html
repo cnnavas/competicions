@@ -430,7 +430,7 @@ function calcula(){
       const per = {};
       for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.time) (per[r.year] ??= []).push(r);
       for(const l of Object.values(per)) l.sort((a, b) => secs(a.time) - secs(b.time)).slice(0, 4).forEach((r, i) => X.medal.set(r, i + 1));
-    } else for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 4) X.medal.set(r, r.place);
+    } else if(!e.results.progressio || e.results.manual) for(const g of e.results.groups) for(const r of g.rows) if(!r.status && r.place >= 1 && r.place <= 4) X.medal.set(r, r.place);   // v41: la 1a ronda d'una eliminatòria no dona medalles
   }
 }
 
@@ -627,7 +627,7 @@ function taula(e){
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
-  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.results && enDirecte() && (e.start || e.entry)?.date === avuiS() && X.encurs !== e.num ? `<button class="rlb" data-pg="${esc(e.num)}">${ADMIN ? '▶ Marcar: ara es neda aquesta prova' : '📣 Ara s’està nedant aquesta prova'}</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
+  }).join('')}</table>${e.relay && ADMIN ? `<button class="rlb" data-rl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Ordre dels relleus del club</button>` : ''}${!e.results && enDirecte() && (e.start || e.entry)?.date === avuiS() && X.encurs !== e.num ? `<button class="rlb" data-pg="${esc(e.num)}">${ADMIN ? '▶ Marcar: ara es neda aquesta prova' : '📣 Ara s’està nedant aquesta prova'}</button>` : ''}${!e.relay && ADMIN && (!e.results || e.results.manual || e.results.progressio) ? `<button class="rlb" data-cl="${esc(e.num)}|${e.final ? 'F' : ''}">✏️ Classificació manual</button>` : ''}${part.pdf ? `<a class="pdf" href="${esc(part.pdf)}" target="_blank" rel="noopener">Veure el PDF oficial</a>` : ''}`;
 }
 // v33c: parcials amb el temps final al final (si el PDF només porta els primers)
 function splitsDe(e, r){
@@ -722,7 +722,7 @@ function vistaResum(){
   return `<div class="card"><div class="who-h">${escut(D.club?.nom || '')}<div><b>${esc(D.club?.nom || 'El club')}</b><small>${club.length} nedadors en aquesta competició</small></div></div>
     <div class="stats s4"><div>${MED(1)} ${md[0]}</div><div>${MED(2)} ${md[1]}</div><div>${MED(3)} ${md[2]}</div><div>${MED(4)} ${md[3]}</div></div>
     ${(n => n ? `<div class="stats" style="margin-top:6px"><div><span class="mmp">MMP</span> ${n}<small>millors marques personals</small></div></div>` : '')(nMMP())}
-    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}${ADMIN ? cardTemps() : ''}
+    <div class="acts"><button id="avisos">Els meus avisos</button></div></div>${cardPunts()}${cardProgres()}${ADMIN ? cardTemps() : ''}
     <div class="card lst">${club.map(x => { const n = propera(x); return `<button data-sw="${esc(x.name)}">${escut(x.club)}<span><b>${FAV.includes(x.name) ? '★ ' : ''}${esc(nom(x.name))}</b><small>${esc(x.year)} · ${uniq(x.items)} ${uniq(x.items) === 1 ? 'prova' : 'proves'}${n ? ` · propera ~${hhmm(n.when)} ${esc(diaNom(n.date).slice(0, 3).toLowerCase())}` : ''}</small></span><span class="k">›</span></button>`; }).join('') || '<p class="empty">Cap nedador del club en aquesta competició.</p>'}</div>`;
 }
 
@@ -1094,6 +1094,15 @@ function bannerProgres(d){
   return h;
 }
 
+// v41: rànquing de progressió per clubs (ProgressionSummary.pdf de l'organització)
+function cardProgres(){
+  const l = D.progressio; if(!l || !l.length) return '';
+  const meu = l.find(x => esClub(x.club));
+  return `<details class="card"><summary style="cursor:pointer"><b>📈 Progressió del club</b>${meu ? ` · <b>${meu.pct}%</b> · ${meu.lloc}r de ${l.length} clubs` : ''}</summary>
+    <p style="font-size:.75rem;color:#666;margin:6px 0">Percentatge de millora dels temps respecte de les marques d’inscripció (més de 100% vol dir que s’ha millorat).</p>
+    ${l.map(x => `<div style="display:flex;gap:8px;padding:4px 0;border-top:1px solid #eee;font-size:.85rem${esClub(x.club) ? ';font-weight:700;background:#fff8d6' : ''}"><span style="width:26px">${x.lloc}.</span><span style="flex:1">${esc(x.club)}</span><b>${x.pct}%</b></div>`).join('')}</details>`;
+}
+
 // v37: (admin) donar per bons els resultats i passar-los a Temps › RESULTATS, com a molt aviat l'endemà de la competició
 function cardTemps(){ try{ return cardTemps_(); }catch(e){ return ''; } }
 function cardTemps_(){
@@ -1121,7 +1130,7 @@ function aplicaClassif(){
   for(const e of D.events){
     if(e.relay) continue;
     const k = `${e.num}|${e.final ? 'F' : ''}`, fl = CL[k];
-    if(e.results && !e.results.manual) continue;
+    if(e.results && !e.results.manual && !(e.results.progressio && fl?.length)) continue;   // v41: la classificació manual mana sobre la del resum de progressió
     if(!fl || !fl.length){ if(e.results?.manual) delete e.results; continue; }
     const font = [e.start, e.entry].filter(Boolean).flatMap(p => p.groups.flatMap(g => g.rows));
     const rows = fl.map(f => { const o = font.find(r => norm(nom(r.name)) === norm(nom(f.nom)) || norm(r.name) === norm(f.nom));
