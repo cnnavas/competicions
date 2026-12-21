@@ -1434,6 +1434,195 @@
    "fi": "2026-11-07",
    "calendari": null,
    "trobada": "2026-12-20"
+  },
+  "6625": {
+   "nom": "1a J. Lliga Infantil + Trofeu Tardor Inf/Jun/Abs - CN Sant Feliu (12/10/2026)",
+   "inici": "2026-10-12",
+   "fi": "2026-10-12",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6626": {
+   "nom": "Proves Nivell RFEN Cat. Aleví I-II/Inf/Jun - CN Granollers (24-10-26 - 09:00h)",
+   "inici": "2026-10-24",
+   "fi": "2026-10-24",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6627": {
+   "nom": "2a J. Lliga Ale/Infantil + Trofeu - CE INEFC Lleida (31/10/2026)",
+   "inici": "2026-10-31",
+   "fi": "2026-10-31",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6628": {
+   "nom": "Circuit Trofeus Girosona - 32a edició Trofeu Memorial Raül Ramos - CN Olot (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6629": {
+   "nom": "2a J. Lliga Aleví - CN Tortosa (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6630": {
+   "nom": "ETAPA 21 - VI Trofeu Ciutat de l'Hospitalet (XX-XX-2027)",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6631": {
+   "nom": "Winchester City Penguins (GBR - Vilafranca)",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6632": {
+   "nom": "1a J. Lliga Infantil + Trofeu Tardor Absolut i Júnior - CN Granollers (31/10/2026)",
+   "inici": "2026-10-31",
+   "fi": "2026-10-31",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6633": {
+   "nom": "2a J. Lliga Aleví - CN Figueres (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6634": {
+   "nom": "2a J. Lliga Preb/Benj/Ale - CN Mataró (07/11/2026)",
+   "inici": "2026-11-07",
+   "fi": "2026-11-07",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6635": {
+   "nom": "2a J. Lliga Infantil + Tarraswim (A+B)  - CN Tàrraco (07/11/206)",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6636": {
+   "nom": "2a J. Lliga Preb/benj + Trofeu Tardor Jun/Abs - CN Sabadell (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6637": {
+   "nom": "2a J. Lliga Infantil + Trofeu Tardor Inf/Jun/Abs - CN Caldes (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6638": {
+   "nom": "2a J. Lliga Aleví - CN Sant Andreu (14/11/2026)",
+   "inici": "2026-11-14",
+   "fi": "2026-11-14",
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6639": {
+   "nom": "Waterpolo Adaptat - FCEDF",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6640": {
+   "nom": "NORUEGA - SITGES",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6641": {
+   "nom": "---------ELIMINADA---------------",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6642": {
+   "nom": "22th Open Dutch Masters Championships P25",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6643": {
+   "nom": "European Aquatics Masters Championships P25",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6644": {
+   "nom": "Campionati Italiani Indoor Unipol di Nuoto Torino",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6645": {
+   "nom": "Rainbow Swim Berlin 2025 P50",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6646": {
+   "nom": "Campionato Regionale Master Lombardia",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6647": {
+   "nom": "Damini Masters 3rd International Open Tournament",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6648": {
+   "nom": "European Masters Championchip 2026",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6649": {
+   "nom": "CE Open Máster de Fondo",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6650": {
+   "nom": "CE Open Máster de Invierno Castellon",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
+  },
+  "6651": {
+   "nom": "IV Campeonato de Baleares MASTER de Invierno 25-26",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-21"
   }
  }
 }
