@@ -2183,6 +2183,286 @@
    "fi": "2026-12-12",
    "calendari": null,
    "trobada": "2026-12-22"
+  },
+  "6732": {
+   "nom": "3a J. Lliga Preb/Benj - CN Catalunya (13/12/2026)",
+   "inici": "2026-12-13",
+   "fi": "2026-12-13",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6733": {
+   "nom": "3a J. Lliga Aleví - CN L'Hospitalet (13/12/2026)",
+   "inici": "2026-12-13",
+   "fi": "2026-12-13",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6734": {
+   "nom": "Trofeu Hivern - CN Cornellà (19/12/2026)",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6735": {
+   "nom": "51è Trofeu Nadal // 31è Trofeu JF Reyes - CN Tàrraco (19/12/2026)",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6736": {
+   "nom": "VI Trofeu Nadal Maria Riera Inf/Abs - CN Navàs (19/12/2026)",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6737": {
+   "nom": "IV Trofeu Nadal - CN Martorell (19/12/2026) ",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6738": {
+   "nom": "SOUTH WEST REGION SHORT COURSE WINTER CHAMPIONSHIPS",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6739": {
+   "nom": "XXXVI Cto. Espana OPEN de verano MASTERS",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6740": {
+   "nom": "Campionat Espanya Hivern Open (p25)",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6741": {
+   "nom": "Procés Selecció Policia Portuària Port de Tarragona (FCN) - 2026",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6742": {
+   "nom": "3a J. Lliga Preb/Benj - CE Mediterrani (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6743": {
+   "nom": "3a J. Lliga Preb/Benj/Ale - CN Masnou (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6744": {
+   "nom": "12a Copa Barcelona Abs.Fem. - 6è Memorial José Cuesta (2 i 3-01-2027)",
+   "inici": "2027-01-03",
+   "fi": "2027-01-03",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6745": {
+   "nom": "57a Copa Barcelona Abs.Masc. - 6è Memorial José Cuesta (2 i 3-01-2027)",
+   "inici": "2027-01-03",
+   "fi": "2027-01-03",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6746": {
+   "nom": "4a J. Lliga Preb/Benj - CN Figueres (09/01/2027)",
+   "inici": "2027-01-09",
+   "fi": "2027-01-09",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6747": {
+   "nom": "4a J. Lliga Preb/Benj - CN Granollers (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6748": {
+   "nom": "4a J. Lliga Preb/Benj/Ale - CN Sant Adrià (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6749": {
+   "nom": "Trofeu Nadal 2026 Prebe/Benj/Ale/Inf/Jun/Abs/Màster - Nat Fed Andorra (19/12/2026)",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6750": {
+   "nom": "4a J. Lliga Aleví - CN Cambrils (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6751": {
+   "nom": "4a J. Lliga Preb/Benj - CN Reus Ploms (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6752": {
+   "nom": "4a J. Lliga Aleví - CN Figueres (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6753": {
+   "nom": "4a J. Lliga Aleví - CN Premià (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6754": {
+   "nom": "4a J. Lliga Preb/Benj + Trofeu Reis - CN Cornellà (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6755": {
+   "nom": "4a J. Lliga Preb/Benj - CN Sant Andreu (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6756": {
+   "nom": "4a J. Lliga Preb/Benj - CN Terrassa (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6757": {
+   "nom": "25a Copa Nadal - 6è Memorial Antoni Duran - Port Tarragona (26-12-2026)",
+   "inici": "2026-12-26",
+   "fi": "2026-12-26",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6758": {
+   "nom": "3a J. Lliga Preb/Benj/Ale - CN Rubí (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6759": {
+   "nom": "3a J. Lliga Aleví + Trofeu INEF Lleida - CE INEF Lleida (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6760": {
+   "nom": "2ª Etapa Circuito Andaluz Máster - Córdoba",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6761": {
+   "nom": "VII Batalla d'Estils Ale/Inf/Jun/Abs - CN Santa Perpètua (19/12/2026)",
+   "inici": "2026-12-19",
+   "fi": "2026-12-19",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6762": {
+   "nom": "Trofeu Arena Swim Meeting - CN Sant Andreu (28/12/2026)",
+   "inici": "2026-12-28",
+   "fi": "2026-12-28",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6763": {
+   "nom": "4a J. Lliga Preb/Benj - CN Sant Feliu (17/01/2027)",
+   "inici": "2027-01-17",
+   "fi": "2027-01-17",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6764": {
+   "nom": "117a Copa Nadal Port de Barcelona (25-12-2026)",
+   "inici": "2026-12-25",
+   "fi": "2026-12-25",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6765": {
+   "nom": "CHRISTMAS CUP ESPANYA FEM vs EEUU - CN Terrassa (05/12/2026)",
+   "inici": "2026-12-05",
+   "fi": "2026-12-05",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6766": {
+   "nom": "Trofeu Reis - CN Lleida (05/01/2027)",
+   "inici": "2027-01-05",
+   "fi": "2027-01-05",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6767": {
+   "nom": "4a J. Lliga Infantil + Presa de Temps Jun/Abs - CN Centelles (23/01/2027)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6768": {
+   "nom": "Trofeu Memorial Pol Martínez - CN Vallirana (23/01/2027)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6769": {
+   "nom": "4a J. Lliga Aleví - CN Martorell (23/01/2027)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6770": {
+   "nom": "4a J. Lliga Aleví - CN L'Hospitalet (23/01/2027)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6771": {
+   "nom": "4a J. Lliga Infantil + Presa de Temps Jun/Abs - GEN Roses (23/01/2027)",
+   "inici": "2027-01-23",
+   "fi": "2027-01-23",
+   "calendari": null,
+   "trobada": "2026-12-22"
   }
  }
 }
