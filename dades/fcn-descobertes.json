@@ -1903,6 +1903,286 @@
    "fi": null,
    "calendari": null,
    "trobada": "2026-12-21"
+  },
+  "6692": {
+   "nom": "TRIESTE  - TERRASSA",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6693": {
+   "nom": "TRF GINEBRA - CNB",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6694": {
+   "nom": "CAMPIONAT BRAZIL - CNB",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6695": {
+   "nom": "TYR PRO SACRAMENTO - CNB",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6696": {
+   "nom": "CHAMPIONAT FRANCE - CNB",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6697": {
+   "nom": "20260527i28 MN - SANT FELIU",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6698": {
+   "nom": "FRIEDRIKSTAD NORUEGA JAO BRAGA - SITGES",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6699": {
+   "nom": "LAMBERSTER NORUEGA JAO BRAGA - SITGES",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6700": {
+   "nom": "ITALIA - BARCELONETA",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6701": {
+   "nom": "NORUEGA - SITGES",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6702": {
+   "nom": "UKRAINA - CNB",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6703": {
+   "nom": "COPA COMEN - ANDORRA",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6704": {
+   "nom": "OPEN TURBO CHRISTMAS CUP ALEVI FEMENI 2026/2027",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6705": {
+   "nom": "OPEN TURBO CHRISTMAS CUP ALEVI MIXT 2026/2027",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6706": {
+   "nom": "OPEN TURBO CHRISTMAS CUP BENJAMI MIXT 2026/2027",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6707": {
+   "nom": "1a J Lliga Catalana de Natació Adaptada - FCEDF",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6708": {
+   "nom": "Ct. Catalunya Universitari - CN Barcelona (22/11/2026) ",
+   "inici": "2026-11-22",
+   "fi": "2026-11-22",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6709": {
+   "nom": "3a J. Lliga Preb/Benj + Trofeu Ciutat de Mollerussa - CN Mollerussa (05/12/2026)",
+   "inici": "2026-12-05",
+   "fi": "2026-12-05",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6710": {
+   "nom": "3a J. Lliga Preb/Benj - CN Atlètic - Barceloneta (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6711": {
+   "nom": "3a J. Lliga Preb/Benj - CN Vallirana (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6712": {
+   "nom": "3a J. Lliga Preb/benj - CN Olot (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6713": {
+   "nom": "3a J. Lliga Preb/Benj/Ale - CN Premià (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6714": {
+   "nom": "3a J. Lliga Aleví - CN Cornellà (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6715": {
+   "nom": "Proves Nivell RFEN Cat. Aleví I-II - CN Barcelona (21-11-26 - 09:00h)",
+   "inici": "2026-11-21",
+   "fi": "2026-11-21",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6716": {
+   "nom": "3a J. Lliga Aleví - UE Horta (05/12/2026)",
+   "inici": "2026-12-05",
+   "fi": "2026-12-05",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6717": {
+   "nom": "3a J. Lliga Aleví - CN Vilafranca (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6718": {
+   "nom": "3a J. Lliga Aleví - CN Sant Andreu (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6719": {
+   "nom": "3a J. Lliga Aleví - CN Banyoles (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6720": {
+   "nom": "3a J. Lliga Aleví - CN Centelles (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6721": {
+   "nom": "3a J. Lliga Aleví - CN Terrassa (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6722": {
+   "nom": "3a J. Lliga Preb/Benj - CN Esplugues (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6723": {
+   "nom": "3a J. Lliga Aleví - CN Salou (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6724": {
+   "nom": "3a J. Lliga Pre/Benj/Ale/Inf /Jun/Abs - Nat Fed Andorrana (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6725": {
+   "nom": "Copa Espanya Clubs Div. Honor- CN Sabadell (18 al 20/12/2026)",
+   "inici": "2026-12-20",
+   "fi": "2026-12-20",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6726": {
+   "nom": "XIX Ct. Catalunya Open AAOO Abs/Jun I-II/Inf - Lloc PDT (XX-XX-2027)",
+   "inici": null,
+   "fi": null,
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6727": {
+   "nom": "3a J. Lliga Preb/Benj/Ale + Trofeu Tardor - CN Caldes (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6728": {
+   "nom": "3a J. Lliga Preb/Benj - CN Vic-Etb (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6729": {
+   "nom": "3a J. Lliga Aleví - CN El Prat (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6730": {
+   "nom": "3a J. Lliga Preb/Benj - CN Viladecans (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
+  },
+  "6731": {
+   "nom": "3a J. Lliga Preb/Benj/Ale - CN Calella (12/12/2026)",
+   "inici": "2026-12-12",
+   "fi": "2026-12-12",
+   "calendari": null,
+   "trobada": "2026-12-22"
   }
  }
 }
