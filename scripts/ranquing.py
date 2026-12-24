@@ -154,7 +154,7 @@ def ranquings_fcn(c):
 def actualitza(cfg, forca=False):
     """Baixa i llegeix els rànquings de les competicions properes. Retorna True si algun ha canviat."""
     avui = dt.date.today().isoformat()
-    limit = (dt.date.today() + dt.timedelta(days=31)).isoformat()
+    limit = (dt.date.today() + dt.timedelta(days=75)).isoformat()   # v42: abans 31 dies (el Combinat Aleví publica el rànquing 6 setmanes abans)
     canvi = False
     for c in cfg.get('competicions', []):
         if not (c.get('ranquings') or c.get('fcn')) or not (avui <= (c.get('fi') or c.get('inici') or '') and (c.get('inici') or '9') <= limit):
