@@ -1,0 +1,86 @@
+{
+ "ranquings": [
+  {
+   "data": "15/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2014",
+     "classificats": 120,
+     "no_classificats": 107,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 123,
+       "nom": "JULIA COMERMA GALIANO",
+       "temps": "3:10,13",
+       "estat": "N",
+       "espera": 3
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2015",
+     "classificats": 120,
+     "no_classificats": 148,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 115,
+       "nom": "DANNA SEGURA BLAYA",
+       "temps": "3:17,91",
+       "estat": "C",
+       "espera": null
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2014",
+     "classificats": 120,
+     "no_classificats": 91,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 34,
+       "nom": "ARITZ DEL CORRAL LARA",
+       "temps": "2:45,55",
+       "estat": "C",
+       "espera": null
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2015",
+     "classificats": 121,
+     "no_classificats": 123,
+     "renuncies": 0,
+     "club": []
+    }
+   ],
+   "t": "Aleví",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22990",
+   "nom_doc": "Rànquing classificatori per edat - Provisional"
+  }
+ ],
+ "docs": [
+  {
+   "id": "22841",
+   "nom": "Normativa 13. CC Aleví Combinat Hivern",
+   "data": "2026-12-16 11:16:01",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22841",
+   "cat": "Aleví"
+  },
+  {
+   "id": "22990",
+   "nom": "Rànquing classificatori per edat - Provisional",
+   "data": "2026-12-15 16:48:25",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22990",
+   "cat": "Aleví"
+  }
+ ],
+ "llegit": "2026-12-25T00:00"
+}
