@@ -478,6 +478,13 @@ def main():
         rfen_descobreix.competicions_descobertes(cfg)
     except Exception as e:
         print('  ! rfen descobertes', e)
+    if not a.comp:                                 # v43: correus de la FCN (natacio@natacio.cat) → revisar al moment
+        try:
+            import correus_fcn
+            if correus_fcn.revisa(cfg, index) and a.push:
+                push()
+        except Exception as e:
+            print('  ! correus fcn', e)
     actives = [c for c in cfg['competicions'] if (c['id'] in a.comp if a.comp else es_activa(c))]
     if a.comp and not actives:
         print('No trobo', a.comp, 'a config.json')
