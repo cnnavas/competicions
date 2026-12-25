@@ -47,6 +47,13 @@ def desa_resultats(c, club):
         if os.path.exists(cami) and not load(cami, {}).get('events'):
             os.remove(cami)
         return
+    try:                                           # v44: nedadors del club amb la selecció (al «club» hi surt la federació)
+        import seleccions
+        n = seleccions.aplica(res, club)
+        if n:
+            print(f'  {n} files de selecció → {club.get("nom")}')
+    except Exception as e:
+        print('  ! seleccions', e)
     if marques:
         try:
             n = len(marques.marca(res, c, club))

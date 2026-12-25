@@ -623,7 +623,7 @@ function taula(e){
         ? `${esc(r.name)}<span class="mem">Postes: ${r.postes.map(t => '<b>' + esc(t) + '</b>').join(' · ')}</span>`
         : r.members
         ? `${esc(r.name)}${r.members.map(m => `<span class="mem">${SEL === m.name ? '<b>' : ''}${esc(nom(m.name))}${SEL === m.name ? '</b>' : ''}${m.leg ? ' · <b>' + esc(m.leg) + '</b>' : ''}</span>`).join('')}${r.manual ? '<span class="tag man">ordre indicat pel club</span>' : ''}`
-        : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · <span class="abr${esClub(r.club) ? ' cnn' : ''}">${esc(abrev(r.club))}</span>${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
+        : `${esc(nom(r.name))}${pf && (cls || FAV.includes(r.name)) ? ` <span class="tag fp${pf.ok ? '' : ' q'}">Final ${esc(pf.l)}${pf.ok ? '' : '?'}</span>` : ''}<small>${esc(r.year)} · <span class="abr${esClub(r.club) ? ' cnn' : ''}">${esc(abrev(r.club))}</span>${r.sel ? ' · ' + esc(r.sel) : ''}${spl ? ' · parcials ' + (SPL.has(k) ? '▴' : '▾') : ''}</small>`;
       return `<tr class="${cls}"${r.members ? '' : ` data-sw="${esc(r.name)}"`}${spl ? ` data-k="${esc(k)}"` : ''}><td class="p">${res ? esc(r.status || r.place || '') : esc(r.lane ?? (part.entry ? j + 1 : ''))}</td><td class="e">${escut(r.club)}</td>
         <td class="n">${nmCell}</td><td class="t">${esc(r.time || (res ? '–' : 'NT'))}${MMPB(r)}${dr}</td><td class="m">${med ? MED(med) : ''}</td></tr>${spl && SPL.has(k) ? `<tr><td colspan="5" style="padding:0">${parcials(e, r)}</td></tr>` : ''}`;
     }).join('');
