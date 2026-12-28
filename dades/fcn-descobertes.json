@@ -2631,6 +2631,34 @@
    "fi": null,
    "calendari": null,
    "trobada": "2026-12-23"
+  },
+  "6796": {
+   "nom": "4a J. Lliga Preb/Benj/Ale + Trofeu Absolut - Sallent ACF (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-28"
+  },
+  "6797": {
+   "nom": "4a J. Lliga Aleví - Gramenet AN (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-28"
+  },
+  "6798": {
+   "nom": "4a J. Lliga Preb/Benj - CN Santa Perpètua (16/01/2027)",
+   "inici": "2027-01-16",
+   "fi": "2027-01-16",
+   "calendari": null,
+   "trobada": "2026-12-28"
+  },
+  "6799": {
+   "nom": "Proves Nivell RFEN Cat. Aleví II/Inf - CN Les Franqueses (22-01-27 - 18:00h)",
+   "inici": "2027-01-22",
+   "fi": "2027-01-22",
+   "calendari": null,
+   "trobada": "2026-12-28"
   }
  }
 }
