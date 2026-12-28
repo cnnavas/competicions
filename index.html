@@ -883,15 +883,18 @@ async function pintaRanquing(id){
       ${s.club.length ? s.club.map(x => `<div class="pt-f club"><b class="pos">${x.pos}${s.sexe === 'F' ? 'a' : 'è'}</b><span><b>${esc(nomP(x.nom))}</b><small>${esc(x.temps)} · ${est(x, s.sexe)}</small></span></div>`).join('')
         : '<div class="rq-n">Cap nedador del club.</div>'}</div>`).join('')}
     ${q.u ? `<a class="rq-pdf" href="${esc(q.u)}" target="_blank" rel="noopener">📄 Veure el PDF de la Federació</a>` : ''}</div>`).join('')
-    + (d.docs || []).filter(x => x.previsio).map(x => previsioHtml(x, d.ranquings, nomP)).join('')
+    + (d.docs || []).filter(x => x.previsio).map(x => previsioHtml(x, d.ranquings, nomP, d.docs)).join('')
     + (d.docs?.length ? `<div class="card rnqc"><h3>📄 Documents de la Federació</h3>${d.docs.map(x => `<a class="rq-doc" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.nom)}</b><small>${esc(x.cat || '')}${x.data ? ' · ' + esc(x.data.slice(0, 10).split('-').reverse().join('/')) : ''}</small></a>`).join('')}</div>` : '');
 }
 // v46: previsió horària de la FCN resumida: horaris clau de cada sessió i les proves dels nostres
-function previsioHtml(x, rqs, nomP){
+function previsioHtml(x, rqs, nomP, docs){
   const pv = x.previsio, q = (rqs || []).find(r => r.t === x.cat), nos = [];
-  for(const s of (q?.seccions || [])) for(const n of s.club) if(n.estat !== 'R') nos.push({ nom: nomP(n.nom), sexe: s.sexe, any: String(s.any), ok: n.estat === 'C', espera: n.espera });
+  // v47: llista definitiva → només els classificats (inscrits definitius publicats, rànquing no provisional o passada la data de la llista definitiva)
+  const ld = (compI() || {}).fitxa?.llista_def, avui = new Date().toISOString().slice(0, 10);
+  const def = (docs || []).some(y => y.cat === x.cat && /inscrits definitius|llista definitiva/i.test(y.nom)) || q?.provisional === false || (ld && avui > ld);
+  for(const s of (q?.seccions || [])) for(const n of s.club) if(n.estat === 'C' || (!def && n.estat !== 'R')) nos.push({ nom: nomP(n.nom), sexe: s.sexe, any: String(s.any), ok: n.estat === 'C', espera: n.espera });
   const fila = (ic, t, h) => h ? `<div class="ph-r"><span>${ic} ${t}</span><b>${esc(h)}</b></div>` : '';
-  return `<div class="card rnqc"><h3>🕒 Previsió horària · ${esc((x.cat || '').toLowerCase())}</h3>
+  return `<div class="card rnqc"><h3>🕒 Previsió horària · ${esc((x.cat || '').toLowerCase())}${def ? '' : ' <span class="prov">Llista provisional</span>'}</h3>
     <small class="dt">${esc(pv.titol || '')}</small>
     ${pv.sessions.map(s => {
       const meus = nos.map(n => ({ n, pr: s.proves.filter(p => p.sexe === n.sexe && p.any === n.any) })).filter(o => o.pr.length);
