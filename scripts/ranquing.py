@@ -117,6 +117,11 @@ FCN_API = 'https://esb.optimalwayconsulting.com/fcnat/1/Se6zwx4E4nd8facPWIaM1knT
 FCN_FITXER = 'https://www.natacio.cat/wp-json/files/ow-getFile?file='
 
 
+FCN_S3 = 'https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/'
+FCN_TIPUS = {'PREVISIO_HORARIA': 'Previsió horària', 'PROV_INSCRITS': 'Inscrits provisionals', 'DEF_INSCRITS': 'Inscrits definitius',
+             'INSCRITS': 'Inscrits', 'RESULTATS': 'Resultats', 'SORTIDES': 'Sortides'}
+
+
 def fcn_docs(idc):
     """(nom de la competició, [documents]) d'una convocatòria de la FCN. Cada document: id, nom, data i enllaç."""
     import base64
@@ -130,6 +135,17 @@ def fcn_docs(idc):
     m = d.get('messageData') or {}
     docs = [{'id': x['id'], 'nom': x.get('name', ''), 'data': x.get('modificationDate') or x.get('creationDate') or '', 'u': FCN_FITXER + str(x['id'])}
             for x in (m.get('gddocuments') or []) + (m.get('documents') or []) if x.get('id') and str(x.get('visible', '1')) == '1']
+    # v45: «documents» sense id (previsió horària, inscrits provisionals…): un camí dins del magatzem de la FCN
+    for x in m.get('documents') or []:
+        if not isinstance(x, dict) or x.get('id') or str(x.get('visible', '1')) != '1':
+            continue
+        cami = next((str(x[k]) for k in ('name', 'fileName', 'path', 'url', 'file') if x.get(k)), '')
+        if not cami:
+            continue
+        u = cami if cami.startswith('http') else FCN_S3 + cami.lstrip('/')
+        tipus = (cami.split('/')[-2] if '/' in cami else '').upper()
+        nom = x.get('title') or x.get('description') or FCN_TIPUS.get(tipus) or tipus.replace('_', ' ').capitalize() or 'Document'
+        docs.append({'id': cami.split('/')[-1].split('.')[0][:12], 'nom': nom, 'data': x.get('modificationDate') or x.get('creationDate') or x.get('date') or '', 'u': u})
     return m.get('competitionName', ''), docs
 
 

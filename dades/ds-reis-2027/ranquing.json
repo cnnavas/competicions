@@ -160,6 +160,20 @@
    "cat": "Benjamí"
   },
   {
+   "id": "bcdd259b-a92",
+   "nom": "Previsió horària",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/bcdd259b-a929-4cbb-8bad-c0034271df7e.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "2caf1958-3f9",
+   "nom": "Inscrits provisionals",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PROV_INSCRITS/2caf1958-3f95-4137-8f51-c479e662266f.pdf",
+   "cat": "Benjamí"
+  },
+  {
    "id": "22798",
    "nom": "Normativa 11. DS Nedador Complet Reis Aleví",
    "data": "2026-12-16 09:24:49",
@@ -172,7 +186,21 @@
    "data": "2026-12-18 08:56:06",
    "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799",
    "cat": "Aleví"
+  },
+  {
+   "id": "f6f64c49-255",
+   "nom": "Previsió horària",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/f6f64c49-2558-40e4-bbf8-08da2feb96bc.pdf",
+   "cat": "Aleví"
+  },
+  {
+   "id": "9db979c6-1c3",
+   "nom": "Inscrits provisionals",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PROV_INSCRITS/9db979c6-1c3b-4884-9b5c-3e9c40529290.pdf",
+   "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-28T20:19"
+ "llegit": "2026-12-28T20:38"
 }
