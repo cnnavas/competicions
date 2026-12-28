@@ -152,6 +152,7 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .rq-pdf{display:inline-block;margin-top:10px;font-weight:700;color:#111}
 #rnq{margin:12px 0 0}
 .fx h3{margin:0 0 4px;font-size:1rem}.fx .fr{display:flex;gap:10px;padding:8px 0;border-top:1px solid #e4e4df;font-size:.9rem;line-height:1.3}.fx .fr:first-of-type{border-top:0}.fx .fr i{font-style:normal;width:1.4em;flex:none;text-align:center}.fx .fr small{display:block;color:#666;font-size:.75rem}.fx .fr.urg b{color:#b3261e}.fx a.fd{display:inline-block;margin:8px 8px 0 0;font:600 .8rem system-ui,sans-serif;color:#111;background:#f1c332;border-radius:999px;padding:6px 12px;text-decoration:none}.fx .ok{color:#777;font-size:.72rem;margin-top:8px}.lnk button.fxb{font:600 .78rem system-ui,sans-serif;color:#111;background:#fff;border:1.5px solid #f1c332;border-radius:999px;padding:4px 10px}#fxd{padding:0;width:min(94vw,430px);border:0;border-radius:16px}#fxd .card{margin:0;box-shadow:none}#fxd .btns{padding:0 14px 14px}
+.ph-r{display:flex;justify-content:space-between;gap:10px;padding:4px 0;font-size:.9rem;border-top:1px solid #eee}.ph-r b{font-variant-numeric:tabular-nums}.ph-i{font-size:1.1rem}
 .rq-doc{display:flex;flex-direction:column;padding:9px 0;border-top:1px solid #e4e4df;color:#111;text-decoration:none}.rq-doc small{color:#666}
 .pos.gran{font-size:1.5rem;color:#c0392b;min-width:2.2em;text-align:left}
 .vbt{display:block;width:100%;margin:4px 0 14px;padding:13px;border:0;border-radius:12px;background:var(--k);color:var(--y);font:inherit;font-weight:800;font-size:1rem;cursor:pointer}
@@ -882,7 +883,30 @@ async function pintaRanquing(id){
       ${s.club.length ? s.club.map(x => `<div class="pt-f club"><b class="pos">${x.pos}${s.sexe === 'F' ? 'a' : 'è'}</b><span><b>${esc(nomP(x.nom))}</b><small>${esc(x.temps)} · ${est(x, s.sexe)}</small></span></div>`).join('')
         : '<div class="rq-n">Cap nedador del club.</div>'}</div>`).join('')}
     ${q.u ? `<a class="rq-pdf" href="${esc(q.u)}" target="_blank" rel="noopener">📄 Veure el PDF de la Federació</a>` : ''}</div>`).join('')
+    + (d.docs || []).filter(x => x.previsio).map(x => previsioHtml(x, d.ranquings, nomP)).join('')
     + (d.docs?.length ? `<div class="card rnqc"><h3>📄 Documents de la Federació</h3>${d.docs.map(x => `<a class="rq-doc" href="${esc(x.u)}" target="_blank" rel="noopener"><b>${esc(x.nom)}</b><small>${esc(x.cat || '')}${x.data ? ' · ' + esc(x.data.slice(0, 10).split('-').reverse().join('/')) : ''}</small></a>`).join('')}</div>` : '');
+}
+// v46: previsió horària de la FCN resumida: horaris clau de cada sessió i les proves dels nostres
+function previsioHtml(x, rqs, nomP){
+  const pv = x.previsio, q = (rqs || []).find(r => r.t === x.cat), nos = [];
+  for(const s of (q?.seccions || [])) for(const n of s.club) if(n.estat !== 'R') nos.push({ nom: nomP(n.nom), sexe: s.sexe, any: String(s.any), ok: n.estat === 'C', espera: n.espera });
+  const fila = (ic, t, h) => h ? `<div class="ph-r"><span>${ic} ${t}</span><b>${esc(h)}</b></div>` : '';
+  return `<div class="card rnqc"><h3>🕒 Previsió horària · ${esc((x.cat || '').toLowerCase())}</h3>
+    <small class="dt">${esc(pv.titol || '')}</small>
+    ${pv.sessions.map(s => {
+      const meus = nos.map(n => ({ n, pr: s.proves.filter(p => p.sexe === n.sexe && p.any === n.any) })).filter(o => o.pr.length);
+      return `<div class="pt-b"><h4>${s.n}a sessió</h4>
+      ${fila('🚪', 'Obertura de la instal·lació', s.obertura)}
+      ${s.escalfament.map(e => fila('🤸', 'Escalfament ' + (/femen/i.test(e.qui) ? 'noies' : /mascul/i.test(e.qui) ? 'nois' : (e.qui || '').toLowerCase()), e.h + (e.fi ? '–' + e.fi : ''))).join('')}
+      ${fila('🏁', 'Inici de la competició', s.inici)}
+      ${fila('🔚', 'Final previst', s.sortida || s.fi)}
+      ${meus.length ? meus.map(o => {
+        const cr = o.pr.filter(p => !/final/i.test(p.tipus)), fn = o.pr.filter(p => /final/i.test(p.tipus));
+        return `<div class="pt-f club"><span class="ph-i">${o.n.sexe === 'F' ? '🏊‍♀️' : '🏊‍♂️'}</span><span><b>${esc(o.n.nom)}</b>
+          <small>${o.n.ok ? '' : '⏳ Si entra (' + (o.n.espera ? o.n.espera + (o.n.sexe === 'F' ? 'a' : 'è') + ' en espera' : 'no classificat') + ') · '}${cr.map(p => esc(p.h) + ' ' + esc(p.prova.replace(/ (masculí|femení)$/, ''))).join(' · ')}${fn.length ? '<br>Si fa la final: ' + fn.map(p => esc(p.h) + ' ' + esc(p.prova.replace(/ (masculí|femení)$/, ''))).join(' · ') : ''}</small></span></div>`;
+      }).join('') : ''}</div>`;
+    }).join('')}
+    <a class="rq-pdf" href="${esc(x.u)}" target="_blank" rel="noopener">📄 Veure la previsió completa (PDF)</a></div>`;
 }
 function pintaCerca(){
   const s = SW[SEL];

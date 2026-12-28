@@ -199,6 +199,16 @@ def actualitza(cfg, forca=False):
                 print(f"  rànquing {r.get('t', '')}: {sum(len(s['club']) for s in d['seccions'])} del club")
             except Exception as e:
                 print('  ! rànquing', r.get('t'), type(e).__name__, e)
+        for x in docs:                                     # v46: previsió horària resumida per sessions
+            if re.search(r'previsi', x.get('nom', ''), re.I):
+                try:
+                    import previsio
+                    pv = previsio.de_url(x['u'])
+                    if pv:
+                        x['previsio'] = pv
+                        print(f"  previsió horària {x.get('cat', '')}: {len(pv['sessions'])} sessions")
+                except Exception as e:
+                    print('  ! previsió', x.get('cat'), type(e).__name__, e)
         if not llista and not docs:
             continue
         os.makedirs(os.path.dirname(dest), exist_ok=True)
