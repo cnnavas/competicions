@@ -394,10 +394,17 @@
    }
   },
   {
-   "id": "2caf1958-3f9",
-   "nom": "Inscrits provisionals",
+   "id": "d4d1b06b-138",
+   "nom": "Inscrits definitius",
    "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PROV_INSCRITS/2caf1958-3f95-4137-8f51-c479e662266f.pdf",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/d4d1b06b-1383-4128-8711-a8e9e1f688b1.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "53aee7be-f17",
+   "nom": "Instr tecniques",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/53aee7be-f173-4654-801b-cefcbe7e5eba.pdf",
    "cat": "Benjamí"
   },
   {
@@ -649,12 +656,19 @@
    }
   },
   {
-   "id": "9db979c6-1c3",
-   "nom": "Inscrits provisionals",
+   "id": "f9fa1a3c-d8e",
+   "nom": "Inscrits definitius",
    "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PROV_INSCRITS/9db979c6-1c3b-4884-9b5c-3e9c40529290.pdf",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/f9fa1a3c-d8ec-4ccf-b81c-e649883ec7ae.pdf",
+   "cat": "Aleví"
+  },
+  {
+   "id": "dcc76532-0cd",
+   "nom": "Instr tecniques",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/dcc76532-0cd0-4ec7-a646-f6edf8cc58b7.pdf",
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-29T08:17"
+ "llegit": "2026-12-29T09:17"
 }
