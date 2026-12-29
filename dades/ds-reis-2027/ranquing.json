@@ -160,10 +160,24 @@
    "cat": "Benjamí"
   },
   {
-   "id": "bcdd259b-a92",
+   "id": "d4d1b06b-138",
+   "nom": "Inscrits definitius",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/d4d1b06b-1383-4128-8711-a8e9e1f688b1.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "53aee7be-f17",
+   "nom": "Instr tecniques",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/53aee7be-f173-4654-801b-cefcbe7e5eba.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "e5928905-a69",
    "nom": "Previsió horària",
    "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/bcdd259b-a929-4cbb-8bad-c0034271df7e.pdf",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/e5928905-a691-40da-8c8d-5746557a3b4a.pdf",
    "cat": "Benjamí",
    "previsio": {
     "titol": "Club Natació Igualada, diumenge 3 de Gener de 2027",
@@ -184,8 +198,8 @@
        }
       ],
       "inici": "9:30",
-      "sortida": "12:31",
-      "fi": "12:41",
+      "sortida": "12:46",
+      "fi": "12:56",
       "proves": [
        {
         "num": 1,
@@ -392,20 +406,6 @@
      }
     ]
    }
-  },
-  {
-   "id": "d4d1b06b-138",
-   "nom": "Inscrits definitius",
-   "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/d4d1b06b-1383-4128-8711-a8e9e1f688b1.pdf",
-   "cat": "Benjamí"
-  },
-  {
-   "id": "53aee7be-f17",
-   "nom": "Instr tecniques",
-   "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/53aee7be-f173-4654-801b-cefcbe7e5eba.pdf",
-   "cat": "Benjamí"
   },
   {
    "id": "22798",
@@ -670,5 +670,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-29T13:21"
+ "llegit": "2026-12-29T14:22"
 }
