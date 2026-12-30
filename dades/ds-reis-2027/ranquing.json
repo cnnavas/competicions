@@ -174,10 +174,10 @@
    "cat": "Benjamí"
   },
   {
-   "id": "e5928905-a69",
+   "id": "bd212554-963",
    "nom": "Previsió horària",
    "data": "",
-   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/e5928905-a691-40da-8c8d-5746557a3b4a.pdf",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/bd212554-9637-4712-97ad-7a90bb8bcd2c.pdf",
    "cat": "Benjamí",
    "previsio": {
     "titol": "Club Natació Igualada, diumenge 3 de Gener de 2027",
@@ -389,7 +389,7 @@
         "tipus": "Final",
         "h": "19:36",
         "fi": "19:48",
-        "prova": "100 m Lliure masculí",
+        "prova": "100 m Estils masculí",
         "any": "2016",
         "sexe": "M"
        },
@@ -398,7 +398,7 @@
         "tipus": "Final",
         "h": "19:48",
         "fi": "20:01",
-        "prova": "100 m Lliure femení",
+        "prova": "100 m Estils femení",
         "any": "2016",
         "sexe": "F"
        }
@@ -670,5 +670,5 @@
    "cat": "Aleví"
   }
  ],
- "llegit": "2026-12-30T09:45"
+ "llegit": "2026-12-30T10:46"
 }
