@@ -1,0 +1,334 @@
+{
+ "ranquings": [
+  {
+   "data": "18/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 136,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 117,
+       "nom": "JULIA COMERMA GALIANO",
+       "temps": "3:10,13",
+       "estat": "N",
+       "espera": 37
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 166,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 102,
+       "nom": "DANNA SEGURA BLAYA",
+       "temps": "3:17,91",
+       "estat": "N",
+       "espera": 22
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2014",
+     "classificats": 80,
+     "no_classificats": 117,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 30,
+       "nom": "ARITZ DEL CORRAL LARA",
+       "temps": "2:45,55",
+       "estat": "C",
+       "espera": null
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2015",
+     "classificats": 80,
+     "no_classificats": 149,
+     "renuncies": 0,
+     "club": []
+    }
+   ],
+   "t": "Aleví",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799",
+   "nom_doc": "Rànquing definitiu"
+  }
+ ],
+ "docs": [
+  {
+   "id": "22798",
+   "nom": "Normativa 11. DS Nedador Complet Reis Aleví",
+   "data": "2026-12-16 09:24:49",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22798",
+   "cat": "Aleví"
+  },
+  {
+   "id": "22799",
+   "nom": "Rànquing definitiu",
+   "data": "2026-12-18 08:56:06",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22799",
+   "cat": "Aleví"
+  },
+  {
+   "id": "f6f64c49-255",
+   "nom": "Previsió horària",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/f6f64c49-2558-40e4-bbf8-08da2feb96bc.pdf",
+   "cat": "Aleví",
+   "previsio": {
+    "titol": "Club Natació Igualada, dilluns 4 de Gener de 2027",
+    "sessions": [
+     {
+      "n": 1,
+      "obertura": "8:00",
+      "escalfament": [
+       {
+        "h": "8:15",
+        "fi": "8:45",
+        "qui": "Pr. Femenines"
+       },
+       {
+        "h": "8:45",
+        "fi": "9:15",
+        "qui": "Pr. Masculines"
+       }
+      ],
+      "inici": "9:30",
+      "sortida": "13:31",
+      "fi": "13:41",
+      "proves": [
+       {
+        "num": 1,
+        "tipus": "C/R",
+        "h": "9:30",
+        "fi": "9:44",
+        "prova": "50 m Papallona femení",
+        "any": "2015",
+        "sexe": "F"
+       },
+       {
+        "num": 2,
+        "tipus": "C/R",
+        "h": "9:44",
+        "fi": "10:06",
+        "prova": "100 m Papallona femení",
+        "any": "2014",
+        "sexe": "F"
+       },
+       {
+        "num": 3,
+        "tipus": "C/R",
+        "h": "10:06",
+        "fi": "10:20",
+        "prova": "50 m Papallona masculí",
+        "any": "2015",
+        "sexe": "M"
+       },
+       {
+        "num": 4,
+        "tipus": "C/R",
+        "h": "10:20",
+        "fi": "10:42",
+        "prova": "100 m Papallona masculí",
+        "any": "2014",
+        "sexe": "M"
+       },
+       {
+        "num": 5,
+        "tipus": "C/R",
+        "h": "10:42",
+        "fi": "11:05",
+        "prova": "50 m Esquena femení",
+        "any": "2015",
+        "sexe": "F"
+       },
+       {
+        "num": 6,
+        "tipus": "C/R",
+        "h": "11:05",
+        "fi": "11:33",
+        "prova": "100 m Esquena femení",
+        "any": "2014",
+        "sexe": "F"
+       },
+       {
+        "num": 7,
+        "tipus": "C/R",
+        "h": "11:33",
+        "fi": "11:56",
+        "prova": "50 m Esquena masculí",
+        "any": "2015",
+        "sexe": "M"
+       },
+       {
+        "num": 8,
+        "tipus": "C/R",
+        "h": "11:56",
+        "fi": "12:24",
+        "prova": "100 m Esquena masculí",
+        "any": "2014",
+        "sexe": "M"
+       },
+       {
+        "num": 9,
+        "tipus": "C/R",
+        "h": "12:24",
+        "fi": "12:38",
+        "prova": "50 m Lliure femení",
+        "any": "2015",
+        "sexe": "F"
+       },
+       {
+        "num": 10,
+        "tipus": "C/R",
+        "h": "12:38",
+        "fi": "12:58",
+        "prova": "100 m Lliure femení",
+        "any": "2014",
+        "sexe": "F"
+       },
+       {
+        "num": 11,
+        "tipus": "C/R",
+        "h": "12:58",
+        "fi": "13:12",
+        "prova": "50 m Lliure masculí",
+        "any": "2015",
+        "sexe": "M"
+       },
+       {
+        "num": 12,
+        "tipus": "C/R",
+        "h": "13:12",
+        "fi": "13:31",
+        "prova": "100 m Lliure masculí",
+        "any": "2014",
+        "sexe": "M"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "obertura": "15:30",
+      "escalfament": [
+       {
+        "h": "15:45",
+        "fi": "16:15",
+        "qui": "Pr. Femenines"
+       },
+       {
+        "h": "16:15",
+        "fi": "16:45",
+        "qui": "Pr. Masculines"
+       }
+      ],
+      "inici": "17:00",
+      "sortida": "19:09",
+      "fi": "19:19",
+      "proves": [
+       {
+        "num": 13,
+        "tipus": "C/R",
+        "h": "17:00",
+        "fi": "17:15",
+        "prova": "50 m Braça femení",
+        "any": "2015",
+        "sexe": "F"
+       },
+       {
+        "num": 14,
+        "tipus": "C/R",
+        "h": "17:15",
+        "fi": "17:37",
+        "prova": "100 m Braça femení",
+        "any": "2014",
+        "sexe": "F"
+       },
+       {
+        "num": 15,
+        "tipus": "C/R",
+        "h": "17:37",
+        "fi": "17:52",
+        "prova": "50 m Braça masculí",
+        "any": "2015",
+        "sexe": "M"
+       },
+       {
+        "num": 16,
+        "tipus": "C/R",
+        "h": "17:52",
+        "fi": "18:15",
+        "prova": "100 m Braça masculí",
+        "any": "2014",
+        "sexe": "M"
+       },
+       {
+        "num": 17,
+        "tipus": "Final",
+        "h": "18:15",
+        "fi": "18:25",
+        "prova": "100 m Estils femení",
+        "any": "2015",
+        "sexe": "F"
+       },
+       {
+        "num": 18,
+        "tipus": "Final",
+        "h": "18:25",
+        "fi": "18:35",
+        "prova": "100 m Estils femení",
+        "any": "2014",
+        "sexe": "F"
+       },
+       {
+        "num": 19,
+        "tipus": "Final",
+        "h": "18:35",
+        "fi": "18:45",
+        "prova": "100 m Estils masculí",
+        "any": "2015",
+        "sexe": "M"
+       },
+       {
+        "num": 20,
+        "tipus": "Final",
+        "h": "18:45",
+        "fi": "18:54",
+        "prova": "100 m Estils masculí",
+        "any": "2014",
+        "sexe": "M"
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "f9fa1a3c-d8e",
+   "nom": "Inscrits definitius",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/f9fa1a3c-d8ec-4ccf-b81c-e649883ec7ae.pdf",
+   "cat": "Aleví"
+  },
+  {
+   "id": "dcc76532-0cd",
+   "nom": "Instruccions tècniques",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/dcc76532-0cd0-4ec7-a646-f6edf8cc58b7.pdf",
+   "cat": "Aleví"
+  }
+ ],
+ "llegit": "2026-12-30T22:41"
+}

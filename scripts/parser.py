@@ -32,6 +32,8 @@ ROW_RFEN = re.compile(
 START = re.compile(
     r'^\s*(?P<lane>\d{1,2})\s+(?P<name>[^\d,]+,[^\d]+?)\s*(?P<year>\d{2})\s+(?P<club>.+?)\s+'
     r'(?P<time>' + TIME + r'|NT)\b(?:\s+(?P<pool>(?:25|50)[mM])\b)?')
+ENTRY_RK = re.compile(   # v48: llistat d'inscrits de la FCN sense temps, amb el lloc al rànquing al final
+    r'^\s*(?P<n>\d{1,3})\s+(?P<name>[^\d,]+,[^\d]+?)\s*(?P<year>\d{2})\s+(?P<club>\S.*?)\s{2,}(?P<rk>\d{1,4})\s*$')
 HEAT = re.compile(r'^\s*(?:Sèrie|Serie)\s+(?P<n>\d+)\s+de\s+(?P<of>\d+)')
 # relleus: "1. C.N. Sabadell 1      C.N. Sabadell     4:19.25"  i a sota els 4 rellevistes
 RELAY = re.compile(r'^\s*(?:(?P<place>\d+)\.|(?P<st>' + STATUS + r'))\s+(?P<team>\S.*?)\s{2,}(?P<club>\S.*?)(?:\s+(?P<time>' + TIME + r'))?(?:\s+(?P<pts>\d{1,4}|\d+,\d{2}))?\s*$')
@@ -186,6 +188,13 @@ def parse(text, kind=None, file=None):
                 last = {'lane': int(m['lane']) if ev['kind'] == 'start' else None, 'name': clean_name(m['name']), 'year': m['year'],
                         'club': m['club'].strip(), 'time': None if m['time'] == 'NT' else m['time'],
                         'pool': (m['pool'] or '').lower() or None}
+                group['rows'].append(last)
+                continue
+            m = ENTRY_RK.match(line) if ev['kind'] == 'entry' else None
+            if m:
+                group = group or _group(ev, '')
+                last = {'lane': None, 'name': clean_name(m['name']), 'year': m['year'], 'club': m['club'].strip(),
+                        'time': None, 'pool': None, 'rk': int(m['rk'])}
                 group['rows'].append(last)
                 continue
         else:

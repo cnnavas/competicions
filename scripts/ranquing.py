@@ -119,7 +119,8 @@ FCN_FITXER = 'https://www.natacio.cat/wp-json/files/ow-getFile?file='
 
 FCN_S3 = 'https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/'
 FCN_TIPUS = {'PREVISIO_HORARIA': 'Previsió horària', 'PROV_INSCRITS': 'Inscrits provisionals', 'DEF_INSCRITS': 'Inscrits definitius',
-             'INSCRITS': 'Inscrits', 'RESULTATS': 'Resultats', 'SORTIDES': 'Sortides'}
+             'INSCRITS': 'Inscrits', 'RESULTATS': 'Resultats', 'SORTIDES': 'Llistat de sortides',
+             'LLISTAT_SORTIDES': 'Llistat de sortides', 'INSTR_TECNIQUES': 'Instruccions tècniques'}
 
 
 def fcn_docs(idc):

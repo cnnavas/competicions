@@ -1,0 +1,347 @@
+{
+ "ranquings": [
+  {
+   "data": "18/12/2026",
+   "provisional": true,
+   "seccions": [
+    {
+     "sexe": "F",
+     "any": "2016",
+     "classificats": 96,
+     "no_classificats": 110,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 122,
+       "nom": "IVET LOPEZ PEREZ",
+       "temps": "1:39,92",
+       "estat": "N",
+       "espera": 26
+      },
+      {
+       "pos": 175,
+       "nom": "JANA EL FADL BENKHAYE",
+       "temps": "1:51,81",
+       "estat": "N",
+       "espera": 79
+      }
+     ]
+    },
+    {
+     "sexe": "F",
+     "any": "2017",
+     "classificats": 96,
+     "no_classificats": 61,
+     "renuncies": 0,
+     "club": [
+      {
+       "pos": 5,
+       "nom": "DIANA MARIA ISTOC",
+       "temps": "1:27,76",
+       "estat": "C",
+       "espera": null
+      },
+      {
+       "pos": 85,
+       "nom": "IRINA PAJEROLS LATRE",
+       "temps": "1:48,71",
+       "estat": "C",
+       "espera": null
+      },
+      {
+       "pos": 101,
+       "nom": "CLAUDIA GRANE RUIZ",
+       "temps": "1:53,40",
+       "estat": "N",
+       "espera": 5
+      }
+     ]
+    },
+    {
+     "sexe": "M",
+     "any": "2016",
+     "classificats": 96,
+     "no_classificats": 87,
+     "renuncies": 0,
+     "club": []
+    },
+    {
+     "sexe": "M",
+     "any": "2017",
+     "classificats": 96,
+     "no_classificats": 85,
+     "renuncies": 0,
+     "club": []
+    }
+   ],
+   "t": "Benjamí",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=23009",
+   "nom_doc": "Rànquing definitiu"
+  }
+ ],
+ "docs": [
+  {
+   "id": "22800",
+   "nom": "Normativa 12. DS Nedador Complet Reis Benjamí",
+   "data": "2026-10-27 11:01:51",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=22800",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "23009",
+   "nom": "Rànquing definitiu",
+   "data": "2026-12-18 09:42:07",
+   "u": "https://www.natacio.cat/wp-json/files/ow-getFile?file=23009",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "d4d1b06b-138",
+   "nom": "Inscrits definitius",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/DEF_INSCRITS/d4d1b06b-1383-4128-8711-a8e9e1f688b1.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "53aee7be-f17",
+   "nom": "Instruccions tècniques",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/INSTR_TECNIQUES/53aee7be-f173-4654-801b-cefcbe7e5eba.pdf",
+   "cat": "Benjamí"
+  },
+  {
+   "id": "bd212554-963",
+   "nom": "Previsió horària",
+   "data": "",
+   "u": "https://ow-produccio-fcnat.s3.eu-west-1.amazonaws.com/documentacio/PREVISIO_HORARIA/bd212554-9637-4712-97ad-7a90bb8bcd2c.pdf",
+   "cat": "Benjamí",
+   "previsio": {
+    "titol": "Club Natació Igualada, diumenge 3 de Gener de 2027",
+    "sessions": [
+     {
+      "n": 1,
+      "obertura": "8:00",
+      "escalfament": [
+       {
+        "h": "8:15",
+        "fi": "8:45",
+        "qui": "Pr. Masculines"
+       },
+       {
+        "h": "8:45",
+        "fi": "9:15",
+        "qui": "Pr. Femenines"
+       }
+      ],
+      "inici": "9:30",
+      "sortida": "12:46",
+      "fi": "12:56",
+      "proves": [
+       {
+        "num": 1,
+        "tipus": "C/R",
+        "h": "9:30",
+        "fi": "9:47",
+        "prova": "25 m Papallona masculí",
+        "any": "2017",
+        "sexe": "M"
+       },
+       {
+        "num": 2,
+        "tipus": "C/R",
+        "h": "9:47",
+        "fi": "10:04",
+        "prova": "25 m Papallona femení",
+        "any": "2017",
+        "sexe": "F"
+       },
+       {
+        "num": 3,
+        "tipus": "C/R",
+        "h": "10:04",
+        "fi": "10:31",
+        "prova": "25 m Esquena masculí",
+        "any": "2017",
+        "sexe": "M"
+       },
+       {
+        "num": 4,
+        "tipus": "C/R",
+        "h": "10:31",
+        "fi": "10:58",
+        "prova": "25 m Esquena femení",
+        "any": "2017",
+        "sexe": "F"
+       },
+       {
+        "num": 5,
+        "tipus": "C/R",
+        "h": "10:58",
+        "fi": "11:16",
+        "prova": "25 m Braça masculí",
+        "any": "2017",
+        "sexe": "M"
+       },
+       {
+        "num": 6,
+        "tipus": "C/R",
+        "h": "11:16",
+        "fi": "11:34",
+        "prova": "25 m Braça femení",
+        "any": "2017",
+        "sexe": "F"
+       },
+       {
+        "num": 7,
+        "tipus": "C/R",
+        "h": "11:34",
+        "fi": "11:50",
+        "prova": "25 m Lliure masculí",
+        "any": "2017",
+        "sexe": "M"
+       },
+       {
+        "num": 8,
+        "tipus": "C/R",
+        "h": "11:50",
+        "fi": "12:06",
+        "prova": "25 m Lliure femení",
+        "any": "2017",
+        "sexe": "F"
+       },
+       {
+        "num": 9,
+        "tipus": "Final",
+        "h": "12:06",
+        "fi": "12:18",
+        "prova": "100 m Lliure masculí",
+        "any": "2017",
+        "sexe": "M"
+       },
+       {
+        "num": 10,
+        "tipus": "Final",
+        "h": "12:18",
+        "fi": "12:31",
+        "prova": "100 m Lliure femení",
+        "any": "2017",
+        "sexe": "F"
+       }
+      ]
+     },
+     {
+      "n": 2,
+      "obertura": "15:30",
+      "escalfament": [
+       {
+        "h": "15:45",
+        "fi": "16:15",
+        "qui": "Pr. Masculines"
+       },
+       {
+        "h": "16:15",
+        "fi": "16:45",
+        "qui": "Pr. Femenines"
+       }
+      ],
+      "inici": "17:00",
+      "sortida": "20:16",
+      "fi": "20:26",
+      "proves": [
+       {
+        "num": 11,
+        "tipus": "C/R",
+        "h": "17:00",
+        "fi": "17:17",
+        "prova": "25 m Papallona masculí",
+        "any": "2016",
+        "sexe": "M"
+       },
+       {
+        "num": 12,
+        "tipus": "C/R",
+        "h": "17:17",
+        "fi": "17:34",
+        "prova": "25 m Papallona femení",
+        "any": "2016",
+        "sexe": "F"
+       },
+       {
+        "num": 13,
+        "tipus": "C/R",
+        "h": "17:34",
+        "fi": "18:01",
+        "prova": "25 m Esquena masculí",
+        "any": "2016",
+        "sexe": "M"
+       },
+       {
+        "num": 14,
+        "tipus": "C/R",
+        "h": "18:01",
+        "fi": "18:28",
+        "prova": "25 m Esquena femení",
+        "any": "2016",
+        "sexe": "F"
+       },
+       {
+        "num": 15,
+        "tipus": "C/R",
+        "h": "18:28",
+        "fi": "18:46",
+        "prova": "25 m Braça masculí",
+        "any": "2016",
+        "sexe": "M"
+       },
+       {
+        "num": 16,
+        "tipus": "C/R",
+        "h": "18:46",
+        "fi": "19:04",
+        "prova": "25 m Braça femení",
+        "any": "2016",
+        "sexe": "F"
+       },
+       {
+        "num": 17,
+        "tipus": "C/R",
+        "h": "19:04",
+        "fi": "19:20",
+        "prova": "25 m Lliure masculí",
+        "any": "2016",
+        "sexe": "M"
+       },
+       {
+        "num": 18,
+        "tipus": "C/R",
+        "h": "19:20",
+        "fi": "19:36",
+        "prova": "25 m Lliure femení",
+        "any": "2016",
+        "sexe": "F"
+       },
+       {
+        "num": 19,
+        "tipus": "Final",
+        "h": "19:36",
+        "fi": "19:48",
+        "prova": "100 m Estils masculí",
+        "any": "2016",
+        "sexe": "M"
+       },
+       {
+        "num": 20,
+        "tipus": "Final",
+        "h": "19:48",
+        "fi": "20:01",
+        "prova": "100 m Estils femení",
+        "any": "2016",
+        "sexe": "F"
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ],
+ "llegit": "2026-12-30T22:40"
+}

@@ -269,6 +269,24 @@ def passada(comp, estat, ronda, club=None):
         canvis += llegeix_progressio(comp, comp['url_base'].rstrip('/') + '/', estat, carpeta)
     for url in comp.get('fitxers', []):
         canvis += llegeix(comp, url.rsplit('/', 1)[-1].removesuffix('.pdf'), url, estat, carpeta)
+    canvis += docs_fcn(comp, estat, carpeta)
+    return canvis
+
+
+def docs_fcn(comp, estat, carpeta):
+    """v48: llistats que la FCN penja a la convocatòria (inscrits, sortides, resultats) → com els PDF de la web de resultats.
+    Si ja hi ha els definitius, els provisionals no es llegeixen."""
+    docs = (load(os.path.join(carpeta, 'ranquing.json'), {}) or {}).get('docs') or []
+    tria = [d for d in docs if re.search(r'inscrits|sortides|resultats', d.get('nom', ''), re.I)]
+    defin = {d.get('cat') for d in tria if re.search(r'definitiu', d['nom'], re.I)}
+    canvis = 0
+    for d in tria:
+        if re.search(r'provisional', d['nom'], re.I) and d.get('cat') in defin:
+            continue
+        nom = 'FCN_' + re.sub(r'[^\w]+', '_', f"{d['nom']}_{d.get('cat', '')}").strip('_')
+        if re.search(r'sortides', d['nom'], re.I):
+            nom += '_StartList'
+        canvis += llegeix(comp, nom, d['u'], estat, carpeta)
     return canvis
 
 
@@ -440,7 +458,7 @@ def properes(cfg, actives_ids):
     canvia de carpeta, es canvia sol). Retorna True si hi ha hagut canvis."""
     fet, html = False, {}
     for c in cfg['competicions']:
-        if c['id'] in actives_ids or not (c.get('url_base') or c.get('pagina') or c.get('fitxers')) or not fonts.finestra(c):
+        if c['id'] in actives_ids or not (c.get('url_base') or c.get('pagina') or c.get('fitxers') or c.get('fcn')) or not fonts.finestra(c):
             continue
         cami = os.path.join(DADES, c['id'], 'estat.json')
         est = load(cami, {})
