@@ -147,6 +147,26 @@ def fcn_docs(idc):
         tipus = (cami.split('/')[-2] if '/' in cami else '').upper()
         nom = x.get('title') or x.get('description') or FCN_TIPUS.get(tipus) or tipus.replace('_', ' ').capitalize() or 'Document'
         docs.append({'id': cami.split('/')[-1].split('.')[0][:12], 'nom': nom, 'data': x.get('modificationDate') or x.get('creationDate') or x.get('date') or '', 'u': u})
+    # v48: qualsevol altra llista (p. ex. «convocations») amb un PDF del magatzem de la FCN: llistats de sortida, resultats…
+    vistos = {d['u'] for d in docs}
+    for k, v in m.items():
+        if k in ('gddocuments', 'documents') or not isinstance(v, list):
+            continue
+        for x in v:
+            if not isinstance(x, dict) or str(x.get('visible', '1')) not in ('1', 'True', 'true'):
+                continue
+            cami = next((str(val) for val in x.values() if isinstance(val, str) and (val.lower().endswith('.pdf') or 'documentacio/' in val)), '')
+            if not cami:
+                continue
+            u = cami if cami.startswith('http') else FCN_S3 + cami.lstrip('/')
+            if u in vistos:
+                continue
+            vistos.add(u)
+            tipus = (cami.split('/')[-2] if '/' in cami else '').upper()
+            txt = ' '.join(str(val) for val in x.values() if isinstance(val, str))
+            nom = (x.get('title') or x.get('description') or x.get('name') if not str(x.get('name', '')).endswith('.pdf') else '') or FCN_TIPUS.get(tipus) or \
+                ('Llistat de sortides' if re.search(r'sortid|start', txt, re.I) else 'Resultats' if re.search(r'result', txt, re.I) else tipus.replace('_', ' ').capitalize() or 'Document')
+            docs.append({'id': cami.split('/')[-1].split('.')[0][:12], 'nom': nom, 'data': x.get('modificationDate') or x.get('creationDate') or x.get('date') or '', 'u': u, 'clau': k})
     return m.get('competitionName', ''), docs
 
 
@@ -160,7 +180,7 @@ def ranquings_fcn(c):
             print('  ! fcn', idc, type(e).__name__, e)
             continue
         cat = next((w for w in ('Prebenjamí', 'Benjamí', 'Aleví', 'Infantil', 'Júnior', 'Absolut') if _sa(w) in _sa(nom)), nom[:30])
-        rk = sorted([x for x in ds if re.search(r'r[aà]nquing|classificats|admesos|llistat', x['nom'], re.I)], key=lambda x: x['data'])
+        rk = sorted([x for x in ds if re.search(r'r[aà]nquing|classificats|admesos|llistat', x['nom'], re.I) and not re.search(r'sortid|result', x['nom'], re.I)], key=lambda x: x['data'])
         if rk:
             rq.append({'t': cat, 'u': rk[-1]['u'], 'nom_doc': rk[-1]['nom']})
         docs += [dict(x, cat=cat) for x in ds]

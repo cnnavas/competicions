@@ -338,6 +338,18 @@ def ajunta(comp, club):
             else:
                 dest['results'] = dict(info, provisional=e['provisional'])
     ordre = sorted(events.values(), key=lambda e: (int(e['num']), e['final']))
+    try:                                           # v48: llistes sense hora (p. ex. benjamins de la FCN) → hora de la previsió horària
+        hores = {}
+        for d in (load(os.path.join(DADES, comp['id'], 'ranquing.json'), {}) or {}).get('docs') or []:
+            for ss in ((d.get('previsio') or {}).get('sessions') or []):
+                for p in ss.get('proves') or []:
+                    hores[str(p['num'])] = p['h']
+        for e in ordre:
+            for k in ('start', 'entry'):
+                if e.get(k) and not e[k].get('hour') and hores.get(str(e['num'])):
+                    e[k]['hour'] = hores[str(e['num'])]
+    except Exception as ex:
+        print('  ! hores previsió', ex)
     pg = load(os.path.join(DADES, comp['id'], 'progressio.json'), None)
     if pg and pg.get('detall'):                    # v41: proves sense resultats (eliminatòries…) des del resum de progressió
         try:

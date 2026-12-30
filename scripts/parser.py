@@ -31,7 +31,7 @@ ROW_RFEN = re.compile(
 # "3 TERRAZA JACINTO, Ainara 08 C.N. Martorell  2:44.50 50M 16/04/2023 ..."
 START = re.compile(
     r'^\s*(?P<lane>\d{1,2})\s+(?P<name>[^\d,]+,[^\d]+?)\s*(?P<year>\d{2})\s+(?P<club>.+?)\s+'
-    r'(?P<time>' + TIME + r'|NT)\b(?:\s+(?P<pool>(?:25|50)[mM])\b)?')
+    r'(?P<time>' + TIME + r'|\d\.\d{2}|NT)\b(?:\s+(?P<pool>(?:25|50)[mM])\b)?')   # v48: també 9.60 (benjamins, 25 m)
 ENTRY_RK = re.compile(   # v48: llistat d'inscrits de la FCN sense temps, amb el lloc al rànquing al final
     r'^\s*(?P<n>\d{1,3})\s+(?P<name>[^\d,]+,[^\d]+?)\s*(?P<year>\d{2})\s+(?P<club>\S.*?)\s{2,}(?P<rk>\d{1,4})\s*$')
 HEAT = re.compile(r'^\s*(?:Sèrie|Serie)\s+(?P<n>\d+)\s+de\s+(?P<of>\d+)')
