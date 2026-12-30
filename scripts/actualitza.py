@@ -135,7 +135,13 @@ def llegeix(comp, nom, url, estat, carpeta):
     if data is None:
         return False
     kind = 'entry' if re.search(r'entry|inscri', nom, re.I) else 'start' if re.search(r'start|sortid|salida', nom, re.I) else 'results'
-    meet, evs = parse(pdf_to_text(data), kind=kind, file=url)
+    try:
+        meet, evs = parse(pdf_to_text(data), kind=kind, file=url)
+    except Exception as e:                         # v48d: un fitxer trencat o a mig penjar no atura la resta
+        print('  !', nom, 'no es pot llegir:', type(e).__name__)
+        st['err'] = True
+        st.pop('etag', None); st.pop('mod', None)  # es tornarà a provar
+        return False
     save(os.path.join(carpeta, 'parts', re.sub(r'[^\w.-]', '_', nom) + '.json'), {'meet': meet, 'events': evs})
     print('  ✓', nom, sum(len(g['rows']) for e in evs for g in e['groups']), 'files')
     return True
