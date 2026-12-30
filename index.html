@@ -597,7 +597,9 @@ function filaProva(e, i){
         <span class="w">${ins ? `Inscripció <b>${esc(ins)}</b> · ` : ''}${mt ? `Matí <b>${esc(mt)}</b> · ` : ''}${e.final ? 'Tarda' : 'Temps'} <b>${esc(r.time || r.status || '–')}</b>${MMPB(r)}${mt ? ' (' + dif(r.time, mt) + ' vs matí)' : ins ? ' (' + dif(r.time, ins) + ' vs inscr.)' : ''}${r.pts ? ` · ${r.pts} punts` : ''}</span>${spx}${r.motiu ? `<span class="w">⚠️ ${esc(r.motiu)}</span>` : ''}`;
     }).join('') + '</div>';
   } else if(club.length && !SEL){
-    who = `<div class="who"><span class="w">${[...new Set(club)].map(n => esc(nom(n).split(' ')[0])).join(', ')}</span></div>`;
+    // v49: a la llista de sortida, al costat del nom: sèrie i carrer
+    const sc = n => { if(e.results || !e.start) return ''; for(const g of e.start.groups){ const r = g.rows.find(x => x.name === n); if(r){ const m = /(\d+)\s+de\s+(\d+)/.exec(g.label || ''); return (m ? ` · sèrie <b>${m[1]}</b>` : '') + (r.lane != null ? ` · carrer <b>${esc(r.lane)}</b>` : ''); } } return ''; };
+    who = `<div class="who">${[...new Set(club)].map(n => `<span class="w">${esc(nom(n).split(' ')[0])}${sc(n)}</span>`).join('')}</div>`;
   }
   const med = me.length && !me[0].leg ? X.medal.get(me[0].r) : null;
   return `<div class="ev${me.length ? ' me' : club.length ? ' club' : ''}${OPEN.has(i) ? ' open' : ''}" id="ev-${i}">
