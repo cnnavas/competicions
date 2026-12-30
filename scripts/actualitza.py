@@ -134,7 +134,7 @@ def llegeix(comp, nom, url, estat, carpeta):
         return False
     if data is None:
         return False
-    kind = 'entry' if re.search(r'entry|inscri', nom, re.I) else 'start' if re.search(r'start|sortida|salida', nom, re.I) else 'results'
+    kind = 'entry' if re.search(r'entry|inscri', nom, re.I) else 'start' if re.search(r'start|sortid|salida', nom, re.I) else 'results'
     meet, evs = parse(pdf_to_text(data), kind=kind, file=url)
     save(os.path.join(carpeta, 'parts', re.sub(r'[^\w.-]', '_', nom) + '.json'), {'meet': meet, 'events': evs})
     print('  ✓', nom, sum(len(g['rows']) for e in evs for g in e['groups']), 'files')
@@ -196,7 +196,7 @@ def llegeix_punts(urls, club, carpeta):
 
 def busca_enllacos(comp, carpeta, club=None):
     """v10: busca a la pàgina de la competició (FCN / RFEN) enllaços a la previsió horària, l'horari o Sportity."""
-    trobats, punts, totals = [], [], []
+    trobats, punts, totals, pdfs = [], [], [], []
     for pag in [comp.get('url_base'), comp.get('pagina')]:
         if not pag:
             continue
@@ -219,12 +219,22 @@ def busca_enllacos(comp, carpeta, club=None):
                 if pu not in punts:
                     punts.append(pu)
                 continue
+            if href.lower().endswith('.pdf') and re.search(r'sortid|start|inscri|entry|result', href + ' ' + t, re.I) and \
+                    not re.search(r'(Result|Start|Entry)List_\d', href):        # v48c: llistes amb nom propi (p. ex. llst_sortides_ds_bnj.pdf)
+                pu = urllib.parse.urljoin(pag, href)
+                if pu not in pdfs:
+                    pdfs.append(pu)
+                continue
             if ENLLAC_RE.search(t) or ENLLAC_RE.search(href):
                 u = urllib.parse.urljoin(pag, href)
                 if u.startswith('https://') and not any(x['u'] == u for x in trobats):
                     trobats.append({'t': (t or u.rsplit('/', 1)[-1])[:60], 'u': u})
     trobats = trobats[:8]
     canvi = llegeix_punts(punts, club or {}, carpeta) if punts else False
+    if pdfs and pdfs != load(os.path.join(carpeta, 'llistes.json'), None):
+        save(os.path.join(carpeta, 'llistes.json'), pdfs)
+        print('  ✓ llistes:', ', '.join(u.rsplit('/', 1)[-1] for u in pdfs))
+        canvi = True
     if totals and totals != load(os.path.join(carpeta, 'totals.json'), None):
         save(os.path.join(carpeta, 'totals.json'), totals)
         print('  ✓ resultats complets:', ', '.join(totals))
@@ -270,6 +280,14 @@ def passada(comp, estat, ronda, club=None):
     for url in comp.get('fitxers', []):
         canvis += llegeix(comp, url.rsplit('/', 1)[-1].removesuffix('.pdf'), url, estat, carpeta)
     canvis += docs_fcn(comp, estat, carpeta)
+    llistes = load(os.path.join(carpeta, 'llistes.json'), []) or []
+    if llistes:                                    # v48c: de cada tipus, només la versió més nova (p. ex. _v20261230)
+        tipus = lambda u: 'start' if re.search(r'sortid|start', u, re.I) else 'entry' if re.search(r'inscri|entry', u, re.I) else 'results'
+        darrera = {}
+        for u in sorted(llistes):
+            darrera[(tipus(u), re.sub(r'_?v?\d{8}.*$', '', u.rsplit('/', 1)[-1]))] = u
+        for u in darrera.values():
+            canvis += llegeix(comp, 'Llista_' + re.sub(r'[^\w.-]', '_', u.rsplit('/', 1)[-1].removesuffix('.pdf')), u, estat, carpeta)
     return canvis
 
 

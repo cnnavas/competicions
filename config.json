@@ -44,7 +44,11 @@
         6491
       ],
       "lloc": "Igualada",
-      "activa": "auto"
+      "activa": "auto",
+      "url_base": "https://competicions.natacio.cat/2027/DSBNJ2027/",
+      "fitxers": [
+        "https://competicions.natacio.cat/2027/DSBNJ2027/llst_sortides_ds_bnj_v20261229.pdf"
+      ]
     },
     {
       "id": "ds-reis-2027-alevi",
@@ -56,7 +60,11 @@
         6490
       ],
       "lloc": "Igualada",
-      "activa": "auto"
+      "activa": "auto",
+      "url_base": "https://competicions.natacio.cat/2027/DSALV2027/",
+      "fitxers": [
+        "https://competicions.natacio.cat/2027/DSALV2027/llst_sortida_alv_20261229.pdf"
+      ]
     },
     {
       "id": "cchi-2627",
