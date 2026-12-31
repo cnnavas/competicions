@@ -2659,6 +2659,69 @@
    "fi": "2027-01-22",
    "calendari": null,
    "trobada": "2026-12-28"
+  },
+  "6800": {
+   "nom": "Circuit Trofeus Girosona - 40è Trofeu Memorial Josep Tresserras - CN Banyoles (30/01/2027)",
+   "inici": "2027-01-30",
+   "fi": "2027-01-30",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6801": {
+   "nom": "5a J. Lliga Preb/Benj - Europa Sports Center, CE (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6802": {
+   "nom": "5a J. Lliga Preb/Benj - CN Sant Sadurní (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6803": {
+   "nom": "5a J. Lliga Preb/Benj - CN Reus Ploms (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6804": {
+   "nom": "5a J. Lliga Preb/Benj - CN Martorell (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6805": {
+   "nom": "5a J. Lliga Preb/Benj - CN Banyoles (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6806": {
+   "nom": "5a J. Lliga Preb/Benj - CN Atlètic - Barceloneta (06/02/2027)",
+   "inici": "2027-02-06",
+   "fi": "2027-02-06",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6807": {
+   "nom": "5a J. Lliga Aleví - GEN Roses (13/02/2027)",
+   "inici": "2027-02-13",
+   "fi": "2027-02-13",
+   "calendari": null,
+   "trobada": "2026-12-31"
+  },
+  "6808": {
+   "nom": "5a J. Lliga Preb/Benj + Trofeu d'hivern - CN Sabadell (13/02/2027)",
+   "inici": "2027-02-13",
+   "fi": "2027-02-13",
+   "calendari": null,
+   "trobada": "2026-12-31"
   }
  }
 }
