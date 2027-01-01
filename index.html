@@ -965,6 +965,7 @@ function pinta(){
   document.getElementById('lnk').innerHTML = (fitxaHtml(ci) ? '<button class="fxb">ℹ️ Fitxa</button>' : '') + linkHtml(en) + (ci.nota ? `<span class="nt">⚠️ ${esc(ci.nota)}</span>` : '');   // v10-11: previsió horària, Sportity, provisional…
   pintaCerca(); pintaTabs();
   out.innerHTML = DAY === 'resum' ? vistaResum() : DAY === 'horari' ? vistaHorari() : vistaDia(DAY);
+  if(DAY === 'resum'){ out.insertAdjacentHTML('beforeend', '<div id="rnq"></div>'); pintaRanquing(C); }   // v49: rànquing, previsió horària i PDF de la FCN també amb resultats
   const v = C + DAY + SEL; if(v !== darrer){ darrer = v; scrollTo(0, 0); }
   pintaHora();
 }

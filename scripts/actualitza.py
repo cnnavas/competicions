@@ -363,15 +363,26 @@ def ajunta(comp, club):
                 dest['results'] = dict(info, provisional=e['provisional'])
     ordre = sorted(events.values(), key=lambda e: (int(e['num']), e['final']))
     try:                                           # v48: llistes sense hora (p. ex. benjamins de la FCN) → hora de la previsió horària
-        hores = {}
+        hores, finals = {}, set()
         for d in (load(os.path.join(DADES, comp['id'], 'ranquing.json'), {}) or {}).get('docs') or []:
             for ss in ((d.get('previsio') or {}).get('sessions') or []):
                 for p in ss.get('proves') or []:
                     hores[str(p['num'])] = p['h']
+                    if re.search(r'final', p.get('tipus', ''), re.I):
+                        finals.add(str(p['num']))
+        dia = ''
+        if comp.get('inici') and comp.get('inici') == comp.get('fi', comp.get('inici')):   # v49: competició d'un sol dia → aquest dia a totes les proves
+            a, m_, d_ = comp['inici'].split('-'); dia = f'{d_}/{m_}/{a}'
         for e in ordre:
-            for k in ('start', 'entry'):
-                if e.get(k) and not e[k].get('hour') and hores.get(str(e['num'])):
+            if str(e['num']) in finals and e.get('entry') and not e.get('start') and not e.get('results'):
+                e.pop('entry')                     # v49: la llista d'inscrits d'una final és la de tothom: no diu qui hi nedarà
+            for k in ('start', 'entry', 'results'):
+                if not e.get(k):
+                    continue
+                if not e[k].get('hour') and hores.get(str(e['num'])):
                     e[k]['hour'] = hores[str(e['num'])]
+                if dia:
+                    e[k]['date'] = dia
     except Exception as ex:
         print('  ! hores previsió', ex)
     pg = load(os.path.join(DADES, comp['id'], 'progressio.json'), None)
