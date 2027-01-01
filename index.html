@@ -948,6 +948,7 @@ function pinta(){
   if(!D){ out.innerHTML = '<p class="empty">Carregant resultats…</p>'; return; }
   if(!(D.events || []).length) return pintaPendent();   // v22: sense cap prova encara (p. ex. només rànquings)
   for(const e of D.events) if(!e.start && e.entry) e.start = {...e.entry, entry: true};
+  D.events = D.events.filter(e => e.start || e.results);   // v49c: una prova sense cap llista encara no es mostra
   if(SIM) for(const e of D.events){ const pt = e.start || e.entry; if(pt?.hour && e.results && data(pt.date, pt.hour) > new Date()){ e.start ??= e.entry; delete e.results; } }
   CANON = null; unificaNoms(); aplicaRelleus(); aplicaClassif();
   calcula(); indexa();

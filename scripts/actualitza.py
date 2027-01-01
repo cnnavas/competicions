@@ -383,6 +383,7 @@ def ajunta(comp, club):
                     e[k]['hour'] = hores[str(e['num'])]
                 if dia:
                     e[k]['date'] = dia
+        ordre = [e for e in ordre if e.get('start') or e.get('results') or e.get('entry')]   # sense cap llista: encara no es mostra
     except Exception as ex:
         print('  ! hores previsió', ex)
     pg = load(os.path.join(DADES, comp['id'], 'progressio.json'), None)
