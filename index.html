@@ -174,6 +174,8 @@ footer dt{font-weight:700;color:var(--ink);margin-top:8px} footer dd{margin:0}
 .tl-b .tx{flex:1;padding-left:8px}.tl-b .tx small{display:block;color:#666;font-size:.72rem}
 .tl-p.feta{color:#999}.tl-p.feta .h{color:#1e8e3e}.tl-p.feta i{background:#1e8e3e}.tl-p.ara i{background:#f39c12;box-shadow:0 0 0 3px #f39c1255}.tl-p.ara .tx{font-weight:700}
 .tl-p.cnn .tx{background:#fff8d6;border-radius:8px;padding:2px 8px}
+/* v50: horaris clau de la FCN dins l'horari */
+.tl-m .tl-b{cursor:default;padding:4px 0}.tl-m .h{color:#8a6d00}.tl-m i{background:var(--y,#f5c400);border-radius:3px}.tl-m .tx{font-size:.8rem;font-weight:600;color:#333}
 .tl-s{margin:0 0 6px 72px;font-size:.78rem}.tl-sr{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px}.tl-sr span:first-child{width:42px;font-weight:700}
 .tl-sr.cnn{background:#fff8d6}.tl-sr.ara{background:#f39c12;color:#111;font-weight:700}.tl-sr button{margin-left:auto;border:0;border-radius:999px;padding:3px 9px;font:600 .72rem system-ui,sans-serif;background:var(--k);color:var(--y)}
 /* v35: seguiment de la competició */
@@ -279,7 +281,7 @@ let SEL = ruta().sw;                                         // nedador buscat
 let DAY = null;                                              // dia triat o 'resum'
 const OPEN = new Set(), SPL = new Set();
 // v36-v39: estat de la barra, l'horari, els noms dels relleus i Temps (declarats aquí perquè el primer pinta() ja els fa servir)
-let CANON = null, PB = null, HX = new Set(), TV = {};
+let CANON = null, PB = null, HX = new Set(), TV = {}, PVH = {};   // v50: PVH = previsió FCN per competició
 // v32: ordre dels relleus (mode admin)
 let PG_ADMIN = null;
 const DISP = store.get('cnn_disp') || (() => { const d = Math.random().toString(36).slice(2, 12); store.set('cnn_disp', d); return d; })();
@@ -511,11 +513,25 @@ function vistaHorari(){
   const ses = {};
   for(const x of evs){ const d = (x.e.start || x.e.results).date, k = d + (horaEv(x.e).getHours() < 14 ? 'M' : 'T'); (ses[k] ??= {d, mati: k.endsWith('M'), l: []}).l.push(x); }
   const ara = new Date(), PX = 2.2;                      // píxels per minut entre elements
+  // v50: obertura, escalfaments, inici i final previst de cada sessió (de la previsió horària de la FCN)
+  if(!(C in PVH)){ PVH[C] = null; carregaPVH(C); }
+  const claus = {};
+  for(const sp of (PVH[C] || [])){
+    const k0 = Object.keys(ses).find(k => ses[k].mati === (+String(sp.inici || sp.obertura || '0').split(':')[0] < 14));
+    if(!k0) continue;
+    const d0 = ses[k0].d, l = (claus[k0] ??= []);
+    const af = (h, t) => { if(h && /^\d{1,2}:\d{2}$/.test(h)) l.push({t: data(d0, h.padStart(5, '0')), clau: t}); };
+    af(sp.obertura, '🚪 Obertura de la instal·lació');
+    for(const e of sp.escalfament || []) af(e.h, '🤸 Escalfament ' + (/femen/i.test(e.qui) ? 'noies' : /mascul/i.test(e.qui) ? 'nois' : (e.qui || '').toLowerCase()) + (e.fi ? ' (fins ' + e.fi + ')' : ''));
+    af(sp.inici, '🏁 Inici de la competició');
+    af(sp.sortida || sp.fi, '🔚 Final previst');
+  }
   let html = '<div class="card hr-c"><h3>🕒 Previsió horària</h3><p class="mut">Hora estimada de cada prova, corregida amb el retard real. Toca una prova per veure’n les sèries. En groc, les del club.</p>';
   for(const k of Object.keys(ses)){
     const {d, mati, l} = ses[k];
     html += `<div class="ses">${esc(diaLlarg(d))} · ${mati ? 'Matí' : 'Tarda'}</div><div class="tl">`;
-    const items = l.map(x => ({t: horaEv(x.e), x}));
+    const items = l.map(x => ({t: horaEv(x.e), x})).concat(claus[k] || []);
+    items.sort((a, b) => a.t - b.t);
     const t0 = items[0].t, t1 = items.at(-1).t;
     for(let q = new Date(Math.ceil(t0 / 9e5) * 9e5); q <= t1; q = new Date(+q + 9e5)) items.push({t: q, tick: true});
     if(d === avuiS() && enDirecte() && ara >= t0 && ara <= new Date(+t1 + 30 * 6e4)) items.push({t: ara, now: true});
@@ -526,6 +542,7 @@ function vistaHorari(){
       const st = `style="margin-top:${gap.toFixed(0)}px"`;
       if(it.tick){ html += `<div class="tl-k" ${st}><span>${hhmm(it.t)}</span></div>`; continue; }
       if(it.now){ html += `<div class="tl-ara" ${st}><span>ARA ${hhmm(it.t)}</span></div>`; continue; }
+      if(it.clau){ html += `<div class="tl-p tl-m" ${st}><div class="tl-b"><span class="h">${hhmm(it.t)}</span><i></i><span class="tx">${esc(it.clau)}</span></div></div>`; continue; }
       const {e, i} = it.x, est = estatEv(e), ss = seriesEv(e), cnn = (e.results || e.start).groups.some(g => g.rows.some(r => esClub(r.club)));
       const obert = HX.has(i), sa = est === 'ara' ? serieAra(e) : null;
       html += `<div class="tl-p ${est}${cnn ? ' cnn' : ''}" ${st}><button class="tl-b" data-hx="${i}"><span class="h">${est === 'feta' ? '✓' : '~' + hhmm(it.t)}</span><i></i><span class="tx"><b>Prova ${esc(e.num)}</b> · ${esc(sexe(e))} ${esc(prova(e))}${e.final ? ' · final' : ''}${ss.length ? `<small>${sa ? `● sèrie ${sa} de ${ss.length}` : `${ss.length} sèrie${ss.length > 1 ? 's' : ''}`}</small>` : ''}</span></button>`;
@@ -871,6 +888,12 @@ function pintaPendent(){
   pintaRanquing(c.id);
 }
 // v14: rànquing d'accés (DS de Reis…): posició de cada nedador del club, quants entren i renúncies
+// v50: previsió horària de la FCN per a la pestanya Horari
+async function carregaPVH(id){
+  try{ const r = await fetch(`dades/${encodeURIComponent(id)}/ranquing.json`, {cache:'no-cache'}); if(!r.ok) return;
+    const d = await r.json(); PVH[id] = (d.docs || []).filter(x => x.previsio).flatMap(x => x.previsio.sessions || []);
+    if(C === id && DAY === 'horari') pinta(); }catch(e){}
+}
 async function pintaRanquing(id){
   let d; try{ const r = await fetch(`dades/${encodeURIComponent(id)}/ranquing.json`, {cache:'no-cache'}); if(!r.ok) return; d = await r.json(); }catch(e){ return; }
   const el = document.getElementById('rnq'); if(!el || C !== id) return;
